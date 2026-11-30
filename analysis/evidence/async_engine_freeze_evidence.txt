@@ -1,0 +1,54 @@
+异步后台引擎冻结 — 根因证据档（P1, 2026-11-30 解决）
+================================================================
+
+症状
+----------------------------------------------------------------
+crawl / audit / crawl_and_audit / fuzz / 批量 send 建任务后 requests 恒 0，
+永久冻结（status=running, elapsed 不走，永不完成）；同步路径（send_request、
+脚本内 api.http().sendRequest）不受影响。
+
+机制链（JVM 实测与反汇编互证；对应 dump 见 javap/）
+----------------------------------------------------------------
+1. 引擎首个工作项做种子 URL 检查：浏览器导航种子 URL → chromium 发请求 →
+   Burp Fetch 拦截（interception-job）→ Zbjd.handleRequest → Zm0e.ZS
+   [javap/burp_Zbjd.txt, javap/burp_Zmi2.txt]
+2. Zm0e.ZS 把请求包装成 Zudm 入队 Ztz6.ZF，随后**无超时** Future.get()
+   [javap/burp_Zm0e.txt 方法 ZS；javap/burp_Ztz6.txt 方法 ZF]
+3. Ztz6.ZF → Zw3j.ZV(item) 入 PriorityBlockingQueue，随后调 Zm() 试开工人
+   [javap/burp_Zw3j.txt 方法 ZV]
+4. **冻结点**：Zw3j.Zm()（补开工人门）首行 `if (!ZX.get()) return;` ——
+   接收开关 ZX=false（暂停态）⇒ 永不补开工人（TPE poolSize=0/completed=0，
+   实测无任何 request-queue worker 线程）⇒ 队列中唯一请求永不执行
+   [javap/burp_Zw3j.txt 方法 Zm / Zk（暂停=ZX.set(false)）/ Zx（恢复=ZX.set(true)+按队列长度补开工人）]
+5. Future 永不完成 → browser-network-worker 线程与 task-active-worker 线程
+   双双无限期阻塞 → 工作项永不完成 → 批次 2 永不拉出 → requests 恒 0
+6. 发送本体无进一步闸门：Zudm.ZO() → Zb4p 仅做计时/结果记数
+   [javap/burp_Zudm.txt 方法 ZO；javap/burp_Zb4p.txt]
+
+暂停从哪来
+----------------------------------------------------------------
+全局"所有任务暂停"持久化标志（登录伪造时代遗留）生效期间，资源池机制统一
+暂停了全部请求队列（实测堆内 3 个 Zw3j 全 ZX=false，含批量 send 所用队列
+——与"批量 send 同样冻结"症状吻合）。该全局标志其后被写回 false（已持久化，
+重启即净），但手工写标志绕过了恢复链（Ztz6.ZC() / Zw3j.Zx() 从未执行），
+队列停留在暂停态成为孤儿状态。资源池/节流管理器实测无任何现役暂停持有者
+（Zmhy 各实例 ZJ=false / ZD=false）⇒ 纯陈旧残留，恢复无副作用。
+
+修复（2026-11-30）
+----------------------------------------------------------------
+run_custom_script 反射调用 Zw3j.Zx()（public synchronized：ZX=true + 按
+队列长度补开工人）。修复即时生效：ZX false→true，Ze 0→5，qlen 1→0，
+两条冻结线程解除阻塞，request-queue-0-worker-1..5 出现。
+
+验证（任务 17，SCAN_CRAWL，种子 https://example.com/）
+----------------------------------------------------------------
+- requests=5 / failed_requests=0 / status=finished（修复前：requests=0 永久 running）
+- sitemap 产出：/ → 200(HTML)、/robots.txt → 404、/s.js → 200，全部归属 task 17
+- 持久性：全局标志已持久化为 false；重启后队列构造即 ZX=true，不复发
+
+复发处置（同法）
+----------------------------------------------------------------
+全线程根 BFS 找 burp.Ztz6（按字段 ZI 名 = request-queue-N），取其 Z_ 字段
+（Zw3j 实例），反射调用 Zx()。Ztz6.ZC()（Z_.Zx() + 节流管理器恢复）为
+等价的正式入口。同批另外两个陈旧队列（request-queue-1/2，空且属旧探针池）
+未动；彻底清理正常关窗重启即可。

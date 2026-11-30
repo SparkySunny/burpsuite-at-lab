@@ -1,0 +1,354 @@
+﻿public class burp.Zmi2 implements burp.Zzas {
+  private final burp.Zldw ZK;
+
+  private final burp.Zmn7 Zo;
+
+  private final burp.Zl1l<burp.Zj59> ZB;
+
+  private final boolean Zh;
+
+  private final burp.Zmob Zs;
+
+  private final burp.Zd00 ZS;
+
+  public burp.Zmi2(burp.Zldw, burp.Zmn7, burp.Zvpn, burp.Zd00);
+    Code:
+       0: aload_0
+       1: invokespecial #353                // Method java/lang/Object."<init>":()V
+       4: invokestatic  #254                // Method burp/Zjdj.Zn:()[Lburp/Ztxy;
+       7: aload_0
+       8: aload_1
+       9: putfield      #396                // Field ZK:Lburp/Zldw;
+      12: astore        5
+      14: aload_0
+      15: aload_2
+      16: putfield      #440                // Field Zo:Lburp/Zmn7;
+      19: aload_0
+      20: aload_3
+      21: putfield      #212                // Field ZB:Lburp/Zl1l;
+      24: aload_0
+      25: aload         4
+      27: putfield      #166                // Field ZS:Lburp/Zd00;
+      30: aload_1
+      31: invokeinterface #421,  1          // InterfaceMethod burp/Zldw.Zok:()Lburp/Zurz;
+      36: invokeinterface #176,  1          // InterfaceMethod burp/Zurz.ZI3:()Lburp/Zxir;
+      41: astore        7
+      43: aload         7
+      45: invokeinterface #468,  1          // InterfaceMethod burp/Zxir.ZN9:()Ljava/util/Optional;
+      50: astore        8
+      52: aload_0
+      53: aload         8
+      55: invokevirtual #359                // Method java/util/Optional.isPresent:()Z
+      58: ifeq          86
+      61: aload         8
+      63: invokevirtual #391                // Method java/util/Optional.get:()Ljava/lang/Object;
+      66: checkcast     #221                // class burp/Zug6
+      69: invokeinterface #304,  1          // InterfaceMethod burp/Zug6.ZGz:()Lburp/Zvrb;
+      74: invokeinterface #265,  1          // InterfaceMethod burp/Zvrb.isEmpty:()Z
+      79: ifne          86
+      82: iconst_1
+      83: goto          87
+      86: iconst_0
+      87: putfield      #248                // Field Zh:Z
+      90: aload_0
+      91: aload         7
+      93: invokeinterface #205,  1          // InterfaceMethod burp/Zxir.ZNn:()Ljava/util/Optional;
+      98: aconst_null
+      99: invokevirtual #334                // Method java/util/Optional.orElse:(Ljava/lang/Object;)Ljava/lang/Object;
+     102: checkcast     #255                // class burp/Zmob
+     105: putfield      #134                // Field Zs:Lburp/Zmob;
+     108: aload         5
+     110: ifnull        126
+     113: invokestatic  #246                // Method burp/Ztxy.Zum:()I
+     116: istore        6
+     118: iinc          6, 1
+     121: iload         6
+     123: invokestatic  #127                // Method burp/Ztxy.ZY:(I)V
+     126: return
+
+  public burp.Zjdj Zi(burp.Ztwr, burp.Zuov);
+    Code:
+       0: aload_0
+       1: getfield      #396                // Field ZK:Lburp/Zldw;
+       4: invokeinterface #421,  1          // InterfaceMethod burp/Zldw.Zok:()Lburp/Zurz;
+       9: invokeinterface #290,  1          // InterfaceMethod burp/Zurz.ZIQ:()Lburp/Zdx3;
+      14: astore        4
+      16: invokestatic  #254                // Method burp/Zjdj.Zn:()[Lburp/Ztxy;
+      19: aload_0
+      20: aload         4
+      22: aload_1
+      23: aload_2
+      24: invokevirtual #58                 // Method ZW:(Lburp/Zdx3;Lburp/Ztwr;Lburp/Zuov;)Ljava/util/List;
+      27: astore        5
+      29: astore_3
+      30: aload         5
+      32: invokeinterface #462,  1          // InterfaceMethod java/util/List.stream:()Ljava/util/stream/Stream;
+      37: invokedynamic #298,  0            // InvokeDynamic #0:apply:()Ljava/util/function/Function;
+      42: invokeinterface #294,  2          // InterfaceMethod java/util/stream/Stream.map:(Ljava/util/function/Function;)Ljava/util/stream/Stream;
+      47: invokedynamic #37,  0             // InvokeDynamic #1:test:()Ljava/util/function/Predicate;
+      52: invokeinterface #86,  2           // InterfaceMethod java/util/stream/Stream.allMatch:(Ljava/util/function/Predicate;)Z
+      57: istore        6
+      59: iload         6
+      61: ifeq          91
+      64: aload_0
+      65: getfield      #248                // Field Zh:Z
+      68: ifne          91
+      71: new           #475                // class burp/Zxwo
+      74: dup
+      75: getstatic     #389                // Field burp/Zbnc.COULD_NOT_CONNECT_TO_ANY_SEED_URLS:Lburp/Zbnc;
+      78: ldc           #1                  // String
+      80: invokespecial #55                 // Method burp/Zxwo."<init>":(Lburp/Zbnc;Ljava/lang/Object;)V
+      83: astore        7
+      85: aload         7
+      87: invokestatic  #67                 // Method burp/Zjdj.ZT:(Lburp/Zxwo;)Lburp/Zjdj;
+      90: areturn
+      91: invokestatic  #207                // Method burp/Zjdj.ZR:()Lburp/Zjdj;
+      94: invokestatic  #246                // Method burp/Ztxy.Zum:()I
+      97: ifeq          107
+     100: iconst_5
+     101: anewarray     #438                // class burp/Ztxy
+     104: invokestatic  #83                 // Method burp/Zjdj.Zz:([Lburp/Ztxy;)V
+     107: areturn
+
+  private java.util.List<burp.Zsb9> ZW(burp.Zdx3, burp.Ztwr, burp.Zuov);
+    Code:
+       0: aload_0
+       1: getfield      #134                // Field Zs:Lburp/Zmob;
+       4: ifnull        25
+       7: aload_0
+       8: getfield      #440                // Field Zo:Lburp/Zmn7;
+      11: iconst_1
+      12: anewarray     #393                // class burp/Zsw2
+      15: dup
+      16: iconst_0
+      17: aload_0
+      18: getfield      #134                // Field Zs:Lburp/Zmob;
+      21: aastore
+      22: invokevirtual #306                // Method burp/Zmn7.Zx:([Lburp/Zsw2;)V
+      25: aload_0
+      26: getfield      #440                // Field Zo:Lburp/Zmn7;
+      29: ldc2_w        #512                // long 30l
+      32: invokestatic  #135                // Method java/time/Duration.ofSeconds:(J)Ljava/time/Duration;
+      35: invokevirtual #305                // Method burp/Zmn7.Zo:(Ljava/time/Duration;)V
+      38: aload_1
+      39: new           #344                // class burp/Zmwn
+      42: dup
+      43: aload_0
+      44: getfield      #440                // Field Zo:Lburp/Zmn7;
+      47: aload_0
+      48: getfield      #212                // Field ZB:Lburp/Zl1l;
+      51: invokespecial #506                // Method burp/Zmwn."<init>":(Lburp/Zmn7;Lburp/Zl1l;)V
+      54: invokeinterface #238,  2          // InterfaceMethod burp/Zdx3.ZE:(Lburp/Zmot;)V
+      59: aload_1
+      60: invokeinterface #45,  1           // InterfaceMethod burp/Zdx3.Zra:()Ljava/util/List;
+      65: invokeinterface #462,  1          // InterfaceMethod java/util/List.stream:()Ljava/util/stream/Stream;
+      70: ldc           #2                  // class burp/Zv5b
+      72: dup
+      73: invokestatic  #362                // Method java/util/Objects.requireNonNull:(Ljava/lang/Object;)Ljava/lang/Object;
+      76: pop
+      77: invokedynamic #418,  0            // InvokeDynamic #2:test:(Ljava/lang/Class;)Ljava/util/function/Predicate;
+      82: invokeinterface #144,  2          // InterfaceMethod java/util/stream/Stream.filter:(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;
+      87: ldc           #2                  // class burp/Zv5b
+      89: dup
+      90: invokestatic  #362                // Method java/util/Objects.requireNonNull:(Ljava/lang/Object;)Ljava/lang/Object;
+      93: pop
+      94: invokedynamic #107,  0            // InvokeDynamic #3:apply:(Ljava/lang/Class;)Ljava/util/function/Function;
+      99: invokeinterface #294,  2          // InterfaceMethod java/util/stream/Stream.map:(Ljava/util/function/Function;)Ljava/util/stream/Stream;
+     104: aload_0
+     105: aload_2
+     106: aload_3
+     107: invokedynamic #73,  0             // InvokeDynamic #4:apply:(Lburp/Zmi2;Lburp/Ztwr;Lburp/Zuov;)Ljava/util/function/Function;
+     112: invokeinterface #294,  2          // InterfaceMethod java/util/stream/Stream.map:(Ljava/util/function/Function;)Ljava/util/stream/Stream;
+     117: invokeinterface #14,  1           // InterfaceMethod java/util/stream/Stream.toList:()Ljava/util/List;
+     122: areturn
+
+  private burp.Zsb9 ZO(burp.Ztwr, burp.Zv5b, burp.Zuov);
+    Code:
+       0: aload_1
+       1: aload_2
+       2: aload_3
+       3: invokeinterface #68,  3           // InterfaceMethod burp/Ztwr.Za:(Lburp/Zv5b;Lburp/Zuov;)Lburp/Ze4;
+       8: astore        4
+      10: aload         4
+      12: invokevirtual #486                // Method burp/Ze4.ZS:()Lburp/Zsb9;
+      15: astore        5
+      17: aload         5
+      19: invokevirtual #504                // Method burp/Zsb9.ZG:()Lburp/Zlw2;
+      22: invokeinterface #476,  1          // InterfaceMethod burp/Zlw2.Zqw:()Lburp/Ze_o;
+      27: astore        6
+      29: aload         6
+      31: invokeinterface #426,  1          // InterfaceMethod burp/Ze_o.ZyI:()Z
+      36: ifne          45
+      39: aload_0
+      40: aload         6
+      42: invokevirtual #179                // Method Zu:(Lburp/Ze_o;)V
+      45: aload         5
+      47: areturn
+
+  private void Zu(burp.Ze_o);
+    Code:
+       0: aload_1
+       1: invokeinterface #439,  1          // InterfaceMethod burp/Ze_o.Zyi:()Ljava/util/Collection;
+       6: invokeinterface #492,  1          // InterfaceMethod java/util/Collection.stream:()Ljava/util/stream/Stream;
+      11: invokeinterface #97,  1           // InterfaceMethod java/util/stream/Stream.findFirst:()Ljava/util/Optional;
+      16: invokevirtual #87                 // Method java/util/Optional.orElseThrow:()Ljava/lang/Object;
+      19: checkcast     #311                // class burp/Zdkc
+      22: astore_2
+      23: aload_1
+      24: invokeinterface #439,  1          // InterfaceMethod burp/Ze_o.Zyi:()Ljava/util/Collection;
+      29: invokeinterface #492,  1          // InterfaceMethod java/util/Collection.stream:()Ljava/util/stream/Stream;
+      34: aload_1
+      35: invokeinterface #44,  1           // InterfaceMethod burp/Ze_o.Zyv:()I
+      40: iconst_1
+      41: isub
+      42: i2l
+      43: invokeinterface #118,  3          // InterfaceMethod java/util/stream/Stream.limit:(J)Ljava/util/stream/Stream;
+      48: aload_0
+      49: invokedynamic #291,  0            // InvokeDynamic #5:apply:(Lburp/Zmi2;)Ljava/util/function/Function;
+      54: invokeinterface #294,  2          // InterfaceMethod java/util/stream/Stream.map:(Ljava/util/function/Function;)Ljava/util/stream/Stream;
+      59: invokestatic  #139                // Method java/util/stream/Collectors.toList:()Ljava/util/stream/Collector;
+      62: invokeinterface #12,  2           // InterfaceMethod java/util/stream/Stream.collect:(Ljava/util/stream/Collector;)Ljava/lang/Object;
+      67: checkcast     #159                // class java/util/List
+      70: astore_3
+      71: aload_3
+      72: aload_0
+      73: aload_1
+      74: invokeinterface #43,  1           // InterfaceMethod burp/Ze_o.Zy_:()Lburp/Zdkc;
+      79: aload_1
+      80: invokeinterface #327,  1          // InterfaceMethod burp/Ze_o.ZyA:()Lburp/Zvbi;
+      85: invokevirtual #378                // Method burp/Zvbi.ZU:()Lburp/Zuo4;
+      88: invokevirtual #483                // Method Zh:(Lburp/Zdkc;Lburp/Zuo4;)Lburp/Zbge;
+      91: invokeinterface #123,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+      96: pop
+      97: aload_2
+      98: invokeinterface #199,  1          // InterfaceMethod burp/Zdkc.ZW3:()Lburp/Zmko;
+     103: invokevirtual #220                // Method burp/Zmko.Zm:()Lburp/Zskq;
+     106: invokeinterface #488,  1          // InterfaceMethod burp/Zskq.toString:()Ljava/lang/String;
+     111: astore        4
+     113: new           #175                // class burp/Zmcc
+     116: dup
+     117: aload         4
+     119: aload_3
+     120: invokespecial #165                // Method burp/Zmcc."<init>":(Ljava/lang/String;Ljava/util/List;)V
+     123: astore        5
+     125: aload_0
+     126: getfield      #212                // Field ZB:Lburp/Zl1l;
+     129: new           #33                 // class burp/Zb9t
+     132: dup
+     133: getstatic     #414                // Field burp/Zj59.Zq:Lburp/Zviv;
+     136: aload         5
+     138: invokespecial #180                // Method burp/Zb9t."<init>":(Lburp/Zviv;Ljava/lang/Object;)V
+     141: invokeinterface #453,  2          // InterfaceMethod burp/Zl1l.ZG:(Lburp/Zb9t;)V
+     146: getstatic     #53                 // Field burp/Zvbi.OUT_OF_SCOPE:Lburp/Zvbi;
+     149: aload_1
+     150: invokeinterface #327,  1          // InterfaceMethod burp/Ze_o.ZyA:()Lburp/Zvbi;
+     155: invokevirtual #38                 // Method burp/Zvbi.equals:(Ljava/lang/Object;)Z
+     158: ifeq          214
+     161: aload_1
+     162: invokeinterface #43,  1           // InterfaceMethod burp/Ze_o.Zy_:()Lburp/Zdkc;
+     167: invokeinterface #199,  1          // InterfaceMethod burp/Zdkc.ZW3:()Lburp/Zmko;
+     172: invokevirtual #220                // Method burp/Zmko.Zm:()Lburp/Zskq;
+     175: invokeinterface #488,  1          // InterfaceMethod burp/Zskq.toString:()Ljava/lang/String;
+     180: astore        6
+     182: aload_0
+     183: getfield      #440                // Field Zo:Lburp/Zmn7;
+     186: invokevirtual #263                // Method burp/Zmn7.Z_:()Lburp/Zowv;
+     189: getstatic     #69                 // Field burp/Ztpz.INFO:Lburp/Ztpz;
+     192: getstatic     #325                // Field burp/Zsgk.SEED_URL_REDIRECTED_OUT_OF_SCOPE:Lburp/Zsgk;
+     195: iconst_2
+     196: anewarray     #49                 // class java/lang/Object
+     199: dup
+     200: iconst_0
+     201: aload         4
+     203: aastore
+     204: dup
+     205: iconst_1
+     206: aload         6
+     208: aastore
+     209: invokeinterface #272,  4          // InterfaceMethod burp/Zowv.ZW:(Lburp/Ztpz;Lburp/Zsgk;[Ljava/lang/Object;)V
+     214: return
+
+  private burp.Zbge Zu(burp.Zdkc);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: getstatic     #189                // Field burp/Zuo4.APPLICATION_RETURNED_HTTP_STATUS:Lburp/Zuo4;
+       5: invokevirtual #483                // Method Zh:(Lburp/Zdkc;Lburp/Zuo4;)Lburp/Zbge;
+       8: areturn
+
+  private burp.Zbge Zh(burp.Zdkc, burp.Zuo4);
+    Code:
+       0: aload_1
+       1: invokeinterface #199,  1          // InterfaceMethod burp/Zdkc.ZW3:()Lburp/Zmko;
+       6: invokevirtual #220                // Method burp/Zmko.Zm:()Lburp/Zskq;
+       9: astore_3
+      10: aload_3
+      11: invokeinterface #488,  1          // InterfaceMethod burp/Zskq.toString:()Ljava/lang/String;
+      16: invokestatic  #243                // Method burp/Zbge.Zf:(Ljava/lang/String;)Lburp/Zjjc;
+      19: aload_2
+      20: invokevirtual #101                // Method burp/Zjjc.ZL:(Lburp/Zuo4;)Lburp/Zjjc;
+      23: astore        4
+      25: aload_0
+      26: getfield      #166                // Field ZS:Lburp/Zd00;
+      29: aload_1
+      30: invokeinterface #484,  2          // InterfaceMethod burp/Zd00.Zn:(Lburp/Zdkc;)Lburp/Zop0;
+      35: ifnull        119
+      38: aload_3
+      39: aload_0
+      40: getfield      #166                // Field ZS:Lburp/Zd00;
+      43: aload_1
+      44: invokeinterface #484,  2          // InterfaceMethod burp/Zd00.Zn:(Lburp/Zdkc;)Lburp/Zop0;
+      49: getstatic     #487                // Field burp/Zjv.NO_HTML_ANALYSIS:Lburp/Zjv;
+      52: new           #361                // class burp/Zd7r
+      55: dup
+      56: new           #35                 // class burp/Zoij
+      59: dup
+      60: invokespecial #8                  // Method burp/Zoij."<init>":()V
+      63: invokespecial #458                // Method burp/Zd7r."<init>":(Lburp/Zbfd;)V
+      66: invokestatic  #383                // Method burp/Zuq8.Zy:(Lburp/Zskq;Lburp/Zop0;Lburp/Zjv;Lburp/Zd7r;)Lburp/Zsc1;
+      69: astore        5
+      71: aload         4
+      73: aload         5
+      75: getfield      #5                  // Field burp/Zsc1.Ze:S
+      78: invokestatic  #399                // Method java/lang/Short.toString:(S)Ljava/lang/String;
+      81: invokevirtual #222                // Method burp/Zjjc.ZX:(Ljava/lang/String;)Lburp/Zjjc;
+      84: aload         5
+      86: getfield      #322                // Field burp/Zsc1.ZN:Ljava/lang/String;
+      89: invokevirtual #416                // Method burp/Zjjc.ZQ:(Ljava/lang/String;)Lburp/Zjjc;
+      92: aload_0
+      93: getfield      #166                // Field ZS:Lburp/Zd00;
+      96: aload_1
+      97: invokeinterface #370,  2          // InterfaceMethod burp/Zd00.ZX:(Lburp/Zdkc;)Lburp/Zop0;
+     102: invokevirtual #146                // Method burp/Zjjc.ZM:(Lburp/Zop0;)Lburp/Zjjc;
+     105: aload_0
+     106: getfield      #166                // Field ZS:Lburp/Zd00;
+     109: aload_1
+     110: invokeinterface #484,  2          // InterfaceMethod burp/Zd00.Zn:(Lburp/Zdkc;)Lburp/Zop0;
+     115: invokevirtual #297                // Method burp/Zjjc.Z_:(Lburp/Zop0;)Lburp/Zjjc;
+     118: pop
+     119: aload         4
+     121: invokevirtual #365                // Method burp/Zjjc.ZC:()Lburp/Zbge;
+     124: areturn
+
+  private burp.Zsb9 lambda$performSeedUrlCheck$1(burp.Ztwr, burp.Zuov, burp.Zv5b);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_3
+       3: aload_2
+       4: invokevirtual #465                // Method ZO:(Lburp/Ztwr;Lburp/Zv5b;Lburp/Zuov;)Lburp/Zsb9;
+       7: areturn
+
+  private static boolean lambda$run$0(burp.Ztzf);
+    Code:
+       0: aload_0
+       1: instanceof    #281                // class burp/Zz_y
+       4: ifne          14
+       7: aload_0
+       8: instanceof    #509                // class burp/Zuwx
+      11: ifeq          18
+      14: iconst_1
+      15: goto          19
+      18: iconst_0
+      19: ireturn
+}

@@ -1,0 +1,69 @@
+[[32mINFO[0m] JAVA_HOME: <jdk>
+[[32mINFO[0m] arthas-boot version: 4.3.5
+[[32mINFO[0m] Process 276652 already using port 3658
+[[32mINFO[0m] Process 276652 already using port 8563
+[[32mINFO[0m] arthas home: <arthas-home>
+[[32mINFO[0m] The target process already listen port 3658, skip attach.
+[[32mINFO[0m] arthas-client connect 127.0.0.1 3658
+[1;31m  ,---.  [1;33m,------. [1;36m,--------.[1;35m,--.  ,--.[1;32m  ,---.  [1;34m ,---.  [0m                         
+[1;31m /  O  \ [1;33m|  .--. '[1;36m'--.  .--'[1;35m|  '--'  |[1;32m /  O  \ [1;34m'   .-' [0m                         
+[1;31m|  .-.  |[1;33m|  '--'.'[1;36m   |  |   [1;35m|  .--.  |[1;32m|  .-.  |[1;34m`.  `-. [0m                         
+[1;31m|  | |  |[1;33m|  |\  \ [1;36m   |  |   [1;35m|  |  |  |[1;32m|  | |  |[1;34m.-'    |[0m                         
+[1;31m`--' `--'[1;33m`--' '--'[1;36m   `--'   [1;35m`--'  `--'[1;32m`--' `--'[1;34m`-----' [0m                         
+
+wiki         https://arthas.aliyun.com/doc                                      
+version      4.3.5                                                              
+main_class   burp.StartBurp                                                     
+pid          276652                                                             
+start_time   2026-11-29 11:12:40.950                                            
+current_time 2026-11-29 11:53:56.765                                            
+
+[arthas@276652]$ watch burp.agentic.Zch Zt '{throwExp}' -x 3 -n 4
+Press Q or Ctrl+C to abort.
+Affect(class count: 1 , method count: 1) cost in 47 ms, listenerId: 5
+method=burp.agentic.Zch.Zt location=AtExceptionExit
+ts=2026-11-29 12:03:28.725; [cost=0.1774ms] result=@ArrayList[
+    java.lang.IllegalStateException: Incomplete handshake: missing required authentication fields
+	at burp.agentic.Zrf.ZW(Unknown Source)
+	at burp.agentic.Zzx.Zs(Unknown Source)
+	at burp.agentic.Zch.Zt(Unknown Source)
+	at burp.agentic.Zch.ZV(Unknown Source)
+	at burp.agentic.Zch.accept(Unknown Source)
+	at burp.Zzp_.ZL(Unknown Source)
+	at burp.Zzp3.ZX(Unknown Source)
+	at burp.Zzp_.ZQ(Unknown Source)
+	at burp.Zjn1.Zp(Unknown Source)
+	at burp.Zjn1.ZL(Unknown Source)
+	at burp.Zjn1.Zk(Unknown Source)
+	at burp.Zjex.Zd(Unknown Source)
+	at burp.Zu5b.ZB(Unknown Source)
+	at burp.Zvv5.ZB(Unknown Source)
+	at burp.Zw5s.ZF(Unknown Source)
+	at burp.Zw5s.ZB(Unknown Source)
+	at burp.agentic.Z_l.lambda$openSse$0(Unknown Source)
+	at java.base/java.lang.VirtualThread.run(VirtualThread.java:475)
+,
+]
+method=burp.agentic.Zch.Zt location=AtExceptionExit
+ts=2026-11-29 12:03:43.705; [cost=0.1956ms] result=@ArrayList[
+    java.lang.IllegalStateException: Incomplete handshake: missing required authentication fields
+	at burp.agentic.Zrf.ZW(Unknown Source)
+	at burp.agentic.Zzx.Zs(Unknown Source)
+	at burp.agentic.Zch.Zt(Unknown Source)
+	at burp.agentic.Zch.ZV(Unknown Source)
+	at burp.agentic.Zch.accept(Unknown Source)
+	at burp.Zzp_.ZL(Unknown Source)
+	at burp.Zzp3.ZX(Unknown Source)
+	at burp.Zzp_.ZQ(Unknown Source)
+	at burp.Zjn1.Zp(Unknown Source)
+	at burp.Zjn1.ZL(Unknown Source)
+	at burp.Zjn1.Zk(Unknown Source)
+	at burp.Zjex.Zd(Unknown Source)
+	at burp.Zu5b.ZB(Unknown Source)
+	at burp.Zvv5.ZB(Unknown Source)
+	at burp.Zw5s.ZF(Unknown Source)
+	at burp.Zw5s.ZB(Unknown Source)
+	at burp.agentic.Z_l.lambda$openSse$0(Unknown Source)
+	at java.base/java.lang.VirtualThread.run(VirtualThread.java:475)
+,
+]

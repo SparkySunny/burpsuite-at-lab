@@ -1,0 +1,160 @@
+public class burp.Zj_m {
+  private final burp.Zu1v Zq;
+
+  private final burp.Zsnk ZS;
+
+  private final java.util.Set<burp.Zszy> ZG;
+
+  private java.lang.String Zt;
+
+  public burp.Zj_m(burp.Zu1v, burp.Zsnk);
+    Code:
+       0: aload_0
+       1: invokespecial #89                 // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #55                 // Field Zq:Lburp/Zu1v;
+       9: aload_0
+      10: aload_2
+      11: putfield      #115                // Field ZS:Lburp/Zsnk;
+      14: aload_0
+      15: new           #31                 // class java/util/HashSet
+      18: dup
+      19: invokespecial #12                 // Method java/util/HashSet."<init>":()V
+      22: putfield      #27                 // Field ZG:Ljava/util/Set;
+      25: return
+
+  void ZR(burp.Zszy);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: iconst_1
+       3: invokevirtual #171                // Method ZG:(Lburp/Zszy;Z)V
+       6: return
+
+  void Zk(burp.Zszy);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: iconst_0
+       3: invokevirtual #171                // Method ZG:(Lburp/Zszy;Z)V
+       6: return
+
+  void Zb(java.lang.String);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokevirtual #192                // Method ZT:(Ljava/lang/String;)V
+       5: return
+
+  private void ZG(burp.Zszy, boolean);
+    Code:
+       0: invokestatic  #150                // Method burp/Zj7x.ZO:()Ljava/lang/String;
+       3: astore_3
+       4: iload_2
+       5: ifeq          23
+       8: aload_0
+       9: getfield      #27                 // Field ZG:Ljava/util/Set;
+      12: aload_1
+      13: invokeinterface #155,  2          // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+      18: pop
+      19: aload_3
+      20: ifnull        34
+      23: aload_0
+      24: getfield      #27                 // Field ZG:Ljava/util/Set;
+      27: aload_1
+      28: invokeinterface #81,  2           // InterfaceMethod java/util/Set.remove:(Ljava/lang/Object;)Z
+      33: pop
+      34: aload_0
+      35: invokevirtual #52                 // Method ZM:()V
+      38: return
+
+  private void ZT(java.lang.String);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #97                 // Field Zt:Ljava/lang/String;
+       5: aload_0
+       6: invokevirtual #52                 // Method ZM:()V
+       9: return
+
+  public void ZM();
+    Code:
+       0: aload_0
+       1: getfield      #27                 // Field ZG:Ljava/util/Set;
+       4: invokeinterface #72,  1           // InterfaceMethod java/util/Set.stream:()Ljava/util/stream/Stream;
+       9: invokedynamic #67,  0             // InvokeDynamic #0:apply:()Ljava/util/function/Function;
+      14: invokestatic  #143                // Method java/util/stream/Collectors.toList:()Ljava/util/stream/Collector;
+      17: invokestatic  #176                // Method java/util/stream/Collectors.groupingBy:(Ljava/util/function/Function;Ljava/util/stream/Collector;)Ljava/util/stream/Collector;
+      20: invokeinterface #80,  2           // InterfaceMethod java/util/stream/Stream.collect:(Ljava/util/stream/Collector;)Ljava/lang/Object;
+      25: checkcast     #127                // class java/util/Map
+      28: astore_1
+      29: aload_1
+      30: invokedynamic #119,  0            // InvokeDynamic #1:test:(Ljava/util/Map;)Ljava/util/function/Predicate;
+      35: astore_2
+      36: aload_0
+      37: invokedynamic #74,  0             // InvokeDynamic #2:test:(Lburp/Zj_m;)Ljava/util/function/Predicate;
+      42: astore_3
+      43: aload_0
+      44: getfield      #27                 // Field ZG:Ljava/util/Set;
+      47: invokeinterface #120,  1          // InterfaceMethod java/util/Set.isEmpty:()Z
+      52: ifeq          79
+      55: aload_0
+      56: getfield      #97                 // Field Zt:Ljava/lang/String;
+      59: ifnull        72
+      62: aload_0
+      63: getfield      #97                 // Field Zt:Ljava/lang/String;
+      66: invokevirtual #123                // Method java/lang/String.isEmpty:()Z
+      69: ifeq          79
+      72: aload_0
+      73: getfield      #115                // Field ZS:Lburp/Zsnk;
+      76: goto          93
+      79: aload_0
+      80: getfield      #115                // Field ZS:Lburp/Zsnk;
+      83: aload_2
+      84: aload_3
+      85: invokeinterface #110,  2          // InterfaceMethod java/util/function/Predicate.and:(Ljava/util/function/Predicate;)Ljava/util/function/Predicate;
+      90: invokevirtual #195                // Method burp/Zsnk.ZU:(Ljava/util/function/Predicate;)Lburp/Zsnk;
+      93: astore        4
+      95: aload_0
+      96: getfield      #55                 // Field Zq:Lburp/Zu1v;
+      99: aload         4
+     101: invokeinterface #56,  2           // InterfaceMethod burp/Zu1v.Z_:(Lburp/Zsnk;)V
+     106: return
+
+  private boolean lambda$applyFilter$3(burp.Zvqi);
+    Code:
+       0: aload_1
+       1: aload_0
+       2: getfield      #97                 // Field Zt:Ljava/lang/String;
+       5: invokevirtual #42                 // Method burp/Zvqi.ZR:(Ljava/lang/String;)Z
+       8: ireturn
+
+  private static boolean lambda$applyFilter$2(java.util.Map, burp.Zvqi);
+    Code:
+       0: aload_0
+       1: invokeinterface #175,  1          // InterfaceMethod java/util/Map.entrySet:()Ljava/util/Set;
+       6: invokeinterface #72,  1           // InterfaceMethod java/util/Set.stream:()Ljava/util/stream/Stream;
+      11: aload_1
+      12: invokedynamic #88,  0             // InvokeDynamic #3:test:(Lburp/Zvqi;)Ljava/util/function/Predicate;
+      17: invokeinterface #87,  2           // InterfaceMethod java/util/stream/Stream.allMatch:(Ljava/util/function/Predicate;)Z
+      22: ireturn
+
+  private static boolean lambda$applyFilter$1(burp.Zvqi, java.util.Map$Entry);
+    Code:
+       0: aload_1
+       1: invokeinterface #69,  1           // InterfaceMethod java/util/Map$Entry.getValue:()Ljava/lang/Object;
+       6: checkcast     #144                // class java/util/List
+       9: invokeinterface #8,  1            // InterfaceMethod java/util/List.stream:()Ljava/util/stream/Stream;
+      14: aload_0
+      15: invokedynamic #161,  0            // InvokeDynamic #4:test:(Lburp/Zvqi;)Ljava/util/function/Predicate;
+      20: invokeinterface #98,  2           // InterfaceMethod java/util/stream/Stream.anyMatch:(Ljava/util/function/Predicate;)Z
+      25: ireturn
+
+  private static boolean lambda$applyFilter$0(burp.Zvqi, burp.Zszy);
+    Code:
+       0: aload_1
+       1: aload_0
+       2: invokevirtual #180                // Method burp/Zszy.Zb:(Lburp/Zvqi;)Z
+       5: ireturn
+}

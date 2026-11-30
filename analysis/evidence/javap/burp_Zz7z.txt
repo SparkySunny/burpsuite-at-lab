@@ -1,0 +1,62 @@
+﻿final class burp.Zz7z implements java.lang.Comparable<burp.Zz7z> {
+  private static final java.util.concurrent.atomic.AtomicLong ZW;
+
+  final burp.Zudm ZK;
+
+  final boolean Zl;
+
+  final long ZG;
+
+  burp.Zz7z(burp.Zudm, boolean);
+    Code:
+       0: aload_0
+       1: invokespecial #42                 // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #19                 // Field ZK:Lburp/Zudm;
+       9: aload_0
+      10: iload_2
+      11: putfield      #54                 // Field Zl:Z
+      14: aload_0
+      15: getstatic     #29                 // Field ZW:Ljava/util/concurrent/atomic/AtomicLong;
+      18: invokevirtual #21                 // Method java/util/concurrent/atomic/AtomicLong.getAndIncrement:()J
+      21: putfield      #34                 // Field ZG:J
+      24: return
+
+  public int Ze(burp.Zz7z);
+    Code:
+       0: aload_0
+       1: getfield      #54                 // Field Zl:Z
+       4: aload_1
+       5: getfield      #54                 // Field Zl:Z
+       8: if_icmpne     23
+      11: aload_0
+      12: getfield      #34                 // Field ZG:J
+      15: aload_1
+      16: getfield      #34                 // Field ZG:J
+      19: invokestatic  #51                 // Method java/lang/Long.compare:(JJ)I
+      22: ireturn
+      23: aload_0
+      24: getfield      #54                 // Field Zl:Z
+      27: ifeq          34
+      30: iconst_m1
+      31: goto          35
+      34: iconst_1
+      35: ireturn
+
+  public int compareTo(java.lang.Object);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: checkcast     #41                 // class burp/Zz7z
+       5: invokevirtual #31                 // Method Ze:(Lburp/Zz7z;)I
+       8: ireturn
+
+  static {};
+    Code:
+       0: new           #45                 // class java/util/concurrent/atomic/AtomicLong
+       3: dup
+       4: invokespecial #39                 // Method java/util/concurrent/atomic/AtomicLong."<init>":()V
+       7: putstatic     #29                 // Field ZW:Ljava/util/concurrent/atomic/AtomicLong;
+      10: return
+}

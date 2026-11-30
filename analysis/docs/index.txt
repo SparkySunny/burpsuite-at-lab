@@ -1,0 +1,30 @@
+ 
+ Support Center 
+ Documentation 
+ Desktop editions 
+ Burp AT 
+ Professional 
+ Burp AT 
+ Burp AT brings agentic AI to human-led pentesting, letting you take advantage of AI without giving up control over your work. With direct access to Burp Suite's trusted tooling and skills from PortSwigger's world-renowned research team, Burp AT pursues the testing goals you set, choosing the right actions for each step and adapting as it learns about your target.
+ Rather than working out an approach and building its own tooling from scratch, Burp AT uses the same proven Burp tools every time it runs. This helps it produce consistent, repeatable results quickly.
+ You have control of Burp AT's autonomy at all times. Fine-grained, per-tool permissions let you decide what it can do on its own and what it must check with you first, from approving every action to letting it run autonomously. You set the boundaries it works within: its scope, and the permissions for each tool. These are enforced by Burp's tooling rather than left to the AI's discretion, so Burp AT can't give itself access you haven't granted.
+ As it works, Burp AT explains each step and the reasoning behind it in the conversation, and the requests and responses it sends are captured in Burp's Logger, so you can follow its work, verify it, and prove exactly what happened. The result is testing you can rely on: fast, consistent, and fully accountable to you.
+ PortSwigger takes the privacy and security of your testing data seriously. Burp AT runs on infrastructure built for security, privacy, and transparency, and you decide what it can access. For information on what Burp AT sends, what PortSwigger stores, and how your data is protected, see AI trust and data handling .
+ More information 
+ Looking for Burp's assistive AI features, such as Explore Issue? See AI features (Burp AI) .
+ When to use Burp AT 
+ Burp AT works across your whole project, taking on everything from broad goals to quick, focused tasks. You might use it to map an unfamiliar target, confirm or rule out a suspected vulnerability on a specific endpoint, reproduce a known issue to capture the evidence, or test an area for a particular class of vulnerability.
+ These are starting points, not a fixed list of use cases. If you can describe a testing task, it's worth trying. A task is a good fit when you can state the goal in a sentence or two, the target and scope are defined, and you can verify the result yourself.
+ Burp AT is built to extend your testing, not replace your judgment. Treat each finding as a lead to verify before you act on it.
+ Note 
+ Burp AT uses AI credits, which are deducted from your balance as it works. For more information, see AI credits .
+ In this section 
+ Getting started with Burp AT 
+ Tasks 
+ Prompting Burp AT effectively 
+ Tools 
+ Skills 
+ Configuring autonomy 
+ Reviewing findings 
+ AI trust and data handling 
+ 

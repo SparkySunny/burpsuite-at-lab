@@ -1,0 +1,43 @@
+ 
+ Support Center 
+ Documentation 
+ Desktop editions 
+ Burp AT 
+ Configuring autonomy 
+ Professional 
+ Configuring autonomy 
+ Burp AT keeps you in control of what it can do without asking for permission, from checking with you before every action to running on its own. You can set permissions at a high level using autonomy modes, or configure permissions for individual tools if you want a more granular approach. These controls enable you to leave Burp AT to work knowing it won't take an action you've restricted.
+ Enabling and disabling tools 
+ Burp AT never uses a tool you've disabled, whatever autonomy mode it's in. Tool settings work on a per-project basis, so you can disable different tools in different projects.
+ To enable or disable tools:
+ Click Settings , then select Tools to open Tool settings .
+ On the Enabled tools tab, turn a tool's toggle on or off. To change a whole group at once, use the group dropdown.
+ Use the Search tools box to find a specific tool, or Reset to Burp's default to restore defaults.
+ Configuring autonomy modes 
+ Each Burp AT task has an autonomy mode defining when Burp AT needs to ask for permission before using a tool:
+ Manual - Burp AT uses the permission you've set for each tool.
+ Smart - Burp AT approves routine tool use on its own and stops to ask you about anything that it judges to be potentially risky.
+ Autonomous - Burp AT runs without asking for approval, apart from a few high-impact tools that always require it.
+ To change the autonomy mode for a task, select an option from the Mode drop-down in the message box. By default, new tasks use Smart mode.
+ Burp AT never uses tools that you've disabled in any autonomy mode.
+ Configuring Manual mode 
+ In Manual mode, Burp AT uses the permission you set for each tool. To set these, select Settings > Tools and open the Manual mode tab. You can set each tool to:
+ Ask - Burp AT asks for your permission before it uses the tool.
+ Act - Burp AT uses the tool without asking.
+ The default setting for each tool varies depending on its potential impact. You can change these to suit how you want to work.
+ Note 
+ A few high-impact tools always require your approval, whatever mode you're in - for example, running a script, adding a target to scope, or creating or editing a custom scan check. You can't set these to Act , and Always approve isn't offered for them, so Burp AT asks every time before it uses one.
+ Each tool has a short description of what it does, to help you decide what to allow. You can set a whole group at once using the dropdowns on the Manual mode tab.
+ Approving an action 
+ When Burp AT needs your permission to use a tool, it pauses and explains what it wants to do. You can select:
+ Approve - Burp AT uses the tool once.
+ Always approve - Burp AT uses the tool and sets it to Act in Tool settings , so it doesn't ask again in this project. This appears when the tool is set to Ask , and isn't offered for tools that always require approval.
+ Reject - Burp AT won't use the tool this time, and finds another way to continue.
+ Note 
+ Selecting Always approve changes the tool's permission to Act in Tool settings . This applies to all tasks in your project. To make Burp AT ask again, set the tool back to Ask .
+ Burp AT and scope 
+ Burp AT respects the scope you define in Burp, and checks whether a target is in scope before it acts.
+ Burp AT can add to scope, but it always asks for approval first. To keep its testing strictly within a scope you've manually defined, open Tool settings ( Settings > Tools ) and, on the Enabled tools tab, disable the Add to scope and Remove from scope tools.
+ More information 
+ For more information on defining scope, see Target scope .
+ 

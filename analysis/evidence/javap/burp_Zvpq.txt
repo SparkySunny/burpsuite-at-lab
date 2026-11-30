@@ -1,0 +1,167 @@
+public class burp.Zvpq<E extends burp.Zj57> implements burp.Zl1l<E>, burp.Zjul<E> {
+  private final burp.Zj57 ZU;
+
+  private final java.util.Map<burp.Zviv<?>, java.util.List<burp.Zwpz>> Zo;
+
+  private static boolean Zt;
+
+  public burp.Zvpq(burp.Zj57);
+    Code:
+       0: aload_0
+       1: invokespecial #105                // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #120                // Field ZU:Lburp/Zj57;
+       9: aload_0
+      10: new           #71                 // class java/util/concurrent/ConcurrentHashMap
+      13: dup
+      14: invokespecial #42                 // Method java/util/concurrent/ConcurrentHashMap."<init>":()V
+      17: putfield      #103                // Field Zo:Ljava/util/Map;
+      20: return
+
+  public <T> void ZG(burp.Zb9t<T>) throws burp.Zlgv;
+    Code:
+       0: aload_1
+       1: invokevirtual #119                // Method burp/Zb9t.Zw:()Lburp/Zviv;
+       4: astore_2
+       5: aload_0
+       6: getfield      #120                // Field ZU:Lburp/Zj57;
+       9: aload_2
+      10: invokevirtual #36                 // Method burp/Zj57.Zz:(Lburp/Zviv;)Z
+      13: ifne          29
+      16: new           #126                // class burp/Zlgv
+      19: dup
+      20: aload_2
+      21: invokespecial #21                 // Method burp/Zlgv."<init>":(Lburp/Zviv;)V
+      24: athrow
+      25: invokestatic  #97                 // Method a:(Lburp/Zlgv;)Lburp/Zlgv;
+      28: athrow
+      29: aload_0
+      30: getfield      #103                // Field Zo:Ljava/util/Map;
+      33: aload_2
+      34: invokeinterface #95,  2           // InterfaceMethod java/util/Map.get:(Ljava/lang/Object;)Ljava/lang/Object;
+      39: checkcast     #141                // class java/util/List
+      42: astore_3
+      43: aload_3
+      44: ifnull        66
+      47: aload_3
+      48: aload_1
+      49: invokedynamic #163,  0            // InvokeDynamic #0:accept:(Lburp/Zb9t;)Ljava/util/function/Consumer;
+      54: invokeinterface #38,  2           // InterfaceMethod java/util/List.forEach:(Ljava/util/function/Consumer;)V
+      59: goto          66
+      62: invokestatic  #97                 // Method a:(Lburp/Zlgv;)Lburp/Zlgv;
+      65: athrow
+      66: return
+    Exception table:
+       from    to  target type
+           5    25    25   Class burp/Zlgv
+          43    59    62   Class burp/Zlgv
+
+  public <T> burp.Zu4y ZC(burp.Zviv<T>, java.util.function.Consumer<burp.Zb9t<T>>, java.util.concurrent.Executor, burp.Zjq5) throws burp.Zlgv;
+    Code:
+       0: invokestatic  #6                  // Method burp/Zj57.ZQ:()[Lburp/Ztxy;
+       3: astore        5
+       5: aload_0
+       6: getfield      #120                // Field ZU:Lburp/Zj57;
+       9: aload_1
+      10: invokevirtual #36                 // Method burp/Zj57.Zz:(Lburp/Zviv;)Z
+      13: ifne          29
+      16: new           #126                // class burp/Zlgv
+      19: dup
+      20: aload_1
+      21: invokespecial #21                 // Method burp/Zlgv."<init>":(Lburp/Zviv;)V
+      24: athrow
+      25: invokestatic  #97                 // Method a:(Lburp/Zlgv;)Lburp/Zlgv;
+      28: athrow
+      29: aload_0
+      30: getfield      #103                // Field Zo:Ljava/util/Map;
+      33: aload_1
+      34: invokedynamic #77,  0             // InvokeDynamic #1:apply:()Ljava/util/function/Function;
+      39: invokeinterface #8,  3            // InterfaceMethod java/util/Map.computeIfAbsent:(Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;
+      44: checkcast     #141                // class java/util/List
+      47: astore        7
+      49: new           #149                // class burp/Zwpz
+      52: dup
+      53: aload_2
+      54: aload_3
+      55: aload         4
+      57: invokespecial #63                 // Method burp/Zwpz."<init>":(Ljava/util/function/Consumer;Ljava/util/concurrent/Executor;Lburp/Zjq5;)V
+      60: astore        8
+      62: aload         7
+      64: aload         8
+      66: invokeinterface #86,  2           // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+      71: pop
+      72: aload         7
+      74: invokestatic  #80                 // Method java/util/Collections.sort:(Ljava/util/List;)V
+      77: aload         7
+      79: aload         8
+      81: invokedynamic #39,  0             // InvokeDynamic #2:ZN:(Ljava/util/List;Lburp/Zwpz;)Lburp/Zu4y;
+      86: aload         5
+      88: ifnonnull     104
+      91: invokestatic  #165                // Method burp/Ztxy.ZuM:()I
+      94: istore        6
+      96: iinc          6, 1
+      99: iload         6
+     101: invokestatic  #89                 // Method burp/Ztxy.ZY:(I)V
+     104: areturn
+    Exception table:
+       from    to  target type
+           5    25    25   Class burp/Zlgv
+
+  private static void lambda$subscribe$2(java.util.List, burp.Zwpz);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokeinterface #47,  2           // InterfaceMethod java/util/List.remove:(Ljava/lang/Object;)Z
+       7: pop
+       8: return
+
+  private static java.util.List lambda$subscribe$1(burp.Zviv);
+    Code:
+       0: new           #88                 // class java/util/concurrent/CopyOnWriteArrayList
+       3: dup
+       4: invokespecial #44                 // Method java/util/concurrent/CopyOnWriteArrayList."<init>":()V
+       7: areturn
+
+  private static void lambda$publish$0(burp.Zb9t, burp.Zwpz);
+    Code:
+       0: aload_1
+       1: aload_0
+       2: invokevirtual #23                 // Method burp/Zwpz.Zm:(Lburp/Zb9t;)V
+       5: return
+
+  public static void ZM(boolean);
+    Code:
+       0: iload_0
+       1: putstatic     #30                 // Field Zt:Z
+       4: return
+
+  public static boolean Zo();
+    Code:
+       0: getstatic     #30                 // Field Zt:Z
+       3: ireturn
+
+  public static boolean Zw();
+    Code:
+       0: invokestatic  #114                // Method Zo:()Z
+       3: istore_0
+       4: iload_0
+       5: ifne          10
+       8: iconst_1
+       9: ireturn
+      10: iconst_0
+      11: ireturn
+
+  private static burp.Zlgv a(burp.Zlgv);
+    Code:
+       0: aload_0
+       1: areturn
+
+  static {};
+    Code:
+       0: invokestatic  #114                // Method Zo:()Z
+       3: ifne          10
+       6: iconst_1
+       7: invokestatic  #28                 // Method ZM:(Z)V
+      10: return
+}

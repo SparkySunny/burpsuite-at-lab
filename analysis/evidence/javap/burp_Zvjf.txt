@@ -1,0 +1,211 @@
+public class burp.Zvjf {
+  private final burp.Zsyf ZJ;
+
+  private final java.util.concurrent.locks.Lock ZU;
+
+  private final burp.Zeug Zn;
+
+  private final int ZB;
+
+  private static final java.lang.String a;
+
+  burp.Zvjf(burp.Zsyf, java.util.concurrent.locks.Lock, burp.Zeug, int);
+    Code:
+       0: aload_0
+       1: invokespecial #4                  // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #135                // Field ZJ:Lburp/Zsyf;
+       9: aload_0
+      10: aload_2
+      11: putfield      #97                 // Field ZU:Ljava/util/concurrent/locks/Lock;
+      14: aload_0
+      15: aload_3
+      16: putfield      #28                 // Field Zn:Lburp/Zeug;
+      19: aload_0
+      20: iload         4
+      22: putfield      #32                 // Field ZB:I
+      25: return
+
+  void Zy(burp.Zjul<burp.Zjaw>);
+    Code:
+       0: aload_1
+       1: getstatic     #153                // Field burp/Zjaw.Zs:Lburp/Zviv;
+       4: aload_0
+       5: invokedynamic #139,  0            // InvokeDynamic #0:accept:(Lburp/Zvjf;)Ljava/util/function/Consumer;
+      10: invokeinterface #125,  3          // InterfaceMethod burp/Zjul.ZC:(Lburp/Zviv;Ljava/util/function/Consumer;)Lburp/Zu4y;
+      15: pop
+      16: aload_1
+      17: getstatic     #76                 // Field burp/Zjaw.ZA:Lburp/Zviv;
+      20: aload_0
+      21: invokedynamic #161,  0            // InvokeDynamic #1:accept:(Lburp/Zvjf;)Ljava/util/function/Consumer;
+      26: invokeinterface #125,  3          // InterfaceMethod burp/Zjul.ZC:(Lburp/Zviv;Ljava/util/function/Consumer;)Lburp/Zu4y;
+      31: pop
+      32: new           #91                 // class burp/Zw_p
+      35: dup
+      36: getstatic     #55                 // Field a:Ljava/lang/String;
+      39: iconst_1
+      40: anewarray     #80                 // class java/lang/Object
+      43: dup
+      44: iconst_0
+      45: aload_0
+      46: getfield      #32                 // Field ZB:I
+      49: invokestatic  #64                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      52: aastore
+      53: invokevirtual #54                 // Method java/lang/String.formatted:([Ljava/lang/Object;)Ljava/lang/String;
+      56: invokespecial #43                 // Method burp/Zw_p."<init>":(Ljava/lang/String;)V
+      59: invokestatic  #68                 // Method java/util/concurrent/Executors.newSingleThreadScheduledExecutor:(Ljava/util/concurrent/ThreadFactory;)Ljava/util/concurrent/ScheduledExecutorService;
+      62: astore_2
+      63: aload_2
+      64: aload_0
+      65: invokedynamic #89,  0             // InvokeDynamic #2:run:(Lburp/Zvjf;)Ljava/lang/Runnable;
+      70: ldc2_w        #177                // long 10l
+      73: ldc2_w        #177                // long 10l
+      76: getstatic     #26                 // Field java/util/concurrent/TimeUnit.SECONDS:Ljava/util/concurrent/TimeUnit;
+      79: invokeinterface #39,  7           // InterfaceMethod java/util/concurrent/ScheduledExecutorService.scheduleAtFixedRate:(Ljava/lang/Runnable;JJLjava/util/concurrent/TimeUnit;)Ljava/util/concurrent/ScheduledFuture;
+      84: pop
+      85: aload_1
+      86: getstatic     #129                // Field burp/Zjaw.ZF:Lburp/Zviv;
+      89: aload_2
+      90: invokedynamic #93,  0             // InvokeDynamic #3:accept:(Ljava/util/concurrent/ScheduledExecutorService;)Ljava/util/function/Consumer;
+      95: invokeinterface #125,  3          // InterfaceMethod burp/Zjul.ZC:(Lburp/Zviv;Ljava/util/function/Consumer;)Lburp/Zu4y;
+     100: pop
+     101: return
+
+  private void ZR();
+    Code:
+       0: aload_0
+       1: invokevirtual #175                // Method ZZ:()V
+       4: aload_0
+       5: invokevirtual #41                 // Method Ze:()V
+       8: return
+
+  private void ZZ();
+    Code:
+       0: aload_0
+       1: getfield      #135                // Field ZJ:Lburp/Zsyf;
+       4: invokevirtual #171                // Method burp/Zsyf.Zt:()V
+       7: return
+
+  private void Ze();
+    Code:
+       0: aload_0
+       1: getfield      #97                 // Field ZU:Ljava/util/concurrent/locks/Lock;
+       4: invokeinterface #30,  1           // InterfaceMethod java/util/concurrent/locks/Lock.lock:()V
+       9: aload_0
+      10: getfield      #28                 // Field Zn:Lburp/Zeug;
+      13: invokevirtual #147                // Method burp/Zeug.Zx:()V
+      16: aload_0
+      17: getfield      #97                 // Field ZU:Ljava/util/concurrent/locks/Lock;
+      20: invokeinterface #13,  1           // InterfaceMethod java/util/concurrent/locks/Lock.unlock:()V
+      25: goto          40
+      28: astore_1
+      29: aload_0
+      30: getfield      #97                 // Field ZU:Ljava/util/concurrent/locks/Lock;
+      33: invokeinterface #13,  1           // InterfaceMethod java/util/concurrent/locks/Lock.unlock:()V
+      38: aload_1
+      39: athrow
+      40: return
+    Exception table:
+       from    to  target type
+           9    16    28   any
+
+  private static void lambda$subscribeTo$2(java.util.concurrent.ScheduledExecutorService, burp.Zb9t);
+    Code:
+       0: aload_0
+       1: invokeinterface #61,  1           // InterfaceMethod java/util/concurrent/ScheduledExecutorService.shutdown:()V
+       6: return
+
+  private void lambda$subscribeTo$1(burp.Zb9t);
+    Code:
+       0: aload_0
+       1: invokevirtual #41                 // Method Ze:()V
+       4: return
+
+  private void lambda$subscribeTo$0(burp.Zb9t);
+    Code:
+       0: aload_0
+       1: invokevirtual #175                // Method ZZ:()V
+       4: return
+
+  static {};
+    Code:
+       0: bipush        110
+       2: ldc           #1                  // String \u000e$5Z\u0010U\u0016w\u000e#TM1\t33#
+       4: iconst_m1
+       5: goto          14
+       8: putstatic     #55                 // Field a:Ljava/lang/String;
+      11: goto          154
+      14: dup_x2
+      15: pop
+      16: invokevirtual #144                // Method java/lang/String.toCharArray:()[C
+      19: dup_x1
+      20: arraylength
+      21: dup_x2
+      22: pop
+      23: iconst_0
+      24: istore_0
+      25: dup2_x1
+      26: pop2
+      27: dup_x2
+      28: iconst_1
+      29: if_icmpgt     128
+      32: dup2
+      33: swap
+      34: iload_0
+      35: dup2_x1
+      36: caload
+      37: swap
+      38: iload_0
+      39: bipush        7
+      41: irem
+      42: tableswitch   { // 0 to 5
+                     0: 80
+                     1: 85
+                     2: 90
+                     3: 95
+                     4: 100
+                     5: 105
+               default: 110
+          }
+      80: bipush        52
+      82: goto          112
+      85: bipush        43
+      87: goto          112
+      90: bipush        40
+      92: goto          112
+      95: bipush        95
+      97: goto          112
+     100: bipush        83
+     102: goto          112
+     105: bipush        30
+     107: goto          112
+     110: bipush        11
+     112: ixor
+     113: ixor
+     114: i2c
+     115: castore
+     116: iinc          0, 1
+     119: dup
+     120: ifne          128
+     123: dup2
+     124: dup_x1
+     125: goto          35
+     128: dup2_x1
+     129: pop2
+     130: dup_x2
+     131: iload_0
+     132: if_icmpgt     32
+     135: pop
+     136: new           #167                // class java/lang/String
+     139: dup_x1
+     140: swap
+     141: invokespecial #31                 // Method java/lang/String."<init>":([C)V
+     144: invokevirtual #81                 // Method java/lang/String.intern:()Ljava/lang/String;
+     147: swap
+     148: pop
+     149: swap
+     150: pop
+     151: goto          8
+     154: return
+}

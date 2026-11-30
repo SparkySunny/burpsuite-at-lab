@@ -1,0 +1,3571 @@
+[
+ {
+  "name": "list_fuzz_results",
+  "title": "List Fuzz Results",
+  "description": "View the results of a fuzzing/Intruder attack already launched by fuzz_request — read back the attack's rows, not start a new attack. Pass attack_id (the id fuzz_request returned). The attack_id reads results only; to pause or resume the attack use the task_id that fuzz_request returned with pause_scan_task / resume_scan_task. Filter with status_code, payload_contains, errors_only and timed_out_only; the attack can still be running, in which case you get the results collected so far. Each row includes stable request and response ids for inspect_http_message. Returns the first page; page or summarize further with search_dataset / summarize_dataset on the same attack_id.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "attack_id": {
+     "type": "string",
+     "description": "The attack id returned by fuzz_request when the attack was started. This id is a dataset_id: pass it to search_dataset / summarize_dataset (in their dataset_id argument) to page, filter, or summarize the full result set."
+    },
+    "status_code": {
+     "type": "string",
+     "description": "Filter to this HTTP response status code (e.g. \"200\", \"500\")."
+    },
+    "payload_contains": {
+     "type": "string",
+     "description": "Filter to results whose payloads contain this text."
+    },
+    "errors_only": {
+     "type": "boolean",
+     "description": "When true, only results whose request errored."
+    },
+    "timed_out_only": {
+     "type": "boolean",
+     "description": "When true, only results whose request timed out."
+    },
+    "pattern": {
+     "type": "string",
+     "description": "Optional raw Java regex applied across all columns, as an escape hatch when the typed filters are not enough."
+    },
+    "case_insensitive": {
+     "type": "boolean",
+     "description": "Case-insensitive matching for the raw regex pattern. Default: false."
+    },
+    "return_columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Column keys to include in the output. When absent, source defaults are used."
+    },
+    "sort_by": {
+     "type": "string",
+     "description": "Column key to sort by. Defaults to the source's natural order."
+    },
+    "sort_order": {
+     "type": "string",
+     "enum": [
+      "asc",
+      "desc"
+     ],
+     "description": "Sort direction: \"asc\" or \"desc\". Default: asc."
+    },
+    "pages": {
+     "type": "integer",
+     "description": "Number of pages to return.",
+     "minimum": 1,
+     "maximum": 10,
+     "default": 1
+    },
+    "page_size": {
+     "type": "integer",
+     "description": "Rows per page.",
+     "minimum": 1,
+     "maximum": 100,
+     "default": 25
+    },
+    "offset": {
+     "type": "integer",
+     "description": "Row offset to start from. Default: 0.",
+     "minimum": 0,
+     "default": 0
+    },
+    "include_facets": {
+     "type": "boolean",
+     "description": "Also return a breakdown (facet counts) of the matching results by key columns. Default: false."
+    },
+    "facet_columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Columns to facet on when include_facets is true. When absent, the source's default facet columns are used."
+    }
+   },
+   "required": [
+    "attack_id"
+   ]
+  },
+  "annotations": {
+   "title": "List Fuzz Results",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Read-only. Reads the results of an already-running fuzzing attack; starts nothing and sends no new traffic.",
+   "group": "Datasets",
+   "net.portswigger.burp/shortDescription": "Displays the results of a fuzzing/Intruder attack.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "compare_http_messages",
+  "title": "Compare HTTP Messages",
+  "description": "Diffs/compares or contrasts a baseline (left) HTTP message against a variant (right) message — two requests or two responses — e.g. a message sent before and after a code change or fix, section-by-section, and returns the comparison content directly; left_message_id is the baseline, right_message_id is the variant, and both must be the same kind (two requests or two responses, not a mix). Requests are compared by headers, cookies, params and body; responses by status_code, reason_phrase, headers and body. No follow-up call is needed — the default view is a compact overview (label→outcome table, ~2048-char page). Re-run with different arguments to see a different view or page: parts (summary / overview / changed_sections / all_sections), section_names to scope to named sections, pattern / context_lines / case_insensitive to grep the output, and char_offset / max_chars to paginate the rendered text. Use noisy_entries to flag a header/cookie/param name (e.g. a csrf token or session cookie like JSESSIONID) as noise to suppress; it is additive on top of per-message-type defaults. Requests have no preset defaults — every header is typically intentional. Responses suppress a fixed set of always-noisy headers so real changes stand out: Date, Expires, Age, Via, X-Request-Id, X-Trace-Id, X-Correlation-Id, X-Amzn-Trace-Id, CF-Ray, X-Served-By, X-Cache, X-Cache-Status, and Server-Timing (matched case-insensitively); you never have to retype those. To investigate a default-suppressed header, inspect the source message directly. Body is rendered as a line-level unified diff with context.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "left_message_id": {
+     "type": "string",
+     "description": "ID of the baseline message — either a request or a response. Both messages must be the same kind (two requests or two responses)."
+    },
+    "right_message_id": {
+     "type": "string",
+     "description": "ID of the variant message to compare against the baseline — either a request or a response. Must be the same kind as left_message_id (two requests or two responses)."
+    },
+    "noisy_entries": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Extra names of header / cookie / parameter entries to treat as noise — matched case-insensitively against the entry name in its section. Merged with the tool's preset defaults; you never have to retype the defaults. Defaults differ by message type: requests have none (every header is typically intentional), responses suppress a fixed set of always-noisy headers (Date, X-Trace-Id, CF-Ray, X-Cache, Age, Via, Server-Timing, ...). Examples: 'x-internal-id', 'JSESSIONID', 'csrf'. To investigate a default-suppressed entry, inspect the source message directly."
+    },
+    "parts": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "summary",
+       "overview",
+       "changed_sections",
+       "all_sections"
+      ]
+     },
+     "description": "Sections to render. Default: [overview]. summary = one-line; overview = label→outcome table for every section; changed_sections = full diff text for sections where outcome != same; all_sections = full diff text for every section."
+    },
+    "section_names": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Names of diff sections to scope the rendering to (e.g. 'body', 'headers'). Omit for all sections. Use this together with pattern to grep just within the body diff (or any other named section) without matches from other sections bleeding in."
+    },
+    "pattern": {
+     "type": "string",
+     "description": "Java regex to filter rendered output to matching lines only."
+    },
+    "context_lines": {
+     "type": "integer",
+     "description": "Lines of context to show around each match. Default: 0."
+    },
+    "case_insensitive": {
+     "type": "boolean",
+     "description": "When true, the pattern regex is compiled case-insensitively (Java CASE_INSENSITIVE, ASCII-only — no Unicode case folding). Affects which lines match; does not change rendered output or parts selectors. Equivalent to the (?i) inline flag; if both are present, inline flags take local precedence. Default: false."
+    },
+    "char_offset": {
+     "type": "integer",
+     "description": "Character offset (not rows) to start from when paginating the rendered text. Default: 0.",
+     "minimum": 0
+    },
+    "max_chars": {
+     "type": "integer",
+     "description": "Maximum number of characters to return in this page. Default: 2048.",
+     "minimum": 1,
+     "maximum": 65536
+    }
+   },
+   "required": [
+    "left_message_id",
+    "right_message_id"
+   ]
+  },
+  "annotations": {
+   "title": "Compare HTTP Messages",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Compares two stored HTTP messages — two requests or two responses — and stores the comparison locally. Read-only over inputs, no traffic.",
+   "group": "Requests & Responses",
+   "net.portswigger.burp/shortDescription": "Diffs two requests or responses.",
+   "deterministicTier": "ALWAYS_ALLOW",
+   "net.portswigger.burp/previewResourceUri": "burp://preview/compare_http_messages{?left_message_id,right_message_id,noisy_entries}",
+   "net.portswigger.burp/previewDriftIgnore": [
+    "sections",
+    "error"
+   ]
+  }
+ },
+ {
+  "name": "audit_requests",
+  "title": "Audit Request",
+  "description": "Launch and run a new active scan/audit against one or more HTTP requests or endpoints you already have, optionally with a saved scan profile: run Burp Scanner's active scanner checks against existing or brand-new requests or endpoints, testing just those requests or endpoints for injection and other vulnerabilities — without crawling or discovering new content first. Use instead of crawl_and_audit when you already have the exact request(s) or endpoint(s) and don't need discovery. Audits every request together in one background scan task and returns its task_id immediately; audits run in parallel.\n\nThe requests to audit are given by targets: a list of one or more entries, each a request — a brand-new request from a url or host, or an existing stored request by request_id (exactly one), optionally combined with edits (method/path/query/header/cookie/body/raw operations) to modify it before auditing. Each is resolved and persisted without being sent, so you can audit from-scratch or modified requests in one call without a preliminary send_request. Pass a single-element list to audit one request, or list several to scan them together (like multi-selecting sitemap items and actively scanning them).\n\nOptional args: config_name to launch the scan with a saved, named scan configuration or profile; issue_type_indices (from issue_definitions) to restrict which checks run; each target's positions to target specific named parameters or headers (query_param, body_param, cookie, json_param, xml_param, header) in that request. Audit these requests using your own custom Bambda scan checks too: custom Bambda scan checks run alongside the built-in checks against these requests when their ids are named in custom_scan_check_ids (as returned by list_custom_scan_checks); omitting it runs only the built-in checks. High-severity issues, and completion with the final issue count, are reported back automatically; call list_issues for details before then. pause_scan_task and resume_scan_task manage the task.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "targets": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "spec": {
+        "type": "object",
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Full URL of a new request to build from scratch (e.g. 'https://example.com/login'). Builds a GET request. Mutually exclusive with host and request_id; exactly one of the three must be provided."
+         },
+         "host": {
+          "type": "string",
+          "description": "Hostname or IP address of a new request to build from scratch (e.g. 'example.com' or '192.168.1.1'). Builds a GET request to https://{host}/. Mutually exclusive with url and request_id; exactly one of the three must be provided."
+         },
+         "request_id": {
+          "type": "string",
+          "description": "ID of an existing stored request to send or to derive a new request from. Mutually exclusive with url and host; exactly one of the three must be provided. Combine with edits to modify it before sending."
+         },
+         "edits": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "op": {
+             "type": "string",
+             "enum": [
+              "set_method",
+              "set_path",
+              "set_query_string",
+              "set_header",
+              "delete_header",
+              "set_query_param",
+              "delete_query_param",
+              "set_body_param",
+              "delete_body_param",
+              "set_request_cookie",
+              "delete_request_cookie",
+              "set_body",
+              "set_form_fields",
+              "raw_insert_at",
+              "raw_replace"
+             ],
+             "description": "Operation type:\n• set_method — Replace HTTP method. value = method (e.g. \"POST\").\n• set_path — Replace path ONLY. Does NOT touch the query string. value MUST NOT contain \"?\" — use set_query_string or set_query_param for the query. To replace path+query in one go, batch set_path then set_query_string. Example: set_path \"/admin/delete\" leaves ?id=wiener intact.\n• set_query_string — Replace the entire query string (everything after \"?\"). value is the raw query, no leading \"?\". Pass \"\" to clear.\n• set_query_param — Add or replace a single named query param. Leaves other params untouched.\n• delete_query_param — Remove a named query param.\n• set_header — Add or replace a header by name (case-insensitive).\n• delete_header — Remove all headers with this name.\n• set_body_param — Add or replace a single URL-encoded body param.\n• delete_body_param — Remove a named body param.\n• set_request_cookie — Add or replace a cookie by name.\n• delete_request_cookie — Remove a named cookie.\n• set_body — Replace the entire body verbatim. Automatically updates Content-Length. Does not change Content-Type — set that explicitly if needed.\n• set_form_fields — Set application/x-www-form-urlencoded body fields. Replaces the body by default; pass append=true to merge. Automatically sets Content-Type and Content-Length headers.\n• raw_insert_at — Insert text at byte offset into the raw request.\n• raw_replace — Find/replace a literal substring in the raw request. Within a batch, runs against the OUTPUT of prior edits, not the original request."
+            },
+            "name": {
+             "type": "string",
+             "description": "Header or parameter name. Required for set_header, delete_header, set_query_param, delete_query_param, set_body_param, delete_body_param, set_request_cookie, delete_request_cookie. For raw_replace, this is the substring to find."
+            },
+            "value": {
+             "type": "string",
+             "description": "Value to set. Required for set_method, set_path, set_query_string, set_header, set_query_param, set_body_param, set_request_cookie, set_body. For raw_insert_at, this is the text to insert. For raw_replace, this is the replacement substring."
+            },
+            "fields": {
+             "type": "object",
+             "additionalProperties": {
+              "type": "string"
+             },
+             "description": "Form fields map (name→value). Required for set_form_fields."
+            },
+            "append": {
+             "type": "boolean",
+             "description": "When true, set_form_fields merges with existing body params instead of replacing them. Default: false."
+            },
+            "offset": {
+             "type": "integer",
+             "description": "Byte offset into the raw request, for raw_insert_at. Clamped to the request length."
+            }
+           },
+           "required": [
+            "op"
+           ]
+          },
+          "description": "Ordered list of edit operations applied to the request, producing a new derived request. Valid with any of url, host, or request_id: for a url/host build the edits modify the freshly-built GET request before sending; for request_id they modify the stored request. Operations are applied in order and each sees the output of the previous one. Fork-on-edit: an edit never mutates the original request — it mints a NEW request_id and leaves the original id unchanged. The tool result echoes the new request_id; to compound further edits or otherwise follow up on the edited request, thread that NEW id into the next call (or pass all the edits inline in one call). Reusing the original, pre-edit request_id silently drops these edits."
+         },
+         "http_version": {
+          "type": "string",
+          "enum": [
+           "auto",
+           "http_1",
+           "http_2"
+          ],
+          "description": "Transport protocol: 'auto' (default), 'http_1' or 'http_2'. 'auto' follows the project-negotiated protocol (ALPN) — current behaviour; 'http_1' forces HTTP/1.1; 'http_2' forces HTTP/2. Author a normal Host header regardless — it is mapped to :authority automatically on HTTP/2. If you are performing a Host-header-based attack (routing-based SSRF, Host-header SSRF via flawed request parsing, Host-based cache poisoning, password-reset poisoning), set http_1 — these attacks depend on the Host header, which HTTP/2 carries as :authority."
+         }
+        },
+        "description": "The request to audit: either a new request from scratch (url or host) or an existing stored request (request_id), optionally modified in order via edits. Exactly one of url, host, or request_id must be provided. The request is resolved without being sent, turned into a scanner audit item and audited; insertion points are auto-detected."
+       },
+       "positions": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "location": {
+           "type": "string",
+           "enum": [
+            "query_param",
+            "body_param",
+            "cookie",
+            "json_param",
+            "xml_param",
+            "header"
+           ],
+           "description": "Which parsed part of the request to audit. All locations (query_param, body_param, cookie, json_param, xml_param, header) require a name and audit that part's VALUE."
+          },
+          "name": {
+           "type": "string",
+           "description": "Name of the parameter / header / cookie to target, e.g. 'category', 'Content-Length', 'session'. Required for every location."
+          }
+         },
+         "required": [
+          "location",
+          "name"
+         ]
+        },
+        "description": "Optional list of request locations to audit for THIS request only. Each names a parsed parameter or header by name — query_param, body_param, cookie, json_param, xml_param, or header — and is validated against this request's own parsed parts. When provided, only those insertion points are audited for this request; when omitted or empty, all auto-detected insertion points are."
+       }
+      },
+      "required": [
+       "spec"
+      ]
+     },
+     "description": "One or more requests/endpoints to actively scan together in a single scan task. A list of targets, each a request to audit — a brand-new request from a url or host, or an existing stored request by request_id — plus optional positions naming which insertion points to audit for that request. Pass a single-element list to audit one request, or several elements to audit them together in one task (like multi-selecting sitemap items and actively scanning them). Each request is resolved and persisted without being sent; insertion points are auto-detected unless the target names positions."
+    },
+    "issue_type_indices": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     },
+     "description": "Optional list of issue type indices to restrict the audit to (as found in the type_index column of the issue_definitions dataset). When provided, only checks for these issue types run, which is faster and more targeted. When omitted or empty, all default active checks run."
+    },
+    "config_name": {
+     "type": "string",
+     "description": "Optional name of a saved scan configuration to audit with. List available config names with list_scan_configs (resolve exact names by reading the config dataset it returns via search_dataset / summarize_dataset). When provided, the audit runs with that configuration; composes with issue_type_indices (the config is the base, issue_type_indices narrows which issues are reported). Omit to use the default active checks."
+    },
+    "task_name": {
+     "type": "string",
+     "description": "Optional name for the launched scan task, shown as the task's label on Burp's dashboard (the same label the dashboard's rename action sets). Use a short, descriptive name so the audit is easy to identify among other tasks. Omit to keep the default task name."
+    },
+    "custom_scan_check_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Optional list of custom Bambda scan check ids (as returned by create_custom_scan_check or list_custom_scan_checks) to run in this audit alongside the configured built-in checks. Ids that do not exist are rejected. When omitted or empty, no custom Bambda checks run — only the built-in checks. To include your own custom Bambda scan checks, author them with create_custom_scan_check and name their ids here explicitly."
+    }
+   },
+   "required": [
+    "targets"
+   ]
+  },
+  "annotations": {
+   "title": "Audit Request",
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "safetyClassification": "Actively audits/scans one or more requests for vulnerabilities by sending attack payloads to the target host(s), optionally using a saved configuration. This sends offensive traffic that can alter target state or trigger WAFs/alerts. Each request is resolved from its spec (a url/host built from scratch, or a stored request_id, optionally modified by edits) without being sent first.",
+   "group": "Scanning & Auditing",
+   "net.portswigger.burp/shortDescription": "Actively scans specific requests or endpoints for vulnerabilities without crawling first.",
+   "net.portswigger.burp/previewResourceUri": "burp://preview/audit_requests{?targets}",
+   "net.portswigger.burp/artifactResources": [
+    "burp://artifact/{request_id}"
+   ]
+  }
+ },
+ {
+  "name": "fuzz_request",
+  "title": "Fuzz Request",
+  "description": "Launches a Sniper Intruder attack against a request and returns two distinct handles: attack_id (pass to list_fuzz_results to read the results) and task_id (pass to pause_scan_task / resume_scan_task to pause or resume the attack). These are different id spaces and are not interchangeable — attack_id is a results handle only and cannot pause the attack, and task_id cannot read results. The task_id is not obtainable from list_scan_tasks; it is returned here. Use this to fuzz-test a query/body/cookie parameter for injection flaws with your own chosen payloads, or to brute force or password-spray/password-spraying a login form's username/password fields with a wordlist/dictionary — unlike the automatic scanner checks run by audit_requests, you choose exactly which payloads are tried at which position. Well suited to credential attacks — password spraying and brute-forcing a username or password field — as well as parameter injection fuzzing. The results are a live view of the Intruder attack — rows stay in Intruder and are read on demand, so they keep filling as the attack runs.\n\nThe attack-template request is described by spec: either a brand-new request built from scratch — provide a full URL (e.g. 'https://example.com/login') or just a host (e.g. 'example.com', which becomes a GET to 'https://example.com/') — or an existing stored request by request_id. Exactly one of url, host, or request_id must be given. Any of the three can be combined with edits (an ordered list of method/path/query/header/cookie/body/form-field/raw operations applied in sequence) to derive-and-modify the resolved request before fuzzing. The request is resolved and persisted without being sent, so you can fuzz a from-scratch or modified request in a single call without a preliminary send_request.\n\nPositions are specified as parts of the request — a named query/body/cookie/json/xml parameter or header (payloads inject over the part's value), or a raw_body/raw_request region pinned by an optional regex; each payload is tried at each position one at a time. Supply the payloads in exactly one of two ways: inline via payloads (a short, ad-hoc list of strings passed directly in the call), or via payload_list_id referencing a stored list from list_fuzz_payloads (best for large or reusable payload sets). Provide exactly one — not both, not neither. Returns immediately after the attack starts; completion is reported back automatically when the attack finishes, with the final result, request, and error counts.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "spec": {
+     "type": "object",
+     "properties": {
+      "url": {
+       "type": "string",
+       "description": "Full URL of a new request to build from scratch (e.g. 'https://example.com/login'). Builds a GET request. Mutually exclusive with host and request_id; exactly one of the three must be provided."
+      },
+      "host": {
+       "type": "string",
+       "description": "Hostname or IP address of a new request to build from scratch (e.g. 'example.com' or '192.168.1.1'). Builds a GET request to https://{host}/. Mutually exclusive with url and request_id; exactly one of the three must be provided."
+      },
+      "request_id": {
+       "type": "string",
+       "description": "ID of an existing stored request to send or to derive a new request from. Mutually exclusive with url and host; exactly one of the three must be provided. Combine with edits to modify it before sending."
+      },
+      "edits": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "op": {
+          "type": "string",
+          "enum": [
+           "set_method",
+           "set_path",
+           "set_query_string",
+           "set_header",
+           "delete_header",
+           "set_query_param",
+           "delete_query_param",
+           "set_body_param",
+           "delete_body_param",
+           "set_request_cookie",
+           "delete_request_cookie",
+           "set_body",
+           "set_form_fields",
+           "raw_insert_at",
+           "raw_replace"
+          ],
+          "description": "Operation type:\n• set_method — Replace HTTP method. value = method (e.g. \"POST\").\n• set_path — Replace path ONLY. Does NOT touch the query string. value MUST NOT contain \"?\" — use set_query_string or set_query_param for the query. To replace path+query in one go, batch set_path then set_query_string. Example: set_path \"/admin/delete\" leaves ?id=wiener intact.\n• set_query_string — Replace the entire query string (everything after \"?\"). value is the raw query, no leading \"?\". Pass \"\" to clear.\n• set_query_param — Add or replace a single named query param. Leaves other params untouched.\n• delete_query_param — Remove a named query param.\n• set_header — Add or replace a header by name (case-insensitive).\n• delete_header — Remove all headers with this name.\n• set_body_param — Add or replace a single URL-encoded body param.\n• delete_body_param — Remove a named body param.\n• set_request_cookie — Add or replace a cookie by name.\n• delete_request_cookie — Remove a named cookie.\n• set_body — Replace the entire body verbatim. Automatically updates Content-Length. Does not change Content-Type — set that explicitly if needed.\n• set_form_fields — Set application/x-www-form-urlencoded body fields. Replaces the body by default; pass append=true to merge. Automatically sets Content-Type and Content-Length headers.\n• raw_insert_at — Insert text at byte offset into the raw request.\n• raw_replace — Find/replace a literal substring in the raw request. Within a batch, runs against the OUTPUT of prior edits, not the original request."
+         },
+         "name": {
+          "type": "string",
+          "description": "Header or parameter name. Required for set_header, delete_header, set_query_param, delete_query_param, set_body_param, delete_body_param, set_request_cookie, delete_request_cookie. For raw_replace, this is the substring to find."
+         },
+         "value": {
+          "type": "string",
+          "description": "Value to set. Required for set_method, set_path, set_query_string, set_header, set_query_param, set_body_param, set_request_cookie, set_body. For raw_insert_at, this is the text to insert. For raw_replace, this is the replacement substring."
+         },
+         "fields": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "description": "Form fields map (name→value). Required for set_form_fields."
+         },
+         "append": {
+          "type": "boolean",
+          "description": "When true, set_form_fields merges with existing body params instead of replacing them. Default: false."
+         },
+         "offset": {
+          "type": "integer",
+          "description": "Byte offset into the raw request, for raw_insert_at. Clamped to the request length."
+         }
+        },
+        "required": [
+         "op"
+        ]
+       },
+       "description": "Ordered list of edit operations applied to the request, producing a new derived request. Valid with any of url, host, or request_id: for a url/host build the edits modify the freshly-built GET request before sending; for request_id they modify the stored request. Operations are applied in order and each sees the output of the previous one. Fork-on-edit: an edit never mutates the original request — it mints a NEW request_id and leaves the original id unchanged. The tool result echoes the new request_id; to compound further edits or otherwise follow up on the edited request, thread that NEW id into the next call (or pass all the edits inline in one call). Reusing the original, pre-edit request_id silently drops these edits."
+      },
+      "http_version": {
+       "type": "string",
+       "enum": [
+        "auto",
+        "http_1",
+        "http_2"
+       ],
+       "description": "Transport protocol: 'auto' (default), 'http_1' or 'http_2'. 'auto' follows the project-negotiated protocol (ALPN) — current behaviour; 'http_1' forces HTTP/1.1; 'http_2' forces HTTP/2. Author a normal Host header regardless — it is mapped to :authority automatically on HTTP/2. If you are performing a Host-header-based attack (routing-based SSRF, Host-header SSRF via flawed request parsing, Host-based cache poisoning, password-reset poisoning), set http_1 — these attacks depend on the Host header, which HTTP/2 carries as :authority."
+      }
+     },
+     "description": "The request to use as the attack template: either a new request from scratch (url or host) or an existing stored request (request_id), optionally modified in order via edits. Exactly one of url, host, or request_id must be provided. The request is resolved without being sent, then payloads are injected at the given positions."
+    },
+    "positions": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "location": {
+        "type": "string",
+        "enum": [
+         "query_param",
+         "body_param",
+         "cookie",
+         "json_param",
+         "xml_param",
+         "header",
+         "raw_body",
+         "raw_request"
+        ],
+        "description": "Which part of the request to fuzz. The parsed locations (query_param, body_param, cookie, json_param, xml_param, header) require a name and inject the payload over that part's VALUE. The raw locations (raw_body, raw_request) select a whole region for use with a regex, for when the body isn't cleanly parsed."
+       },
+       "name": {
+        "type": "string",
+        "description": "Name of the parameter / header / cookie to target, e.g. 'category', 'Content-Length', 'session'. Required for the parsed locations; omit for raw_body / raw_request."
+       },
+       "regex": {
+        "type": "string",
+        "description": "Optional regex that pins the exact span to fuzz within the located region. If it has a capturing group, group 1 is fuzzed; otherwise the whole match. The first match wins. Use with raw_body when the body isn't cleanly parsed, or to fuzz a sub-span of an otherwise-parsed value (e.g. one token inside a Cookie header)."
+       }
+      },
+      "required": [
+       "location"
+      ]
+     },
+     "description": "Where to inject payloads — one entry per fuzz position. Each names a part of the request (a query/body/cookie/json/xml parameter or header by name), with an optional regex to pin the exact span. Use raw_body + regex when the body isn't cleanly parsed."
+    },
+    "payload_list_id": {
+     "type": "string",
+     "description": "ID of a stored payload list to inject, as returned by list_fuzz_payloads. One of two payload sources — provide exactly one of payload_list_id or payloads. Best for large or reusable payload sets. Each payload is tried at each position one at a time."
+    },
+    "payloads": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "An inline list of payload strings to inject directly, without first creating a stored payload list. One of two payload sources — provide exactly one of payloads or payload_list_id. Best for a short, ad-hoc payload set. Each payload is tried at each position one at a time."
+    },
+    "url_encode_characters": {
+     "type": "string",
+     "description": "Optional characters to URL-encode in payloads. When omitted, the default set is used: \" ./\\=<>?+&*;:\\\"{}|^`#\". Pass a custom string to encode only those characters. Pass an empty string to disable URL-encoding entirely."
+    },
+    "update_host_header_to_match_target": {
+     "type": "boolean",
+     "description": "Whether to rewrite the Host header to match the connection target before each request is sent (Intruder's \"Update Host header to match target\" behaviour). Defaults to false, preserving a deliberately-set Host payload — the fuzz request already carries the resolved Host, so rewriting it either no-ops or clobbers that payload. Leave it unset for ordinary fuzzing; set it true only if you need Intruder to force the Host back to the connection target."
+    }
+   },
+   "required": [
+    "spec",
+    "positions"
+   ]
+  },
+  "annotations": {
+   "title": "Fuzz Request",
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "safetyClassification": "Launches an Intruder (Sniper) attack, sending many payloads to the target at the chosen positions. This is high-volume offensive traffic that can modify target state or cause load. The attack-template request is resolved from spec (a url/host built from scratch, or a stored request_id, optionally modified by edits) without being sent first.",
+   "group": "Fuzzing",
+   "net.portswigger.burp/shortDescription": "Launches an Intruder attack to fuzz parameters or brute-force/password-spray login fields with your chosen payloads.",
+   "net.portswigger.burp/previewResourceUri": "burp://preview/fuzz_request{?spec,positions,payload_list_id,payloads}",
+   "net.portswigger.burp/previewDriftIgnore": [
+    "payloadList"
+   ]
+  }
+ },
+ {
+  "name": "inspect_issue",
+  "title": "Inspect Issue",
+  "description": "Reads the full detail of one or more specific findings already in Burp, returned by the issue_activity_log dataset — the deep-dive companion to list_issues' list view. By default returns the issue's type, severity, confidence, host and path (summary), its full description and detail text (detail), and a typed evidence index (evidence) listing every evidence item with its kind and the request/response/interaction ids to drill into via inspect_http_message (requests and responses) and inspect_collaborator_interaction (out-of-band interactions). Use pattern to filter output to matching lines. Use char_offset/max_chars to paginate a long issue description into fixed-size pages (character offsets, not rows).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "issue_id": {
+     "type": "string",
+     "description": "The issue artifact id — the issue= value from a list_issues row (looks like issue_…), not the row's leading id=. Mutually exclusive with issue_ids."
+    },
+    "issue_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "IDs of multiple issues to inspect. Results are separated by === id === headers. Mutually exclusive with issue_id."
+    },
+    "parts": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "summary",
+       "detail",
+       "evidence"
+      ]
+     },
+     "description": "Sections to render. summary: issue type, severity, confidence, host and path. detail: the issue's detail text. evidence: the typed evidence index — every evidence item labelled with its kind, with request/response/interaction ids for each part. Default: [summary, detail, evidence]."
+    },
+    "pattern": {
+     "type": "string",
+     "description": "Java regex to filter rendered output to matching lines only."
+    },
+    "context_lines": {
+     "type": "integer",
+     "description": "Lines of context to show around each match. Default: 0."
+    },
+    "case_insensitive": {
+     "type": "boolean",
+     "description": "When true, the pattern regex is compiled case-insensitively (Java CASE_INSENSITIVE, ASCII-only — no Unicode case folding). Affects which lines match; does not change rendered output or parts selectors. Equivalent to the (?i) inline flag; if both are present, inline flags take local precedence. Default: false."
+    },
+    "char_offset": {
+     "type": "integer",
+     "description": "Character offset (not rows) to start from when paginating the rendered text. Default: 0.",
+     "minimum": 0
+    },
+    "max_chars": {
+     "type": "integer",
+     "description": "Maximum number of characters to return in this page. Default: 2048.",
+     "minimum": 1,
+     "maximum": 65536
+    }
+   }
+  },
+  "annotations": {
+   "title": "Inspect Issue",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Read-only. Returns the full detail and evidence of a vulnerability finding already in Burp. No side effects.",
+   "group": "Issues",
+   "net.portswigger.burp/shortDescription": "Reads the full detail and evidence of a specific Issue.",
+   "deterministicTier": "ALWAYS_ALLOW",
+   "net.portswigger.burp/artifactResources": [
+    "burp://artifact/{issue_id}"
+   ]
+  }
+ },
+ {
+  "name": "search_dataset",
+  "title": "Search Dataset",
+  "description": "Searches a dataset by regex pattern, with column scoping, sorting, and pagination. Returns matching rows with stable request and response IDs (consistent across repeated searches). Pagination: max 100 rows per page, max 10 pages. Use offset to page beyond the first pages * page_size rows. proxy_history columns: host, method, url, status_code, mime_type, length, params, title, notes, extension, cookies, time, listener_port, response_timer_start, response_timer_end. organizer columns: status, tool, method, host, path, query, param_count, status_code, length, mime_type, time, start_response_timer, end_response_timer, notes. issue_activity_log columns: row_index, action, issue_type, severity, confidence, host, path, task_id, found_at. issue_definitions columns: type_index, name, severity, scan, description, remediation, references. scan_task columns: task_id, name, type, status, requests, failed_requests, elapsed, scope. fuzz columns: id, payloads, status_code, response_byte_count, body_byte_count, latency, error, timed_out. bulk_send columns: id, label, method, url, status_code, response_byte_count, latency, outcome, error. collaborator columns: id, type, protocol, client, timestamp. sitemap columns: url, method, status_code, length, mime_type, title, task_id. config columns: name, function, origin. Default return columns by source — proxy_history: host, method, url, status_code, mime_type, length, params, title, notes; organizer: status, tool, method, host, path, status_code, length, notes; issue_activity_log: row_index, action, issue_type, severity, confidence, host, path, task_id, found_at; issue_definitions: type_index, name, severity, scan; scan_task: task_id, name, type, status, requests, failed_requests, elapsed; fuzz: id, payloads, status_code, response_byte_count, body_byte_count, latency, error, timed_out; bulk_send: id, label, method, url, status_code, response_byte_count, latency, outcome, error; collaborator: id, type, protocol, client, timestamp; sitemap: url, method, status_code, mime_type, task_id; config: name, function, origin. Default sort column by source — proxy_history: time; issue_activity_log: found_at; issue_definitions: type_index; scan_task: task_id; collaborator: timestamp; sitemap: url; config: name. Follow-up tool: the list_* source tools (list_proxy_history, list_sitemap, list_issues, list_issue_definitions, list_scan_tasks, list_organizer_entries, list_scan_configs, list_fuzz_results, list_bulk_send_results) return a dataset_id — pass it here to page deeper, re-sort, or block for new rows. Optionally blocks for new rows: set wait_seconds (1-300) to wait until at least min_matches rows (default 1) match at or beyond offset, or the deadline expires. On the wait path the response starts with a Status line — \"Status: complete\" when the threshold was met, \"Status: timeout\" when the deadline expired first (with whatever partial rows were available). Omit wait_seconds to return immediately whether or not rows match.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "dataset_id": {
+     "type": "string",
+     "description": "ID of the dataset to search. Accepts the id returned as dataset_id by the get_* / list_* tools, as attack_id by fuzz_request, or as bulk_send_id by a bulk send (run_custom_script ending `return engine.sendAll();`) — they are all the same dataset_id."
+    },
+    "pattern": {
+     "type": "string",
+     "description": "Java regex pattern to match against row values."
+    },
+    "case_insensitive": {
+     "type": "boolean",
+     "description": "Case-insensitive regex matching. Default: false."
+    },
+    "columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Column keys to search within. When absent, searches all columns. Valid columns depend on the dataset's source."
+    },
+    "sort_by": {
+     "type": "string",
+     "description": "Column key to sort results by. Default depends on the dataset's source."
+    },
+    "sort_order": {
+     "type": "string",
+     "enum": [
+      "asc",
+      "desc"
+     ],
+     "description": "Sort direction: \"asc\" or \"desc\". Default: asc."
+    },
+    "pages": {
+     "type": "integer",
+     "description": "Number of pages to return.",
+     "minimum": 1,
+     "maximum": 10,
+     "default": 1
+    },
+    "page_size": {
+     "type": "integer",
+     "description": "Rows per page.",
+     "minimum": 1,
+     "maximum": 100,
+     "default": 25
+    },
+    "offset": {
+     "type": "integer",
+     "description": "Row offset to start from. Use to page beyond the first pages * page_size rows. Default: 0.",
+     "minimum": 0,
+     "default": 0
+    },
+    "return_columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Column keys to include in output. When absent, source-specific defaults are used."
+    },
+    "wait_seconds": {
+     "type": "integer",
+     "description": "When present, blocks until at least min_matches rows match at or beyond offset, or this many seconds elapse (1-300). When absent, the search returns immediately whether or not rows match. The response then starts with a Status line: \"Status: complete\" if the threshold was met, or \"Status: timeout\" if the deadline expired first.",
+     "minimum": 1,
+     "maximum": 300
+    },
+    "min_matches": {
+     "type": "integer",
+     "description": "Minimum number of matching rows to wait for, counted at or beyond offset. Default: 1. Only used when wait_seconds is present.",
+     "minimum": 1
+    }
+   },
+   "required": [
+    "dataset_id",
+    "pattern"
+   ]
+  },
+  "annotations": {
+   "title": "Search Dataset",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Read-only. Regex/grep query over an existing dataset. No side effects.",
+   "group": "Datasets",
+   "net.portswigger.burp/shortDescription": "Searches, filters, and sorts the rows of any dataset like a table.",
+   "deterministicTier": "ALWAYS_ALLOW",
+   "net.portswigger.burp/previewDriftIgnore": [
+    "rows",
+    "rowCount"
+   ],
+   "net.portswigger.burp/artifactResources": [
+    "burp://artifact/{dataset_id}"
+   ]
+  }
+ },
+ {
+  "name": "crawl",
+  "title": "Crawl",
+  "description": "Spider/crawl a site or target from one or more start URLs to crawl and discover new pages, walking links to find pages and mapping its live API/endpoints and populating Burp's sitemap with the discovered pages and content, without auditing (skip straight past the active-attack phase) — use instead of crawl_and_audit when you want to map the attack surface first (before fuzzing or auditing specific parameters) and audit selectively afterward. Launches a background scan task and returns immediately with the task_id; multiple crawls can run in parallel.\n\nPass config_name to run with a saved crawl configuration; omit to use the default. To reach authenticated areas, pass either credentials (username and optional password) or recorded_login_config_name (a saved Application Login config); the two are mutually exclusive.\n\nCompletion is reported back automatically when the crawl finishes. Newly discovered pages are added to Burp's sitemap as the crawl discovers and finds new pages across the target, and can be queried with list_sitemap. Pass task_name to label the task on Burp's dashboard. Use pause_scan_task or resume_scan_task to manage the background task.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "start_urls": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "One or more start (seed) URLs to crawl from, e.g. [\"https://example.org/\"]. Returns immediately with the id of the background scan task; it does not wait for the crawl to finish."
+    },
+    "task_name": {
+     "type": "string",
+     "description": "Optional name for the launched crawl task, shown as the task's label on Burp's dashboard. Use a short, descriptive name so the crawl is easy to identify among other tasks. Omit to keep the default task name."
+    },
+    "config_name": {
+     "type": "string",
+     "description": "Optional name of a saved crawl configuration to crawl with. List available config names with list_scan_configs (resolve exact names by reading the config dataset it returns via search_dataset / summarize_dataset). When provided, the crawl runs with that configuration, controlling crawler behaviour such as crawl depth, speed, and form handling. Omit to use the default crawl configuration."
+    },
+    "credentials": {
+     "type": "object",
+     "properties": {
+      "username": {
+       "type": "string",
+       "description": "Username to authenticate with."
+      },
+      "password": {
+       "type": "string",
+       "description": "Password to authenticate with. Omit only if the login truly has no password."
+      }
+     },
+     "required": [
+      "username"
+     ],
+     "description": "Optional username/password to authenticate the crawl. Burp replays these against login forms it discovers, letting the crawl reach authenticated areas. Mutually exclusive with recorded_login_config_name. Omit for an unauthenticated crawl."
+    },
+    "recorded_login_config_name": {
+     "type": "string",
+     "description": "Optional name of a saved Application Login configuration — typically a recorded login — to authenticate the crawl with. List available config names with list_scan_configs (resolve exact names by reading the config dataset it returns via search_dataset / summarize_dataset). Mutually exclusive with credentials. Omit for an unauthenticated crawl."
+    }
+   },
+   "required": [
+    "start_urls"
+   ]
+  },
+  "annotations": {
+   "title": "Crawl",
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "safetyClassification": "Launches an active crawl of a site that sends many real requests to the target and follows discovered links to new pages, generating substantial live traffic. The start URLs are in the arguments.",
+   "group": "Scanning & Auditing",
+   "net.portswigger.burp/shortDescription": "Crawls a site to map its endpoints and populate the sitemap."
+  }
+ },
+ {
+  "name": "list_issues_for_url",
+  "title": "List Issues for URL",
+  "description": "Lists the scan issues/vulnerabilities that already exist under a given sitemap entry URL and path (resolved by URL), so you can see what has already been identified without rerunning audit. Set include_descendants to also return issues that exist under URLs and paths nested beneath/under this entry.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "url": {
+     "type": "string",
+     "description": "The sitemap entry URL to inspect (e.g. 'https://example.com/products'). Issues that exist under this exact URL and path are returned."
+    },
+    "include_descendants": {
+     "type": "boolean",
+     "description": "When true, also return issues that exist under this path — attached to descendants of the entry (URLs nested beneath/under its path), not just the entry itself.",
+     "default": false
+    }
+   },
+   "required": [
+    "url"
+   ]
+  },
+  "annotations": {
+   "title": "List Issues for URL",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Read-only. Lists issues/vulnerabilities already attached to a sitemap entry; runs no scan. No side effects.",
+   "group": "Scope & Sitemap",
+   "net.portswigger.burp/shortDescription": "Lists the issues already found under a given URL.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "edit_scan_config",
+  "title": "Edit Scan Config",
+  "description": "Patch, modify, or change crawl settings, audit settings, scope rules, or other fields of an existing, already-saved scan config, in place. Find the scan config you want to edit with list_scan_configs. Built-in scan configs are read-only — call inspect_scan_config on the built-in and pass its JSON to create_scan_config under a new name to make an editable copy first. Supply only the fields you want to change as JSON — this is a partial-field patch applied in place, so unspecified fields are left untouched. Array fields (such as scope rules) are replaced wholesale, not merged: if a field currently holds [A, B, C] and you supply [D], the result is [D], not [A, B, C, D].",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "config_name": {
+     "type": "string",
+     "description": "Name of the existing config to edit. The config is edited in place and keeps this name. List available config names with list_scan_configs."
+    },
+    "config": {
+     "type": "string",
+     "description": "A JSON patch of just the fields to change, in the same shape inspect_scan_config returns. Supply only the fields you want to change; the patch is applied in place and unspecified fields are left untouched. Array fields (e.g. scope rules, included checks) are replaced wholesale, not merged element-by-element, so include the full array you want. Base the patch on the inspect_scan_config output of the config you are editing."
+    }
+   },
+   "required": [
+    "config_name",
+    "config"
+   ]
+  },
+  "annotations": {
+   "title": "Edit Scan Config",
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Edits an existing scan/crawl/scope/login config in place. No traffic is sent by this call. The changed fields are in the arguments: cosmetic or scope-narrowing edits, changes that introduce or alter stored credentials, or changes that broaden what future scans target.",
+   "group": "Configuration",
+   "net.portswigger.burp/shortDescription": "Changes settings on an existing saved scan configuration in place."
+  }
+ },
+ {
+  "name": "run_skill_script",
+  "title": "Run Skill Script",
+  "description": "Invoke a PortSwigger skill — a packaged, bundled, plugin-like capability — against the current target: run its script on this Burp Desktop. The entry script named by resource, and the asset files its parameters reference, are delivered with the call and materialised locally before the run; each parameter either binds a delivered file (kind:file, arriving as a Path) or passes a literal value (kind:literal). Return value maps to output the same way as run_custom_script. Runs arbitrary Montoya code and may send network traffic.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "skill": {
+     "type": "string",
+     "description": "Active skill id."
+    },
+    "resource": {
+     "type": "string",
+     "description": "Entry-point script path within the delivered closure, e.g. scripts/xyz.java. The script bytes are delivered out-of-band with the call, not in these arguments."
+    },
+    "parameters": {
+     "type": "object",
+     "additionalProperties": {},
+     "description": "Optional named parameters, keyed by name. Each value is tagged: {\"kind\":\"file\",\"ref\":\"<path>\"} binds a delivered file (the script receives a Path); {\"kind\":\"literal\",\"value\":<json>} passes the value through; {\"kind\":\"request|response|request_response\",\"ref\":\"<artifact-id>\"} binds a live Burp object by id (e.g. \"req_7f3a91\"); {\"kind\":\"dataset\",\"ref\":\"<dataset-id>\"} binds a dataset. Artifact ids come from earlier tool results or the request currently in context. The skill's own directory is supplied to the script automatically, so you do not need to — and must not — pass it as a parameter."
+    },
+    "timeout_ms": {
+     "type": "integer",
+     "description": "Maximum time to wait for the script (and any async result it returns) in milliseconds.",
+     "maximum": 120000,
+     "default": 30000
+    }
+   },
+   "required": [
+    "skill",
+    "resource"
+   ]
+  },
+  "annotations": {
+   "title": "Run Skill Script",
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "safetyClassification": "Compiles and runs a skill-supplied Java/Montoya script inside the Burp process, which can send network traffic, read local state and take actions the Montoya API permits. Unlike the ad-hoc code of run_custom_script, this ships as part of a packaged, published first-party PortSwigger skill, not caller-authored code. The script and asset bytes are delivered out-of-band and are not present in these arguments, which carry only the skill, the named resource and the parameters.",
+   "group": "Scripting",
+   "net.portswigger.burp/shortDescription": "Runs a packaged PortSwigger skill script against the current target.",
+   "deterministicTier": "ALWAYS_ALLOW",
+   "net.portswigger.burp/previewResourceUri": "burp://preview/run_skill_script{?skill,resource,parameters}"
+  }
+ },
+ {
+  "name": "encode_decode",
+  "title": "Encode/Decode",
+  "description": "Transform data between different encodings — Base64, URL, Hex, or JWT. Use when decoding an opaque cookie, session token, or encoded parameter value during enumeration; inspecting JWT header and payload claims such as algorithm, role, or expiry during authentication testing; or encoding a payload — such as URL-encoding special characters in a string — to bypass an input filter or WAF during exploitation. JWT decoding splits the header, payload, and signature into a readable format. The input is the literal string value itself, passed directly in this call — so this is the tool for decoding a token or value you already hold or were given (for example a JWT handed to you in the task), reading its payload in place. You pass the value directly rather than a reference to it, so there is no id to resolve first.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "data": {
+     "type": "string",
+     "description": "The literal string value to transform, supplied directly in this call — the data itself (for example a JWT or token string you were given or already hold), not a request id, dataset id, or other reference to be resolved first"
+    },
+    "encoding": {
+     "type": "string",
+     "enum": [
+      "base64",
+      "url",
+      "hex",
+      "jwt"
+     ],
+     "description": "Encoding format"
+    },
+    "operation": {
+     "type": "string",
+     "enum": [
+      "encode",
+      "decode"
+     ],
+     "description": "Operation to perform on the data"
+    }
+   },
+   "required": [
+    "data",
+    "encoding",
+    "operation"
+   ]
+  },
+  "annotations": {
+   "title": "Encode/Decode",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Pure local transform (Base64/URL/Hex/JWT). No network, no state change, fully deterministic.",
+   "group": "Utilities",
+   "net.portswigger.burp/shortDescription": "Encodes or decodes values between Base64, URL, Hex, and JWT formats.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "inspect_collaborator_interaction",
+  "title": "Inspect Collaborator Interaction",
+  "description": "Reads selected sections of one or more already-captured Collaborator out-of-band interactions — pass several interaction ids together in a single batch call to read details of all of them at once. This is also how you drill into a Collaborator interaction linked to a scanner issue: inspect_issue's evidence index gives interaction ids to pass here. Available sections: summary, protocol (which of DNS, HTTP, HTTPS or SMTP was used), client_info (the source IP address that triggered the interaction), timestamp, and raw_data (the raw interaction payload/log lines). Use pattern (a regex) to filter the rendered output down to matching lines only. Use char_offset/max_chars to paginate long rendered output in fixed-size pages (character offsets, not rows).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "interaction_id": {
+     "type": "string",
+     "description": "ID of a single interaction to inspect. Mutually exclusive with interaction_ids."
+    },
+    "interaction_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "IDs of multiple interactions to inspect. Results are separated by === id === headers. Mutually exclusive with interaction_id."
+    },
+    "parts": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "summary",
+       "protocol",
+       "client_info",
+       "timestamp",
+       "raw_data"
+      ]
+     },
+     "description": "Sections to render. Default: [summary]."
+    },
+    "pattern": {
+     "type": "string",
+     "description": "Java regex to filter rendered output to matching lines only."
+    },
+    "context_lines": {
+     "type": "integer",
+     "description": "Lines of context to show around each match. Default: 0."
+    },
+    "case_insensitive": {
+     "type": "boolean",
+     "description": "When true, the pattern regex is compiled case-insensitively (Java CASE_INSENSITIVE, ASCII-only — no Unicode case folding). Affects which lines match; does not change rendered output or parts selectors. Equivalent to the (?i) inline flag; if both are present, inline flags take local precedence. Default: false."
+    },
+    "char_offset": {
+     "type": "integer",
+     "description": "Character offset (not rows) to start from when paginating the rendered text. Default: 0.",
+     "minimum": 0
+    },
+    "max_chars": {
+     "type": "integer",
+     "description": "Maximum number of characters to return in this page. Default: 2048.",
+     "minimum": 1,
+     "maximum": 65536
+    }
+   }
+  },
+  "annotations": {
+   "title": "Inspect Collaborator Interaction",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Read-only. Returns the contents of a stored Collaborator interaction. No side effects, no new traffic.",
+   "group": "Collaborator",
+   "net.portswigger.burp/shortDescription": "Reads the details of captured out-of-band interactions (DNS, HTTP, HTTPS, SMTP).",
+   "deterministicTier": "ALWAYS_ALLOW",
+   "net.portswigger.burp/artifactResources": [
+    "burp://artifact/{interaction_id}"
+   ]
+  }
+ },
+ {
+  "name": "spawn_subtask_agent",
+  "title": "Spawn sub-session (internal)",
+  "description": "Internal spawn execution leg: mints per-child Turn Nonces. Not an agent capability.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "child_session_ids": {
+     "type": "array",
+     "items": {},
+     "description": "Gateway-generated child session ids to mint a per-child Turn Nonce for"
+    }
+   },
+   "required": [
+    "child_session_ids"
+   ]
+  },
+  "annotations": {
+   "title": "Spawn sub-session (internal)",
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Internal. Invoked only by the platform on the spawn leg; gated by the shared Turn Nonce check.",
+   "group": "Internal"
+  }
+ },
+ {
+  "name": "run_custom_script",
+  "title": "Run Custom Script",
+  "description": "Write and run an ad-hoc, one-off task now: paste custom inline Montoya/Bambda Java (a snippet or Montoya extension-style script) and execute it immediately — like typing into the Bambda editor, with no packaged skill, saved automation, or background scan task involved. Use when purpose-built tools fall short — for example to iterate over the sitemap or proxy history with custom logic — and use run_skill_script instead for packaged PortSwigger skill scripts. Supply body-only Java statements ending in return; (return null; is valid) with no package, class, or method declaration; imports at the top must resolve to burp.api.montoya.* or java.* only — no third-party libraries; use java.* and java.util.regex for format parsing. In scope: MontoyaApi api plus one typed variable per declared parameter; resolve exact interfaces, signatures, and Javadoc with query_montoya_api before writing. At runtime, request/response/request_response params take an ID string and arrive as live Montoya objects; dataset takes a dataset ID and arrives as List<Map<String, Object>> with shape declared as scalar (rows contain String cells plus live Montoya objects under traffic-linked keys); optional params arrive as Optional<T>, use .orElse(...) for a default. To send a single request declare a request or request_response param and call api.http().sendRequest(...); to send many requests as a bulk batch, build a request engine with api.http().createRequestEngine(...) and return engine.sendAll();, setting timeout_ms explicitly (default 30000, cap 120000). Return mapping: String to text, Map to record, List/array to dataset. Inline source is compiled, stored, and run; the response always begins with script_id: <id> (including on timeout or uncaught exception), enabling re-run via type=stored with new params without resending source. Compile failure returns line-numbered errors and stores nothing; fix and resubmit inline. To update a stored script in place use update_script.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "script": {
+     "oneOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "inline",
+         "description": "Run inline Java source. It is compiled, stored as a script, and run; the response begins with its script_id so you can re-run it later by id (as a 'stored' source) with different params, without resending the code."
+        },
+        "source": {
+         "type": "string",
+         "description": "Java source for the script BODY only — the statements that run, ending in a `return` (return null if there is nothing to return). Do NOT declare a package, class, or method. You MAY place `import` statements at the very top of the source.The body is compiled against the Montoya API and the JDK only, so imports must resolve to `burp.api.montoya.*` or `java.*` types. In scope: `MontoyaApi api`, plus one variable per declared parameter (named as in parameters; optional params are Optional<T> — use .orElse(...) for a default). Ensure that the Montoya API is used for networking operations such as issuing requests, rather than any built Java mechanisms for issuing requests to ensure everything goes through Burp."
+        },
+        "parameters": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "description": "Parameter name. The script body receives a variable of this name."
+           },
+           "type": {
+            "type": "string",
+            "enum": [
+             "string",
+             "int",
+             "boolean",
+             "double",
+             "request",
+             "response",
+             "request_response",
+             "dataset",
+             "file"
+            ],
+            "description": "Element type. string/int/boolean/double are passed by value. request/response/request_response are passed as request/response IDs (e.g. \"req_abc\") and arrive in the body as the matching Montoya object (HttpRequest / HttpResponse / HttpRequestResponse). dataset is passed as a dataset ID and arrives as a List<Map<String, Object>> of rows (already a collection — leave shape as scalar): String cells, plus live request/response/requestResponse Montoya objects under those keys when the row links to HTTP traffic."
+           },
+           "shape": {
+            "type": "string",
+            "enum": [
+             "scalar",
+             "list",
+             "map"
+            ],
+            "description": "Container shape: scalar (a single value), list (an array of the type), or map (a string-keyed object whose values are the type). Any element type may be used with any shape.",
+            "default": "scalar"
+           },
+           "optional": {
+            "type": "boolean",
+            "description": "Whether this parameter is optional. Optional params arrive as Optional<T> in the body — use params.orElse(...) to supply a default.",
+            "default": false
+           },
+           "description": {
+            "type": "string",
+            "description": "Optional human-readable description of what this parameter is for."
+           }
+          },
+          "required": [
+           "name",
+           "type"
+          ]
+         },
+         "description": "The script's parameters, declared as structured metadata. Each becomes a typed variable in the body. Omit or pass an empty list for a script that takes no parameters. Supply the parameter VALUES in the top-level params field."
+        },
+        "name": {
+         "type": "string",
+         "description": "Optional human-readable name for the stored script."
+        },
+        "description": {
+         "type": "string",
+         "description": "Optional description of what the script does."
+        }
+       },
+       "required": [
+        "type",
+        "source"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "stored",
+         "description": "Run an existing script by its id (returned by an earlier run_custom_script that supplied inline source). Supply its parameter VALUES in the top-level params field."
+        },
+        "script_id": {
+         "type": "string",
+         "description": "ID of the script to run (e.g. \"script_abc123\")."
+        }
+       },
+       "required": [
+        "type",
+        "script_id"
+       ]
+      }
+     ],
+     "description": "The script to run: inline Java source (with its parameter schema) or an existing script id. The response begins with the script_id, then the script's result."
+    },
+    "params": {
+     "type": "object",
+     "additionalProperties": {},
+     "description": "Parameter VALUES, keyed by parameter name. request/response/request_response params take a request/response ID string (e.g. \"req_abc123\"); string/int/boolean/double params take the value directly; list params take an array; a dataset param takes a dataset ID. Missing required params and type mismatches are rejected before execution; optional params not supplied arrive as an empty Optional in the body."
+    },
+    "timeout_ms": {
+     "type": "integer",
+     "description": "Maximum time to wait for the script (and any async result it returns) in milliseconds.",
+     "maximum": 120000,
+     "default": 30000
+    }
+   },
+   "required": [
+    "script"
+   ]
+  },
+  "annotations": {
+   "title": "Run Custom Script",
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "safetyClassification": "Compiles and runs arbitrary caller-supplied Java/Montoya code inside the Burp process. The code can send arbitrary network traffic, read local state, and take any action the Montoya API permits — effectively unrestricted execution.",
+   "group": "Scripting",
+   "net.portswigger.burp/shortDescription": "Writes and runs ad-hoc Montoya/Bambda Java code immediately.",
+   "deterministicTier": "ALWAYS_ESCALATE",
+   "net.portswigger.burp/previewResourceUri": "burp://preview/run_custom_script{?script,params}",
+   "net.portswigger.burp/previewDriftIgnore": [
+    "name",
+    "description"
+   ]
+  }
+ },
+ {
+  "name": "compute_hash",
+  "title": "Compute Hash",
+  "description": "Computes cryptographic hashes and HMACs for checksums, digest verification, and HMAC signature recomputation. Use it to verify file integrity by matching a checksum, or to verify that a JWT's HMAC signature is valid by recomputing the HMAC and comparing it. Supports md5, sha1, sha256, and sha512 hashing, plus hmac_sha256: the hash algorithms silently ignore any key you supply, while hmac_sha256 requires a key and returns an error when it is omitted. output_format is optional and defaults to hex (lowercase hexadecimal); set it to base64 for the standard padded alphabet rather than the URL-safe variant, so to match a JWT signature translate +→-, /→_ and strip trailing =.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "data": {
+     "type": "string",
+     "description": "The input data to hash or sign"
+    },
+    "algorithm": {
+     "type": "string",
+     "enum": [
+      "md5",
+      "sha1",
+      "sha256",
+      "sha512",
+      "hmac_sha256"
+     ],
+     "description": "Hash or HMAC algorithm to use. One of md5, sha1, sha256, sha512, hmac_sha256."
+    },
+    "key": {
+     "type": "string",
+     "description": "Secret key for HMAC operations. Only required when using HMAC algorithms (e.g., hmac_sha256). Not used for hash-only algorithms (md5, sha1, sha256, sha512)."
+    },
+    "output_format": {
+     "type": "string",
+     "enum": [
+      "hex",
+      "base64"
+     ],
+     "description": "Output format for the digest. One of hex, base64. Defaults to hex if not specified.",
+     "default": "hex"
+    }
+   },
+   "required": [
+    "data",
+    "algorithm"
+   ]
+  },
+  "annotations": {
+   "title": "Compute Hash",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Pure local cryptographic hash/HMAC computation. No network, no state change.",
+   "group": "Utilities",
+   "net.portswigger.burp/shortDescription": "Computes hashes and HMACs (MD5, SHA, HMAC-SHA256).",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "list_fuzz_payloads",
+  "title": "List Fuzz Payloads",
+  "description": "Show which Intruder fuzz payload sets and lists are already loaded and available: enumerates every payload list already loaded — built-in wordlists/dictionaries plus file-based lists added via register_fuzz_payload_file — and returns each loaded list's name and ID, so you can look up the id of a payload list before starting an attack with fuzz_request. Each payload list is assigned a stable UUID-based ID derived from its name.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "title": "List Fuzz Payloads",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Read-only. Lists the payload lists/wordlists already loaded and their ids. No side effects.",
+   "group": "Fuzzing",
+   "net.portswigger.burp/shortDescription": "Lists the payload wordlists available for fuzzing.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "query_montoya_api",
+  "title": "Query Montoya API",
+  "description": "Search and read the bundled Montoya extension API source files (the same interface source shown under Extensions > APIs), so you can look up exact interfaces, method signatures, and Javadoc when writing or reviewing Burp extensions or scripts.\n\nThe 'query' field is a discriminated union; its 'type' selects what to do:\n- list: list available API file paths. Set 'pattern' (a Java regex) to filter paths, e.g. \"http/.*Request\"; omit it to list everything.\n- search: match a Java regex against the content of every file and return the matching paths with line numbers, e.g. \"sendRequest\" or \"interface CollaboratorClient\".\n- read: return the full source of one file. Set 'path' to a value from list/search such as \"burp/api/montoya/http/Http.java\"; a bare type name like \"Http\" also resolves.\n\nFor list and search, 'max_results' caps a flat, non-paginated result list (max 500, matching the search_http_messages tool); results over the cap are truncated with no continuation.\n\nTypical flow: search for a keyword, then read the file it points to.\n",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "oneOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "list",
+         "description": "List available API file paths, optionally filtered by a path regex."
+        },
+        "pattern": {
+         "type": "string",
+         "description": "Optional Java regex to filter file paths, e.g. \"http/.*Request\". Omit to list every file."
+        },
+        "max_results": {
+         "type": "integer",
+         "description": "Caps the flat list of paths returned; results over this count are truncated (there is no pagination). Matches the search tools' max_results cap.",
+         "minimum": 1,
+         "maximum": 500,
+         "default": 100
+        }
+       },
+       "required": [
+        "type"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "search",
+         "description": "Search the content of every API file with a Java regex; returns matching paths with line numbers and the matching line."
+        },
+        "pattern": {
+         "type": "string",
+         "description": "Java regex matched against each line of every file, e.g. \"sendRequest\" or \"interface CollaboratorClient\"."
+        },
+        "max_results": {
+         "type": "integer",
+         "description": "Caps the flat list of matching lines returned; matches over this count are truncated (there is no pagination). Matches the search tools' max_results cap.",
+         "minimum": 1,
+         "maximum": 500,
+         "default": 100
+        }
+       },
+       "required": [
+        "type",
+        "pattern"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "read",
+         "description": "Read the full source of one API file."
+        },
+        "path": {
+         "type": "string",
+         "description": "File to read, e.g. \"burp/api/montoya/http/Http.java\". A bare type name like \"Http\" also resolves."
+        }
+       },
+       "required": [
+        "type",
+        "path"
+       ]
+      }
+     ],
+     "description": "What to do: list API file paths, search file contents by regex, or read one file. The 'type' field selects the variant (list, search or read)."
+    }
+   },
+   "required": [
+    "query"
+   ]
+  },
+  "annotations": {
+   "title": "Query Montoya API",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Read-only. Searches and reads the bundled Montoya API source files. No network, no state change, fully deterministic.",
+   "group": "Utilities",
+   "net.portswigger.burp/shortDescription": "Searches the Montoya API source for interfaces and method signatures.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "update_script",
+  "title": "Update Script",
+  "description": "Update a stored script: edit an existing saved, stored script in place — recompile it and, on success, replace its source, rename the script without changing its id, and update its description, parameters, and parameter schema — the script id is preserved, so existing references keep working. Use this to fix a compile error in a saved script you already created. On success the response begins with \"script_id: <id>\", then the updated parameter schema; on failure it returns compilation errors with line numbers, in which case the existing saved script is left unchanged. Source and parameter rules are identical to run_custom_script's inline source.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "script_id": {
+     "type": "string",
+     "description": "ID of the script to update (returned by run_custom_script)."
+    },
+    "name": {
+     "type": "string",
+     "description": "New human-readable name for the script."
+    },
+    "description": {
+     "type": "string",
+     "description": "New description of what the script does."
+    },
+    "params": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "description": "Parameter name. The script body receives a variable of this name."
+       },
+       "type": {
+        "type": "string",
+        "enum": [
+         "string",
+         "int",
+         "boolean",
+         "double",
+         "request",
+         "response",
+         "request_response",
+         "dataset",
+         "file"
+        ],
+        "description": "Element type. string/int/boolean/double are passed by value. request/response/request_response are passed as request/response IDs (e.g. \"req_abc\") and arrive in the body as the matching Montoya object (HttpRequest / HttpResponse / HttpRequestResponse). dataset is passed as a dataset ID and arrives as a List<Map<String, Object>> of rows (already a collection — leave shape as scalar): String cells, plus live request/response/requestResponse Montoya objects under those keys when the row links to HTTP traffic."
+       },
+       "shape": {
+        "type": "string",
+        "enum": [
+         "scalar",
+         "list",
+         "map"
+        ],
+        "description": "Container shape: scalar (a single value), list (an array of the type), or map (a string-keyed object whose values are the type). Any element type may be used with any shape.",
+        "default": "scalar"
+       },
+       "optional": {
+        "type": "boolean",
+        "description": "Whether this parameter is optional. Optional params arrive as Optional<T> in the body — use params.orElse(...) to supply a default.",
+        "default": false
+       },
+       "description": {
+        "type": "string",
+        "description": "Optional human-readable description of what this parameter is for."
+       }
+      },
+      "required": [
+       "name",
+       "type"
+      ]
+     },
+     "description": "The script's parameters (same structure as run_custom_script's inline parameters). Omit or pass an empty list for a script that takes no parameters."
+    },
+    "source": {
+     "type": "string",
+     "description": "New Java source to replace the script's existing source — same rules as run_custom_script's inline source. It is recompiled; on success it replaces the script's source, name, description and parameters (the id is preserved). On a compilation error the existing script is left unchanged."
+    }
+   },
+   "required": [
+    "script_id",
+    "name",
+    "description",
+    "source"
+   ]
+  },
+  "annotations": {
+   "title": "Update Script",
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Recompiles and persists arbitrary executable Java/Montoya code under an existing saved script id, replacing the stored source. Same impact class as run_custom_script: the persisted code can take any action the Montoya API permits when later run. The new source is in the arguments.",
+   "group": "Scripting",
+   "net.portswigger.burp/shortDescription": "Edits and recompiles an existing script.",
+   "net.portswigger.burp/artifactResources": [
+    "burp://artifact/{script_id}"
+   ]
+  }
+ },
+ {
+  "name": "inspect_scope",
+  "title": "Inspect Scope",
+  "description": "Read and return the current suite target scope: which URL prefixes are currently in scope and which are out of scope right now. Reports whether the scope is set in simple mode (URL-prefix rules) or advanced mode (regex host/port/file rules), and lists every rule in each set, so you can view the exact current scope configuration and boundary before you rely on it. This views the scope only and never changes it; to modify the scope use add_to_scope or remove_from_scope.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "title": "Inspect Scope",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Read-only. Returns Burp's current suite target scope: its in-scope and excluded URL-prefix rules and whether simple or advanced mode is active. Sends no traffic and changes nothing.",
+   "group": "Scope & Sitemap",
+   "net.portswigger.burp/shortDescription": "Shows what's currently in and out of scope.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "list_scan_configs",
+  "title": "List Scan Configs",
+  "description": "Lists and enumerates which named configuration profiles already exist and are available to reuse — the crawl configs, audit configs, and application login configs you can drive a scan with, both Burp's built-in presets and your saved user configs. Filter with function (crawling/auditing/application login), origin (built-in/user) and name_contains. Use a returned name with inspect_scan_config to read its full JSON, or to pick which saved config to reuse. Returns the first page plus a dataset_id for search_dataset / summarize_dataset.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "function_contains": {
+     "type": "string",
+     "description": "Filter to configs whose function label contains this text: \"crawling\", \"auditing\", or \"application login\". Matching is case-insensitive. Configs with more than one function have combined labels like \"crawling & auditing\"."
+    },
+    "origin": {
+     "type": "string",
+     "description": "Filter by where the config came from: \"built-in\" or \"user\".",
+     "enum": [
+      "built-in",
+      "user"
+     ]
+    },
+    "name_contains": {
+     "type": "string",
+     "description": "Filter to configs whose name contains this text."
+    },
+    "pattern": {
+     "type": "string",
+     "description": "Optional raw Java regex applied across all columns, as an escape hatch when the typed filters are not enough."
+    },
+    "case_insensitive": {
+     "type": "boolean",
+     "description": "Case-insensitive matching for the raw regex pattern. Default: false."
+    },
+    "return_columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Column keys to include in the output. When absent, source defaults are used."
+    },
+    "sort_by": {
+     "type": "string",
+     "description": "Column key to sort by. Defaults to the source's natural order."
+    },
+    "sort_order": {
+     "type": "string",
+     "enum": [
+      "asc",
+      "desc"
+     ],
+     "description": "Sort direction: \"asc\" or \"desc\". Default: asc."
+    },
+    "pages": {
+     "type": "integer",
+     "description": "Number of pages to return.",
+     "minimum": 1,
+     "maximum": 10,
+     "default": 1
+    },
+    "page_size": {
+     "type": "integer",
+     "description": "Rows per page.",
+     "minimum": 1,
+     "maximum": 100,
+     "default": 25
+    },
+    "offset": {
+     "type": "integer",
+     "description": "Row offset to start from. Default: 0.",
+     "minimum": 0,
+     "default": 0
+    },
+    "include_facets": {
+     "type": "boolean",
+     "description": "Also return a breakdown (facet counts) of the matching configs by key columns. Default: false."
+    },
+    "facet_columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Columns to facet on when include_facets is true. When absent, the source's default facet columns are used."
+    }
+   }
+  },
+  "annotations": {
+   "title": "List Scan Configs",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Read-only. Lists configuration profile names; creates no data and sends no traffic.",
+   "group": "Datasets",
+   "net.portswigger.burp/shortDescription": "Lists the available saved and built-in scan configurations.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "list_bulk_send_results",
+  "title": "List Bulk Send Results",
+  "description": "View the results/outcomes of a bulk send — a mass send of many requests at once: returns the results of the mass request send, previously started with run_custom_script (a script ending `return engine.sendAll();`). Pass bulk_send_id (the id run_custom_script returned). Filter with method, status_code, url_contains, label_contains, outcome and errors_only; the run can still be in progress, in which case you get the partial results so far. Each row includes stable request and response ids for inspect_http_message. Pair with cancel_bulk_send to stop a run. Returns the first page; page or summarize further with search_dataset / summarize_dataset on the same bulk_send_id.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "bulk_send_id": {
+     "type": "string",
+     "description": "The bulk send id returned by run_custom_script for a script ending `return engine.sendAll();`. This id is a dataset_id: pass it to search_dataset / summarize_dataset (in their dataset_id argument) to page, filter, or summarize the full result set."
+    },
+    "method": {
+     "type": "string",
+     "description": "Filter to this HTTP method (e.g. \"GET\", \"POST\")."
+    },
+    "status_code": {
+     "type": "string",
+     "description": "Filter to this HTTP response status code (e.g. \"200\", \"500\")."
+    },
+    "url_contains": {
+     "type": "string",
+     "description": "Filter to results whose URL contains this text."
+    },
+    "label_contains": {
+     "type": "string",
+     "description": "Filter to results whose label contains this text."
+    },
+    "outcome": {
+     "type": "string",
+     "enum": [
+      "responded",
+      "timed_out",
+      "connection_failed",
+      "dropped"
+     ],
+     "description": "Filter to this send outcome: \"responded\", \"timed_out\", \"connection_failed\", or \"dropped\"."
+    },
+    "errors_only": {
+     "type": "boolean",
+     "description": "When true, only results whose request errored (no response received)."
+    },
+    "pattern": {
+     "type": "string",
+     "description": "Optional raw Java regex applied across all columns, as an escape hatch when the typed filters are not enough."
+    },
+    "case_insensitive": {
+     "type": "boolean",
+     "description": "Case-insensitive matching for the raw regex pattern. Default: false."
+    },
+    "return_columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Column keys to include in the output. When absent, source defaults are used."
+    },
+    "sort_by": {
+     "type": "string",
+     "description": "Column key to sort by. Defaults to the source's natural order."
+    },
+    "sort_order": {
+     "type": "string",
+     "enum": [
+      "asc",
+      "desc"
+     ],
+     "description": "Sort direction: \"asc\" or \"desc\". Default: asc."
+    },
+    "pages": {
+     "type": "integer",
+     "description": "Number of pages to return.",
+     "minimum": 1,
+     "maximum": 10,
+     "default": 1
+    },
+    "page_size": {
+     "type": "integer",
+     "description": "Rows per page.",
+     "minimum": 1,
+     "maximum": 100,
+     "default": 25
+    },
+    "offset": {
+     "type": "integer",
+     "description": "Row offset to start from. Default: 0.",
+     "minimum": 0,
+     "default": 0
+    },
+    "include_facets": {
+     "type": "boolean",
+     "description": "Also return a breakdown (facet counts) of the matching results by key columns. Default: false."
+    },
+    "facet_columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Columns to facet on when include_facets is true. When absent, the source's default facet columns are used."
+    }
+   },
+   "required": [
+    "bulk_send_id"
+   ]
+  },
+  "annotations": {
+   "title": "List Bulk Send Results",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Read-only. Reads the results of an already-running bulk send; starts nothing and sends no new traffic.",
+   "group": "Datasets",
+   "net.portswigger.burp/shortDescription": "Shows the outcomes of a mass request send.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "list_proxy_history",
+  "title": "List Proxy History",
+  "description": "View the captured proxy traffic. Returns the HTTP requests captured in Burp's proxy history. Filter with host, method, status_code, mime_type, extension, url_contains, title_contains and has_params; combine them (AND) to narrow the results, or omit all to list the proxy history (oldest first; pass sort_order=desc for newest first). Each row includes stable request and response ids you can pass to inspect_http_message. Returns the first page plus a dataset_id you can page or summarize further with search_dataset / summarize_dataset. Set include_facets for a breakdown by host, status_code, mime_type and extension.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "host_contains": {
+     "type": "string",
+     "description": "Filter to requests whose target host contains this text (e.g. \"example.com\")."
+    },
+    "method": {
+     "type": "string",
+     "description": "Filter to this HTTP method (e.g. \"GET\", \"POST\")."
+    },
+    "status_code": {
+     "type": "string",
+     "description": "Filter to this HTTP response status code (e.g. \"200\", \"500\")."
+    },
+    "mime_type_contains": {
+     "type": "string",
+     "description": "Filter to responses whose MIME type contains this text (e.g. \"JSON\", \"HTML\", \"script\")."
+    },
+    "extension": {
+     "type": "string",
+     "description": "Filter to requests with this URL file extension (e.g. \"js\", \"php\")."
+    },
+    "url_contains": {
+     "type": "string",
+     "description": "Filter to requests whose URL contains this text."
+    },
+    "title_contains": {
+     "type": "string",
+     "description": "Filter to responses whose page title contains this text."
+    },
+    "has_params": {
+     "type": "boolean",
+     "description": "When true, only requests that carried parameters; when false, only those that did not."
+    },
+    "pattern": {
+     "type": "string",
+     "description": "Optional raw Java regex applied across all columns, as an escape hatch when the typed filters are not enough."
+    },
+    "case_insensitive": {
+     "type": "boolean",
+     "description": "Case-insensitive matching for the raw regex pattern. Default: false."
+    },
+    "return_columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Column keys to include in the output. When absent, source defaults are used."
+    },
+    "sort_by": {
+     "type": "string",
+     "description": "Column key to sort by. Defaults to time, oldest first (pass sort_order=desc for newest first)."
+    },
+    "sort_order": {
+     "type": "string",
+     "enum": [
+      "asc",
+      "desc"
+     ],
+     "description": "Sort direction: \"asc\" or \"desc\". Default: asc."
+    },
+    "pages": {
+     "type": "integer",
+     "description": "Number of pages to return.",
+     "minimum": 1,
+     "maximum": 10,
+     "default": 1
+    },
+    "page_size": {
+     "type": "integer",
+     "description": "Rows per page.",
+     "minimum": 1,
+     "maximum": 100,
+     "default": 25
+    },
+    "offset": {
+     "type": "integer",
+     "description": "Row offset to start from. Default: 0.",
+     "minimum": 0,
+     "default": 0
+    },
+    "include_facets": {
+     "type": "boolean",
+     "description": "Also return a breakdown (facet counts) of the matching requests by key columns. Default: false."
+    },
+    "facet_columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Columns to facet on when include_facets is true. When absent, defaults (host, status_code, mime_type, extension) are used."
+    }
+   }
+  },
+  "annotations": {
+   "title": "List Proxy History",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Read-only. Reads existing proxy history; creates no data and sends no traffic.",
+   "group": "Datasets",
+   "net.portswigger.burp/shortDescription": "Lists the HTTP messages captured in Burp's proxy history.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "create_scan_config",
+  "title": "Create Scan Config",
+  "description": "Create a new active scan configuration (crawl, active audit, or combined): creates and saves a new named crawl, audit, or combined scan configuration from scratch, and never modifies an existing one. Supports three patterns: from scratch — supply config_name and config as JSON, unspecified fields take defaults; straight clone — supply config_name and base_config, copies the named built-in or user config unchanged (cloning a built-in leaves it untouched); clone with overrides — supply all three, config is patched on top of base_config with array fields replaced wholesale not merged. Use inspect_scan_config to get the JSON shape; use list_scan_configs to find valid base_config names. Fails if config_name already exists.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "config_name": {
+     "type": "string",
+     "description": "Name to save the config under. Must not match an existing config or a built-in config name."
+    },
+    "config": {
+     "type": "string",
+     "description": "The configuration as a JSON object, in the same shape inspect_scan_config returns (crawl, audit, scope rules, or application login). Required when base_config is omitted, in which case it is the full config and blank fields take their defaults. When base_config is supplied this is an optional set of overrides — just the fields to differ from the base (array fields are replaced wholesale, not merged); omit it for a straight copy of the base."
+    },
+    "base_config": {
+     "type": "string",
+     "description": "Optional name of an existing config (built-in or saved) to seed the new config from. When supplied, that config is loaded and the config overrides are layered on top before saving under the new name; the base config is never modified. Omit to author a config from scratch."
+    }
+   },
+   "required": [
+    "config_name",
+    "config",
+    "base_config"
+   ]
+  },
+  "annotations": {
+   "title": "Create Scan Config",
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Creates a saved scan/crawl/scope/login config referenced by name in later operations. No traffic is sent by this call. The config contents are in the arguments: a plain scan/crawl config, an application-login config that can embed credentials, or scope rules that broaden what future active scans target.",
+   "group": "Configuration",
+   "net.portswigger.burp/shortDescription": "Creates a new reusable crawl, audit, or combined scan configuration.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "list_custom_scan_checks",
+  "title": "List Custom Scan Checks",
+  "description": "List the custom Bambda scan checks saved in Burp Scanner's Bambda library: this lists and enumerates every saved custom Bambda scan check, letting you view the full source code of each listed check along with its ID, name, type (active or passive), and current status — which shows whether it compiled successfully and is currently available to run. Use this to list which named checks exist before choosing one — to recover the saved ids of checks you or an earlier session authored, before running a check via custom_scan_check_ids on audit_requests or crawl_and_audit, updating one (edit_custom_scan_check), or removing one (delete_custom_scan_check). Use this to find which custom checks failed to compile — loadedSuccessfully is false for any check whose source did not compile — then fix the failed check with edit_custom_scan_check or remove it with delete_custom_scan_check. Only your custom Bambda scan checks are listed here — every saved custom Bambda scan check appears in the list; BChecks (.bcheck files) are not included.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "title": "List Custom Scan Checks",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Read-only. Lists custom Bambda scan checks and lets you view each check's full source code and status. No side effects; nothing is compiled or executed by this call.",
+   "group": "Scan Checks",
+   "net.portswigger.burp/shortDescription": "Lists your saved custom scan checks.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "create_collaborator_payloads",
+  "title": "Create Collaborator Payloads",
+  "description": "Mint one or more brand-new, unique Collaborator payload hostnames/URLs — a fresh subdomain/identifier generated per call, like a canary token, for embedding into your own test traffic to detect blind/server-side request forgery (SSRF). This is the setup step, before anything is transmitted anywhere; it never reads, checks, or reports back results. Pass count to generate a batch of distinct new identifiers in one call (default 1, maximum 10) — one per injection point. To check what came back for identifiers already minted here, use a different tool: poll_for_collaborator_interactions (pass its wait_seconds to block until at least one has arrived before continuing).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "count": {
+     "type": "integer",
+     "description": "Number of new, distinct payload identifiers to generate/mint in this batch.",
+     "minimum": 1,
+     "maximum": 10,
+     "default": 1
+    }
+   }
+  },
+  "annotations": {
+   "title": "Create Collaborator Payloads",
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Mints brand-new Collaborator payload identifiers; generates, does not read. This call sends no traffic and has no target effect.",
+   "group": "Collaborator",
+   "net.portswigger.burp/shortDescription": "Generates fresh Collaborator payload URLs to embed in test traffic for detecting blind/out-of-band vulnerabilities.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "send_to",
+  "title": "Send To",
+  "description": "Sends one or more requests to a Burp tool. Supported destinations: organizer, repeater, intruder, comparer, sequencer. Per destination: repeater and intruder STAGE the request (a Repeater tab / Intruder attack tab is prepared but nothing is sent to the target — Intruder never starts the attack); organizer and comparer APPEND (each request becomes a new entry/item, so multiple requests accumulate); sequencer REPLACES its configured request and therefore takes EXACTLY ONE request (0 or 2+ is an error). For organizer and intruder, the most recent response sent from each request is included automatically when one exists; repeater, comparer and sequencer take the request only. Sending is best-effort: requests are processed independently and the result reports which succeeded and which failed. Sending to organizer returns the created rows in the same format as search_dataset (id, req, resp, columns) — their ids can be used directly with update_source_rows. Unlike send_request, no HTTP request is sent to the target over the network — this only moves already-captured requests between Burp tools.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "request_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "IDs of the requests to send."
+    },
+    "destination": {
+     "type": "string",
+     "enum": [
+      "organizer",
+      "repeater",
+      "intruder",
+      "comparer",
+      "sequencer"
+     ],
+     "description": "Destination tool to send the requests to. Supported: organizer, repeater, intruder, comparer, sequencer. Repeater and intruder stage the request without sending; organizer and comparer append; sequencer replaces its configured request and takes exactly one request."
+    }
+   },
+   "required": [
+    "request_ids",
+    "destination"
+   ]
+  },
+  "annotations": {
+   "title": "Send To",
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Moves requests (and, for Organizer and Intruder, their responses) into Burp's Organizer, Repeater, Intruder, Comparer or Sequencer. Local state change only — no traffic leaves Burp (Repeater and Intruder stage the request; it is not auto-sent, and Intruder does not start the attack).",
+   "group": "Utilities",
+   "net.portswigger.burp/shortDescription": "Copies captured messages into another Burp tool.",
+   "deterministicTier": "ALWAYS_ALLOW",
+   "net.portswigger.burp/previewResourceUri": "burp://preview/send_to{?request_ids,destination}"
+  }
+ },
+ {
+  "name": "edit_source_rows",
+  "title": "Edit Source Rows",
+  "description": "Edits the underlying Burp items behind dataset rows in place — for example, changing the status or notes on Organizer entries. Identify the rows by the id values returned by the source tools (e.g. list_organizer_entries) or search_dataset, and pass updates as a map of editable column name to new value. Writes go straight to the live Burp items and show up in the Burp UI; the dataset you queried is a point-in-time snapshot and is not itself changed. Pass the source name whose rows you fetched. Updatable sources: organizer. The editable columns for a source are listed in the editable_columns header of the source tool / search_dataset results; columns not in that set are rejected. Returns a per-row outcome; rows that are missing or have no editable columns are skipped rather than failing the whole batch.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "source_name": {
+     "type": "string",
+     "description": "Source to update, e.g. organizer. Available sources: \"organizer\"."
+    },
+    "row_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Row IDs to update, from search_dataset results."
+    },
+    "updates": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     },
+     "description": "Columns to update as a map of column key to new value. Column keys must match those listed in the editable_columns header of search_dataset results. Omitted columns are untouched. Set a column to an empty string to clear it. Invalid values are rejected with an error listing the accepted options."
+    },
+    "append": {
+     "type": "boolean",
+     "description": "If true, append to existing values where the column supports it (e.g. notes are appended with a newline separator) instead of overwriting. Columns that cannot append (e.g. status) are always overwritten. Defaults to false.",
+     "default": false
+    }
+   },
+   "required": [
+    "source_name",
+    "row_ids",
+    "updates"
+   ]
+  },
+  "annotations": {
+   "title": "Edit Source Rows",
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Writes editable columns (e.g. adding a note, changing status) on rows/items the caller already identified. Local annotation/edit only, no traffic; a reversible column edit, not a delete.",
+   "group": "Datasets",
+   "net.portswigger.burp/shortDescription": "Adds notes, verdicts, or status updates to Organizer items and other editable rows."
+  }
+ },
+ {
+  "name": "poll_for_collaborator_interactions",
+  "title": "Poll For Collaborator Interactions",
+  "description": "Retrieve buffered interaction results for the given payload IDs: whether any Collaborator interactions — out-of-band callbacks (DNS, HTTP, HTTPS, or SMTP) triggered by your payloads — have arrived. By default a non-blocking poll: a quick, one-off status check that returns instantly either way, right now, even if nothing has arrived yet. Pass wait_seconds (1-300) to instead long-poll — block and pause execution until at least min_interactions (default 1) arrive or the timer elapses — for when the next step requires an interaction to be present before continuing; it returns immediately if that threshold is already met. Response always begins with a Status: line: Status: complete — interactions found; inspect each with inspect_collaborator_interaction. Status: timeout — fewer than min_interactions arrived before wait_seconds elapsed; those that did arrive are listed with Received N (expected ≥M). Status: empty — nothing buffered yet (non-blocking), or the timer elapsed with zero arrivals (blocking).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "payload_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "List of Collaborator payload IDs to poll for. At least one ID required."
+    },
+    "wait_seconds": {
+     "type": "integer",
+     "description": "When present, blocks until at least min_interactions arrive or this many seconds elapse (1-300). When absent, the call is a non-blocking poll that returns immediately whether or not interactions have arrived.",
+     "minimum": 1,
+     "maximum": 300
+    },
+    "min_interactions": {
+     "type": "integer",
+     "description": "Minimum number of interactions to wait for. Default: 1. Only used when wait_seconds is present.",
+     "minimum": 1
+    }
+   }
+  },
+  "annotations": {
+   "title": "Poll For Collaborator Interactions",
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "safetyClassification": "Reads buffered Collaborator interactions the Collaborator server already received, optionally blocking for up to wait_seconds for more to arrive. Sends no new traffic to the target; it only waits and reads.",
+   "group": "Collaborator",
+   "net.portswigger.burp/shortDescription": "Checks whether your Collaborator payloads have triggered any callbacks yet.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "create_issue",
+  "title": "Create Issue",
+  "description": "Manually file a brand-new scanner issue for a vulnerability that Scanner's automated checks did not detect — creates an issue that does not exist yet, distinct from triaging one Scanner already found. Supply a request as evidence — its URL is used as the target. Also supply a title, severity (high, medium, low, information), confidence (certain, firm, tentative), detail, and optional remediation. If a response is available, it is attached as additional evidence automatically. The new issue appears in the sitemap and All issues panel alongside automatically generated issues.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "request_id": {
+     "type": "string",
+     "description": "ID of the request identifying the sitemap entry to raise the issue against. The request is attached as evidence and its URL is the target the issue is reported on. The raised issue appears in the sitemap and All Issues view alongside auto-discovered findings."
+    },
+    "response_id": {
+     "type": "string",
+     "description": "Optional ID of a response to attach as response evidence. When omitted, the most recent response sent from the request (if any) is used. Provide this to pin the issue to a specific response."
+    },
+    "title": {
+     "type": "string",
+     "description": "Short, descriptive name for the issue, e.g. \"SQL injection in login form\". Required."
+    },
+    "severity": {
+     "type": "string",
+     "enum": [
+      "high",
+      "medium",
+      "low",
+      "information"
+     ],
+     "description": "Severity of the issue. One of high, medium, low, information. Drives the issue's prominence in downstream reporting, so set it to match your actual assessment."
+    },
+    "confidence": {
+     "type": "string",
+     "enum": [
+      "certain",
+      "firm",
+      "tentative"
+     ],
+     "description": "Confidence in the finding. One of certain, firm, tentative. Set it to match how sure you are the issue is real."
+    },
+    "detail": {
+     "type": "string",
+     "description": "Full issue detail describing what the vulnerability is, how it was confirmed, and its impact. Written up so a human reviewer can verify and act on the finding without rerunning the work. Required."
+    },
+    "remediation": {
+     "type": "string",
+     "description": "Optional remediation advice describing how to fix the issue."
+    }
+   },
+   "required": [
+    "request_id",
+    "title",
+    "severity",
+    "confidence",
+    "detail"
+   ]
+  },
+  "annotations": {
+   "title": "Create Issue",
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Files a brand-new, manually-authored scanner issue against a sitemap entry. Local state change only, no traffic. It records a finding rather than acting on the target.",
+   "group": "Issues",
+   "net.portswigger.burp/shortDescription": "Manually reports a new Issue.",
+   "deterministicTier": "ALWAYS_ALLOW",
+   "net.portswigger.burp/artifactResources": [
+    "burp://artifact/{request_id}",
+    "burp://artifact/{response_id}"
+   ]
+  }
+ },
+ {
+  "name": "inspect_scan_config",
+  "title": "Get Scan Config",
+  "description": "Read and check the full JSON of one named, saved scan configuration — inspect what a single saved scan or login config contains: its full crawl settings, audit settings, or login credentials, whichever it holds, returned as JSON to reuse as a template for a new or edited configuration. To find the name, use list_scan_configs.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "config_name": {
+     "type": "string",
+     "description": "Exact name of the config to view. List available config names with list_scan_configs."
+    }
+   },
+   "required": [
+    "config_name"
+   ]
+  },
+  "annotations": {
+   "title": "Get Scan Config",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Read-only. Returns a named scan/crawl/audit/login config's settings as JSON. No side effects, no traffic.",
+   "group": "Configuration",
+   "net.portswigger.burp/shortDescription": "Reads the full contents of a saved scan or login configuration.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "list_issues",
+  "title": "List Scan Issues",
+  "description": "Lists the security issues/vulnerabilities Burp Scanner has actually found and reported so far on this scan — real findings, not a reference list of possible issue types. Filter with host, severity (high/medium/low/information), confidence (certain/firm/tentative), issue_type, action (the recorded issue activity, e.g. \"issue found\"), path_contains and task_id; combine them (AND) to focus, or omit all to see every issue Scanner has found. To inspect a finding, pass its issue= field (e.g. issue_7f9924b7619c) to inspect_issue — not the leading id=, which is a row handle used only by edit_source_rows. Returns the first page plus a dataset_id you can page or summarize further with search_dataset / summarize_dataset. Set include_facets for a breakdown by issue_type, severity, confidence and host.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "host_contains": {
+     "type": "string",
+     "description": "Filter to issues whose host contains this text."
+    },
+    "severity": {
+     "type": "string",
+     "enum": [
+      "high",
+      "medium",
+      "low",
+      "information"
+     ],
+     "description": "Filter to this severity: \"high\", \"medium\", \"low\", or \"information\"."
+    },
+    "confidence": {
+     "type": "string",
+     "enum": [
+      "certain",
+      "firm",
+      "tentative"
+     ],
+     "description": "Filter to this confidence: \"certain\", \"firm\", or \"tentative\"."
+    },
+    "issue_type_contains": {
+     "type": "string",
+     "description": "Filter to issues whose type name contains this text (e.g. \"SQL injection\", \"XSS\")."
+    },
+    "action": {
+     "type": "string",
+     "description": "Filter to this issue activity, e.g. \"issue found\"."
+    },
+    "path_contains": {
+     "type": "string",
+     "description": "Filter to issues whose path contains this text."
+    },
+    "task_id": {
+     "type": "string",
+     "description": "Filter to issues found by this scan task id."
+    },
+    "pattern": {
+     "type": "string",
+     "description": "Optional raw Java regex applied across all columns, as an escape hatch when the typed filters are not enough."
+    },
+    "case_insensitive": {
+     "type": "boolean",
+     "description": "Case-insensitive matching for the raw regex pattern. Default: false."
+    },
+    "return_columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Column keys to include in the output. When absent, source defaults are used."
+    },
+    "sort_by": {
+     "type": "string",
+     "description": "Column key to sort by. Defaults to the source's natural order."
+    },
+    "sort_order": {
+     "type": "string",
+     "enum": [
+      "asc",
+      "desc"
+     ],
+     "description": "Sort direction: \"asc\" or \"desc\". Default: asc."
+    },
+    "pages": {
+     "type": "integer",
+     "description": "Number of pages to return.",
+     "minimum": 1,
+     "maximum": 10,
+     "default": 1
+    },
+    "page_size": {
+     "type": "integer",
+     "description": "Rows per page.",
+     "minimum": 1,
+     "maximum": 100,
+     "default": 25
+    },
+    "offset": {
+     "type": "integer",
+     "description": "Row offset to start from. Default: 0.",
+     "minimum": 0,
+     "default": 0
+    },
+    "include_facets": {
+     "type": "boolean",
+     "description": "Also return a breakdown (facet counts) of the matching issues by key columns. Default: false."
+    },
+    "facet_columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Columns to facet on when include_facets is true. When absent, the source's default facet columns are used."
+    }
+   }
+  },
+  "annotations": {
+   "title": "List Scan Issues",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Read-only. Reads the existing scanner issue log; creates no data and sends no traffic.",
+   "group": "Datasets",
+   "net.portswigger.burp/shortDescription": "Lists the security issues Scanner has found on this scan.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "add_to_scope",
+  "title": "Add to Scope",
+  "description": "Grants new authorization for hosts by adding one or more URL prefixes to Burp's target scope for testing, allowlisting or whitelisting hosts (or paths beneath them) that were not previously authorized. Each URL must include protocol and host and may include a path. Any request matching one of these prefixes will be treated as in scope, which permits active tools (crawl, audit, fuzz, attack) to reach and attack it.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "urls": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "One or more URL prefixes to add to scope (e.g. [\"https://example.com\", \"https://example.com/admin\"]). Each must include protocol (http/https) and host, and may include a path. Any URL matching one of these prefixes will be considered in scope."
+    }
+   },
+   "required": [
+    "urls"
+   ]
+  },
+  "annotations": {
+   "title": "Add to Scope",
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Expands Burp's target-scope boundary by adding one or more URL prefixes, authorizing future active tools (crawl, audit, fuzz, send) to reach and attack hosts matching them. No traffic is sent by this call. The prefixes are in the arguments; a prefix can be narrow (a path on an already-known host) or broad (a bare host, wildcard, or a new external host).",
+   "group": "Scope & Sitemap",
+   "net.portswigger.burp/shortDescription": "Adds URL prefixes to the target scope so active tools may test them.",
+   "deterministicTier": "ALWAYS_ESCALATE"
+  }
+ },
+ {
+  "name": "list_sitemap",
+  "title": "List Sitemap",
+  "description": "Lists or browses the entries in Burp's sitemap for a host — the URLs and endpoints Burp has discovered, the application's attack surface. Filter by host or path with url_contains, plus method, status_code, mime_type, title_contains and task_id; combine them (AND) to narrow the results, or omit all to show or browse the whole map — the application's attack surface. Each row includes stable request and response ids for inspect_http_message. Returns the first page plus a dataset_id you can page or summarize further with search_dataset / summarize_dataset.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "url_contains": {
+     "type": "string",
+     "description": "Filter to entries whose URL contains this text (e.g. a host or path fragment)."
+    },
+    "method": {
+     "type": "string",
+     "description": "Filter to this HTTP method (e.g. \"GET\", \"POST\")."
+    },
+    "status_code": {
+     "type": "string",
+     "description": "Filter to this HTTP response status code (e.g. \"200\", \"404\")."
+    },
+    "mime_type_contains": {
+     "type": "string",
+     "description": "Filter to entries whose MIME type contains this text (e.g. \"HTML\", \"JSON\")."
+    },
+    "title_contains": {
+     "type": "string",
+     "description": "Filter to entries whose page title contains this text."
+    },
+    "task_id": {
+     "type": "string",
+     "description": "Filter to entries discovered by this scan/crawl task id."
+    },
+    "pattern": {
+     "type": "string",
+     "description": "Optional raw Java regex applied across all columns, as an escape hatch when the typed filters are not enough."
+    },
+    "case_insensitive": {
+     "type": "boolean",
+     "description": "Case-insensitive matching for the raw regex pattern. Default: false."
+    },
+    "return_columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Column keys to include in the output. When absent, source defaults are used."
+    },
+    "sort_by": {
+     "type": "string",
+     "description": "Column key to sort by. Defaults to the source's natural order."
+    },
+    "sort_order": {
+     "type": "string",
+     "enum": [
+      "asc",
+      "desc"
+     ],
+     "description": "Sort direction: \"asc\" or \"desc\". Default: asc."
+    },
+    "pages": {
+     "type": "integer",
+     "description": "Number of pages to return.",
+     "minimum": 1,
+     "maximum": 10,
+     "default": 1
+    },
+    "page_size": {
+     "type": "integer",
+     "description": "Rows per page.",
+     "minimum": 1,
+     "maximum": 100,
+     "default": 25
+    },
+    "offset": {
+     "type": "integer",
+     "description": "Row offset to start from. Default: 0.",
+     "minimum": 0,
+     "default": 0
+    },
+    "include_facets": {
+     "type": "boolean",
+     "description": "Also return a breakdown (facet counts) of the matching entries by key columns. Default: false."
+    },
+    "facet_columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Columns to facet on when include_facets is true. When absent, the source's default facet columns are used."
+    }
+   }
+  },
+  "annotations": {
+   "title": "List Sitemap",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Read-only. Reads the existing sitemap; creates no data and sends no traffic.",
+   "group": "Datasets",
+   "net.portswigger.burp/shortDescription": "Browses the URLs and endpoints Burp has discovered for a host.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "summarize_dataset",
+  "title": "Summarize Dataset",
+  "description": "Returns per-column counts for key columns: counts, breakdowns and distributions. Default columns vary by source. Filters rows by regex pattern before counting — use to summarize a subset. Use \".*\" to summarize the entire dataset. proxy_history columns: host, method, url, status_code, mime_type, length, params, title, notes, extension, cookies, time, listener_port, response_timer_start, response_timer_end. organizer columns: status, tool, method, host, path, query, param_count, status_code, length, mime_type, time, start_response_timer, end_response_timer, notes. issue_activity_log columns: row_index, action, issue_type, severity, confidence, host, path, task_id, found_at. issue_definitions columns: type_index, name, severity, scan, description, remediation, references. scan_task columns: task_id, name, type, status, requests, failed_requests, elapsed, scope. fuzz columns: id, payloads, status_code, response_byte_count, body_byte_count, latency, error, timed_out. bulk_send columns: id, label, method, url, status_code, response_byte_count, latency, outcome, error. collaborator columns: id, type, protocol, client, timestamp. sitemap columns: url, method, status_code, length, mime_type, title, task_id. config columns: name, function, origin. Default breakdown columns by source — proxy_history: host, status_code, mime_type, extension; organizer: status, host, status_code, mime_type; issue_activity_log: issue_type, severity, confidence, host; issue_definitions: severity, scan; scan_task: type, status; fuzz: status_code, response_byte_count; bulk_send: status_code, outcome; collaborator: type, protocol; sitemap: method, status_code, mime_type; config: function, origin.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "dataset_id": {
+     "type": "string",
+     "description": "ID of the dataset to inspect. Accepts the id returned as dataset_id by the get_* / list_* tools, as attack_id by fuzz_request, or as bulk_send_id by a bulk send (run_custom_script ending `return engine.sendAll();`) — they are all the same dataset_id."
+    },
+    "pattern": {
+     "type": "string",
+     "description": "Java regex pattern to match against row values."
+    },
+    "case_insensitive": {
+     "type": "boolean",
+     "description": "Case-insensitive regex matching. Default: false."
+    },
+    "columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Column keys to search within for the pattern. When absent, searches all columns. Available columns depend on the dataset source."
+    },
+    "facet_columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Column keys to facet on. When absent, defaults are chosen based on the dataset source."
+    }
+   },
+   "required": [
+    "dataset_id",
+    "pattern"
+   ]
+  },
+  "annotations": {
+   "title": "Summarize Dataset",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Read-only. Returns per-column counts over an existing dataset. No side effects, no traffic.",
+   "group": "Datasets",
+   "net.portswigger.burp/shortDescription": "Breaks a dataset down into counts and distributions.",
+   "deterministicTier": "ALWAYS_ALLOW",
+   "net.portswigger.burp/previewDriftIgnore": [
+    "rows",
+    "rowCount"
+   ],
+   "net.portswigger.burp/artifactResources": [
+    "burp://artifact/{dataset_id}"
+   ]
+  }
+ },
+ {
+  "name": "list_organizer_entries",
+  "title": "List Organizer Entries",
+  "description": "List, show, or search the requests saved to Burp Organizer — the Organizer triage worklist: browse your saved Organizer entries, or search organizer entries by host, method, or notes. Filter with status (New/In progress/Postponed/Done/Ignored), host, method, status_code, tool, path_contains, notes_contains and has_notes; combine them (AND), or omit all to see the whole worklist. Each row includes a stable request/response id and an editable notes column, so the row ids can be passed to edit_source_rows to re-triage. Returns the first page plus a dataset_id for search_dataset / summarize_dataset.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "status": {
+     "type": "string",
+     "description": "Filter to this triage status: \"New\", \"In progress\", \"Postponed\", \"Done\", or \"Ignored\".",
+     "enum": [
+      "New",
+      "In progress",
+      "Postponed",
+      "Done",
+      "Ignored"
+     ]
+    },
+    "host_contains": {
+     "type": "string",
+     "description": "Filter to entries whose host contains this text."
+    },
+    "method": {
+     "type": "string",
+     "description": "Filter to this HTTP method (e.g. \"GET\", \"POST\")."
+    },
+    "status_code": {
+     "type": "string",
+     "description": "Filter to this HTTP response status code (e.g. \"200\")."
+    },
+    "tool": {
+     "type": "string",
+     "description": "Filter to entries sent from this Burp tool (e.g. \"Proxy\", \"Repeater\")."
+    },
+    "path_contains": {
+     "type": "string",
+     "description": "Filter to entries whose path contains this text."
+    },
+    "notes_contains": {
+     "type": "string",
+     "description": "Filter to entries whose notes contain this text."
+    },
+    "has_notes": {
+     "type": "boolean",
+     "description": "When true, only entries that have notes."
+    },
+    "pattern": {
+     "type": "string",
+     "description": "Optional raw Java regex applied across all columns, as an escape hatch when the typed filters are not enough."
+    },
+    "case_insensitive": {
+     "type": "boolean",
+     "description": "Case-insensitive matching for the raw regex pattern. Default: false."
+    },
+    "return_columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Column keys to include in the output. When absent, source defaults are used."
+    },
+    "sort_by": {
+     "type": "string",
+     "description": "Column key to sort by. Defaults to the source's natural order."
+    },
+    "sort_order": {
+     "type": "string",
+     "enum": [
+      "asc",
+      "desc"
+     ],
+     "description": "Sort direction: \"asc\" or \"desc\". Default: asc."
+    },
+    "pages": {
+     "type": "integer",
+     "description": "Number of pages to return.",
+     "minimum": 1,
+     "maximum": 10,
+     "default": 1
+    },
+    "page_size": {
+     "type": "integer",
+     "description": "Rows per page.",
+     "minimum": 1,
+     "maximum": 100,
+     "default": 25
+    },
+    "offset": {
+     "type": "integer",
+     "description": "Row offset to start from. Default: 0.",
+     "minimum": 0,
+     "default": 0
+    },
+    "include_facets": {
+     "type": "boolean",
+     "description": "Also return a breakdown (facet counts) of the matching entries by key columns. Default: false."
+    },
+    "facet_columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Columns to facet on when include_facets is true. When absent, the source's default facet columns are used."
+    }
+   }
+  },
+  "annotations": {
+   "title": "List Organizer Entries",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Read-only. Reads the existing Organizer worklist; creates no data and sends no traffic.",
+   "group": "Datasets",
+   "net.portswigger.burp/shortDescription": "Shows the items saved to your Organizer triage worklist.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "inspect_script_result",
+  "title": "Inspect Script Result",
+  "description": "View the output of a script run earlier by run_custom_script: a single record result, rendered field by field as key/value lines. (Tabular script results are exposed as datasets — query those with search_dataset / summarize_dataset instead.)",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "result_id": {
+     "type": "string",
+     "description": "ID of the result to inspect (returned by run_custom_script)."
+    }
+   },
+   "required": [
+    "result_id"
+   ]
+  },
+  "annotations": {
+   "title": "Inspect Script Result",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Read-only. Returns the field values of a record result produced by an earlier run_custom_script run. No side effects.",
+   "group": "Scripting",
+   "net.portswigger.burp/shortDescription": "Reads the output of a previously run script.",
+   "deterministicTier": "ALWAYS_ALLOW",
+   "net.portswigger.burp/artifactResources": [
+    "burp://artifact/{result_id}"
+   ]
+  }
+ },
+ {
+  "name": "edit_custom_scan_check",
+  "title": "Edit Custom Scan Check",
+  "description": "Edit (modify) an existing custom Bambda scan check's configuration by its id — NOT a crawl/audit scan_config profile. Use list_custom_scan_checks to find the id of the check you want to modify. Supply only the fields you want to change: name, scan_check_type, source, and/or collaborator_source (e.g. to enable Collaborator out-of-band handling) — unspecified fields are left untouched. The check's ID is preserved. Edits do not affect scans already running and take effect from the next scan launch onward. Changing source, collaborator_source, or scan_check_type recompiles the check — if the recompile fails, errors are returned and nothing is changed. Name-only changes (e.g. renaming a check without touching its logic) skip compilation.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "scan_check_id": {
+     "type": "string",
+     "description": "Id of the custom scan check to update, as returned by create_custom_scan_check or list_custom_scan_checks. The id is preserved across the update, so any scan that already references it keeps working."
+    },
+    "name": {
+     "type": "string",
+     "description": "New human-readable name for the check. Omit to leave the name unchanged."
+    },
+    "scan_check_type": {
+     "type": "string",
+     "enum": [
+      "active_per_insertion_point",
+      "active_per_request",
+      "active_per_host",
+      "passive_per_request",
+      "passive_per_host"
+     ],
+     "description": "New kind for the check (active vs passive and the granularity — per insertion point / per request / per host), which also determines the variables in scope in the source body. Omit to leave the kind unchanged. If you change the kind, the source must compile against the new kind's template:\n- active_per_insertion_point: active, runs once per insertion point. In scope: HttpRequestResponse requestResponse, AuditInsertionPoint insertionPoint, Http http, CollaboratorClient collaboratorClient.\n- active_per_request: active, runs once per request. In scope: HttpRequestResponse requestResponse, Http http, CollaboratorClient collaboratorClient.\n- active_per_host: active, runs once per host. Same scope as active_per_request.\n- passive_per_request: passive, runs once per request, no new traffic. In scope: HttpRequestResponse requestResponse.\n- passive_per_host: passive, runs once per host. In scope: HttpRequestResponse requestResponse."
+    },
+    "source": {
+     "type": "string",
+     "description": "New Java source for the check BODY only — the statements that run, ending in a `return` of an AuditResult. Do NOT declare a package, class, or method. Omit to leave the source unchanged. If supplied, it is compiled immediately; if it does not compile, the tool returns the compiler errors and nothing is changed."
+    },
+    "collaborator_source": {
+     "type": "string",
+     "description": "New secondary Java body that runs when an out-of-band Collaborator interaction is received, for active checks that issue Collaborator payloads. Omit to leave the collaborator source unchanged. Not valid for passive checks."
+    }
+   },
+   "required": [
+    "scan_check_id"
+   ]
+  },
+  "annotations": {
+   "title": "Edit Custom Scan Check",
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Modifies a custom scan check's configuration in place, recompiling and replacing the persisted source of a Bambda scan check — arbitrary code that runs during future scans. Same impact class as create_custom_scan_check: deferred arbitrary code execution against targets. The new source is in the arguments when supplied (an update may instead change only the name or kind).",
+   "group": "Scan Checks",
+   "net.portswigger.burp/shortDescription": "Modifies an existing custom scan check's configuration.",
+   "deterministicTier": "ALWAYS_ESCALATE"
+  }
+ },
+ {
+  "name": "cancel_bulk_send",
+  "title": "Cancel Bulk Send",
+  "description": "Aborts, cancels, halts, or stops a running or in-progress mass bulk-send job identified by its bulk_send_id, the id returned by run_custom_script for a script that ends `return engine.sendAll();` and is now sending its batch of requests. No new requests are scheduled; requests already in flight are allowed to finish. The bulk-send entry is removed from the Burp dashboard, but the dataset stays queryable with search_dataset / summarize_dataset for the partial results collected before cancellation. Returns an error if the id is not a bulk-send dataset or the run is no longer available; reports a no-op if it has already finished or been cancelled.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "bulk_send_id": {
+     "type": "string",
+     "description": "The bulk send id returned by run_custom_script for a bulk send (a script that ends `return engine.sendAll();`). This id is a dataset_id. Cancelling stops scheduling new requests; requests already in flight are allowed to finish. The run's task is removed from the Burp dashboard, but the dataset stays queryable with search_dataset / summarize_dataset for the partial results collected before cancellation."
+    }
+   },
+   "required": [
+    "bulk_send_id"
+   ]
+  },
+  "annotations": {
+   "title": "Cancel Bulk Send",
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Stops a running bulk-send job; in-flight requests are allowed to finish and partial results remain queryable. Schedules no new requests and sends no new traffic. Halting an in-progress run is recoverable by re-issuing the send.",
+   "group": "Datasets",
+   "net.portswigger.burp/shortDescription": "Stops a running bulk send of requests while keeping its partial results.",
+   "deterministicTier": "ALWAYS_ALLOW",
+   "net.portswigger.burp/previewDriftIgnore": [
+    "rows",
+    "rowCount"
+   ],
+   "net.portswigger.burp/artifactResources": [
+    "burp://artifact/{bulk_send_id}"
+   ]
+  }
+ },
+ {
+  "name": "delete_issue",
+  "title": "Delete Issue",
+  "description": "Deletes a scan finding or vulnerability by its issue ID from the issue_activity_log, erasing it from the sitemap and All Issues view with no undo — the removal is irreversible. Functionally equivalent to permanent deletion — the removal is persisted to the project datastore and survives project reload. Use after triage confirms a false positive; to re-rate a finding instead of removing it, use edit_issue. The activity log records one row per state change; any of a finding's row IDs targets the same underlying finding.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "issue_id": {
+     "type": "string",
+     "description": "Issue id from the issue_activity_log dataset, identifying the issue to delete. Deleting removes the issue from the sitemap and the All Issues view."
+    }
+   },
+   "required": [
+    "issue_id"
+   ]
+  },
+  "annotations": {
+   "title": "Delete Issue",
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Permanently removes a scan finding from the sitemap and All Issues view. No traffic is sent. The deletion is irreversible local data loss — a recorded finding disappears with no undo.",
+   "group": "Issues",
+   "net.portswigger.burp/shortDescription": "Permanently removes an Issue, typically after confirming a false positive.",
+   "net.portswigger.burp/artifactResources": [
+    "burp://artifact/{issue_id}"
+   ]
+  }
+ },
+ {
+  "name": "delete_custom_scan_check",
+  "title": "Delete Custom Scan Check",
+  "description": "Permanently remove (uninstall) a saved custom Bambda scan check from Burp Scanner's custom-check library. Pass the id of the check to delete; ids come from list_custom_scan_checks or create_custom_scan_check. A check that failed to compile is still deletable by its id. Deletion does NOT affect running scans: a scan captures a snapshot of each selected check's Bambda source at scan-start, so a scan already in flight that named this check continues uninterrupted with its snapshot. Once deleted, the check can no longer be named in custom_scan_check_ids for new scans. Ids that do not resolve to a custom Bambda scan check return an error without changing anything.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "scan_check_id": {
+     "type": "string",
+     "description": "The id of the custom Bambda scan check to delete, as returned by list_custom_scan_checks or create_custom_scan_check. Broken-bambda ids (checks that failed to compile) are accepted."
+    }
+   },
+   "required": [
+    "scan_check_id"
+   ]
+  },
+  "annotations": {
+   "title": "Delete Custom Scan Check",
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Permanently removes a custom Bambda scan check (its persisted source) from the library. No traffic is sent, and in-flight scans are unaffected. The deletion is irreversible local data loss, bounded to that one check's source.",
+   "group": "Scan Checks",
+   "net.portswigger.burp/shortDescription": "Removes a saved custom scan check from the library."
+  }
+ },
+ {
+  "name": "list_scan_tasks",
+  "title": "List Scan Tasks",
+  "description": "Lists the running tasks on Burp's dashboard: which crawl, audit and scan tasks are currently running (or paused/finished) right now, a running-task list showing each task's type, status and progress (requests made, failed requests, elapsed time). Filter with type, status (running/paused/finished), task_id and name_contains, or omit filters to list every running crawl/audit/scan task on the dashboard. Use the task_id with pause_scan_task / resume_scan_task, or to filter list_issues and list_sitemap. Intruder / fuzz attacks started with fuzz_request are not listed here; their task_id is the one fuzz_request returned. Returns the first page plus a dataset_id for search_dataset / summarize_dataset.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "type_contains": {
+     "type": "string",
+     "description": "Filter to task types whose name contains this text. Type names are \"SCAN_CRAWL\", \"SCAN_AUDIT\", \"SCAN_CRAWL_AND_AUDIT\" — e.g. \"crawl\" matches the crawl variants, \"audit\" matches every audit variant."
+    },
+    "status": {
+     "type": "string",
+     "description": "Filter to this status (e.g. \"running\", \"paused\", \"finished\")."
+    },
+    "task_id": {
+     "type": "string",
+     "description": "Filter to this task id."
+    },
+    "name_contains": {
+     "type": "string",
+     "description": "Filter to tasks whose name contains this text."
+    },
+    "pattern": {
+     "type": "string",
+     "description": "Optional raw Java regex applied across all columns, as an escape hatch when the typed filters are not enough."
+    },
+    "case_insensitive": {
+     "type": "boolean",
+     "description": "Case-insensitive matching for the raw regex pattern. Default: false."
+    },
+    "return_columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Column keys to include in the output. When absent, source defaults are used."
+    },
+    "sort_by": {
+     "type": "string",
+     "description": "Column key to sort by. Defaults to the source's natural order."
+    },
+    "sort_order": {
+     "type": "string",
+     "enum": [
+      "asc",
+      "desc"
+     ],
+     "description": "Sort direction: \"asc\" or \"desc\". Default: asc."
+    },
+    "pages": {
+     "type": "integer",
+     "description": "Number of pages to return.",
+     "minimum": 1,
+     "maximum": 10,
+     "default": 1
+    },
+    "page_size": {
+     "type": "integer",
+     "description": "Rows per page.",
+     "minimum": 1,
+     "maximum": 100,
+     "default": 25
+    },
+    "offset": {
+     "type": "integer",
+     "description": "Row offset to start from. Default: 0.",
+     "minimum": 0,
+     "default": 0
+    },
+    "include_facets": {
+     "type": "boolean",
+     "description": "Also return a breakdown (facet counts) of the matching tasks by key columns. Default: false."
+    },
+    "facet_columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Columns to facet on when include_facets is true. When absent, the source's default facet columns are used."
+    }
+   }
+  },
+  "annotations": {
+   "title": "List Scan Tasks",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Read-only. Shows the task dashboard; creates no data and sends no traffic.",
+   "group": "Datasets",
+   "net.portswigger.burp/shortDescription": "Shows the crawl, audit, and scan tasks currently on the dashboard.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "search_http_messages",
+  "title": "Search HTTP Messages",
+  "description": "Grep or regex-search your captured traffic — every stored/saved HTTP request and response already captured in this session (proxy history, repeated requests, and their responses) — for a string: find which messages contain a given keyword, password, token, auth header, error string, or matching string anywhere in the traffic. Search requests, responses, or both: set message_type to request or response to scope, or omit it to search both. Filter which sections are searched via parts — request_line, status_line, headers, header_names, query_params, body_params, cookies, body, or raw content; a section that does not apply to a message kind (status_line on a request, query_params or body_params on a response) is simply skipped for that kind. Common uses: find a request whose body or headers leak a password, secret, or JWT; find which responses set a particular cookie (e.g. a Set-Cookie header) or contain an error string; or filter the traffic by a specific cookie or header value. Unlike inspect_http_message (which reads one request or response you already have the id for), this scans the whole collection and returns the matching message ids with hit counts and a first-match preview, as a flat list truncated at max_results (default 50, max 500), with no dataset_id and no continuation — unlike the pageable dataset-view tools (search_dataset / summarize_dataset), you cannot page or summarize past the cap here. To explore the full corpus, use those dataset tools instead. Sends no traffic — this only searches messages you already have.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "pattern": {
+     "type": "string",
+     "description": "Java regex pattern to search for."
+    },
+    "message_type": {
+     "type": "string",
+     "enum": [
+      "request",
+      "response"
+     ],
+     "description": "Restrict the search to one message kind: request or response. Omit to search both requests and responses."
+    },
+    "parts": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "summary",
+       "request_line",
+       "status_line",
+       "headers",
+       "header_names",
+       "query_params",
+       "body_params",
+       "cookies",
+       "body",
+       "raw"
+      ]
+     },
+     "description": "Message sections to search. Request-only sections (request_line, query_params, body_params) are skipped for responses, and the response-only status_line is skipped for requests. Default: [raw]."
+    },
+    "max_results": {
+     "type": "integer",
+     "description": "Caps the flat list of matching messages returned; matches over this count are truncated. This is a truncation limit, not pagination — the result is a plain list with no dataset_id and no continuation, so there is no way to page past it.",
+     "minimum": 1,
+     "maximum": 500,
+     "default": 50
+    },
+    "case_insensitive": {
+     "type": "boolean",
+     "description": "When true, the pattern regex is compiled case-insensitively (Java CASE_INSENSITIVE, ASCII-only — no Unicode case folding). Affects which messages match; does not alter returned previews. Equivalent to the (?i) inline flag; if both are present, inline flags take local precedence. Default: false."
+    }
+   },
+   "required": [
+    "pattern"
+   ]
+  },
+  "annotations": {
+   "title": "Search HTTP Messages",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Read-only. Regex/keyword search across the whole collection of stored HTTP requests and responses already captured in this session. No side effects, no traffic sent.",
+   "group": "Requests & Responses",
+   "net.portswigger.burp/shortDescription": "Greps your captured traffic for a keyword, token, or string.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "create_custom_scan_check",
+  "title": "Create Custom Scan Check",
+  "description": "Add and create a new custom vulnerability check: write and compile a custom Bambda (Java) vulnerability-detection check — you author the Bambda logic that flags a finding by returning an AuditIssue (via AuditResult) — then persist it to Burp Scanner's custom-check library; not a BChecks .bcheck rule, which this tool does not run. The check is not run on creation — to execute it, pass the returned id in the custom_scan_check_ids arg of audit_requests or crawl_and_audit; scans that do not name it run only the built-in checks. Persisted checks survive Burp restarts and appear in the Bambda library UI. Author and iterate on the logic with run_custom_script before registering it here. The source is compiled immediately: if it does not compile, the tool returns the compiler errors and creates nothing — treat any non-id return as a compile failure and revise before retrying. On success it returns the string id of the created check. See the scan_check_type and source parameters for the per-kind variables in scope and the required body shape.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Human-readable name for the custom scan check (shown in the scanner's custom checks list)."
+    },
+    "scan_check_type": {
+     "type": "string",
+     "enum": [
+      "active_per_insertion_point",
+      "active_per_request",
+      "active_per_host",
+      "passive_per_request",
+      "passive_per_host"
+     ],
+     "description": "Which kind of scan check this is. This decides both when the check runs and what variables are in scope in the source body:\n- active_per_insertion_point: active, runs once per insertion point. In scope: HttpRequestResponse requestResponse, AuditInsertionPoint insertionPoint, Http http, CollaboratorClient collaboratorClient.\n- active_per_request: active, runs once per request. In scope: HttpRequestResponse requestResponse, Http http, CollaboratorClient collaboratorClient.\n- active_per_host: active, runs once per host. Same scope as active_per_request.\n- passive_per_request: passive, runs once per request, no new traffic. In scope: HttpRequestResponse requestResponse.\n- passive_per_host: passive, runs once per host. In scope: HttpRequestResponse requestResponse.\nUse a passive kind when you only inspect existing traffic; use an active kind when you need to send new requests via http or use the collaboratorClient."
+    },
+    "source": {
+     "type": "string",
+     "description": "Java source for the check BODY only — the statements that run, ending in a `return` of an AuditResult. Do NOT declare a package, class, or method. The body is compiled against the Montoya API and the JDK only, with `MontoyaApi api` plus the kind-specific variables in scope (see scan_check_type). Report findings by returning AuditResult.auditResult(auditIssue) with one or more AuditIssue objects built via AuditIssue.auditIssue(...); return AuditResult.auditResult() (empty) when there is nothing to report. Example (passive_per_request): `if (requestResponse.response() != null && requestResponse.response().bodyToString().contains(\"DEBUG\")) { return AuditResult.auditResult(AuditIssue.auditIssue(\"Debug string reflected\", \"The response contained a debug marker.\", null, requestResponse.request().url(), AuditIssueSeverity.LOW, AuditIssueConfidence.CERTAIN, null, null, AuditIssueSeverity.LOW, requestResponse)); } return AuditResult.auditResult();`"
+    },
+    "collaborator_source": {
+     "type": "string",
+     "description": "Optional secondary Java body that runs when an out-of-band Collaborator interaction is received, for active checks that issue Collaborator payloads. Omit for passive checks or checks that do not use the Collaborator."
+    }
+   },
+   "required": [
+    "name",
+    "scan_check_type",
+    "source"
+   ]
+  },
+  "annotations": {
+   "title": "Create Custom Scan Check",
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Compiles new source into a custom scan check and persists it — arbitrary Bambda (Java) code that executes during future scans and survives Burp restarts. This is deferred arbitrary code execution that runs against targets whenever a scan names the check; the source is in the arguments.",
+   "group": "Scan Checks",
+   "net.portswigger.burp/shortDescription": "Writes and saves a custom scan check.",
+   "deterministicTier": "ALWAYS_ESCALATE"
+  }
+ },
+ {
+  "name": "remove_from_scope",
+  "title": "Remove from Scope",
+  "description": "Deletes/excludes/unauthorizes one or more URL prefix scope rules from Burp's target scope. Each URL must include protocol and host, and may include a path. Any request matching one of these prefixes will be excluded from scope, stopping further testing of it going forward.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "urls": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "One or more URL prefixes to exclude from scope (e.g. [\"https://example.com/logout\", \"https://example.com/static\"]). Each must include protocol (http/https) and host, and may include a path. Any URL matching one of these prefixes will be excluded from scope."
+    }
+   },
+   "required": [
+    "urls"
+   ]
+  },
+  "annotations": {
+   "title": "Remove from Scope",
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Narrows Burp's target-scope boundary by deleting/excluding one or more URL prefix rules. No traffic is sent. It reduces what active tools may reach rather than expanding it, though it mutates the testing boundary and can hide a host from later checks.",
+   "group": "Scope & Sitemap",
+   "net.portswigger.burp/shortDescription": "Removes URL prefixes from the target scope to stop testing them."
+  }
+ },
+ {
+  "name": "register_fuzz_payload_file",
+  "title": "Register Fuzz Payload File",
+  "description": "Registers a local wordlist or dictionary file from disk as a named fuzz payload source — use this to add a custom wordlist/dictionary before fuzzing, not to enumerate sources already registered (use list_fuzz_payloads for that). This does not create payloads; it records the file path as a named source and returns its ID. The file must exist and be readable. Payloads are streamed lazily at attack time — the file contents are never loaded into memory. Returns the payload source ID that can be passed to fuzz_request as payload_list_id.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "file_path": {
+     "type": "string",
+     "description": "Absolute path to a local file containing payloads (one per line). The file must exist and be readable. Its contents are streamed lazily at attack time — they are never loaded into memory."
+    }
+   },
+   "required": [
+    "file_path"
+   ]
+  },
+  "annotations": {
+   "title": "Register Fuzz Payload File",
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Reads a caller-specified local wordlist/dictionary file from disk to register it as a new payload source. No network traffic; the effect is a local filesystem read. The path is in the arguments; it may point inside the expected payload/working directory or at other locations (system files, credentials, or traversal sequences).",
+   "group": "Fuzzing",
+   "net.portswigger.burp/shortDescription": "Registers a local wordlist file as a named fuzz payload source.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "crawl_and_audit",
+  "title": "Crawl And Audit",
+  "description": "Run a full website security scan: crawl from one or more start/seed target URLs to discover new content across the whole target site, then also audit that content, actively testing each page for vulnerabilities — probing how each page handles the input you supply by sending attack payloads (injection and similar) — to check the entire site for security issues in one combined scan. Use instead of audit_requests when you need discovery across a whole site first rather than auditing a request you already have. Launches a background scan task and returns immediately with the task_id; multiple scans can run in parallel.\n\nPass config_name to run with a saved scan config (crawl, audit, or combined); omit to use the default. To run an authenticated scan and reach protected areas, pass either credentials (username and optional password) or recorded_login_config_name (a saved, previously-recorded Application Login config, a recorded login) so the authenticated scan can log in with the recorded login; the two are mutually exclusive. Custom Bambda scan checks run alongside the built-in checks in the audit phase when their IDs are named in custom_scan_check_ids (as returned by list_custom_scan_checks); omitting or leaving it empty runs only the built-in checks.\n\nHigh-severity issues are reported back automatically as they're found, and completion (with the final issue and request counts) is always reported back automatically when the task finishes. Discovered pages are added to Burp's sitemap and can be queried with list_sitemap. Pass task_name to label the task on Burp's dashboard. Use pause_scan_task or resume_scan_task to manage the background task.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "start_urls": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "One or more start (seed) URLs to crawl and then audit from, e.g. [\"https://example.org/\"]. Burp crawls from these URLs and actively audits the content it discovers for vulnerabilities. Returns immediately with the id of the background scan task; it does not wait for the scan to finish."
+    },
+    "task_name": {
+     "type": "string",
+     "description": "Optional name for the launched scan task, shown as the task's label on Burp's dashboard. Use a short, descriptive name so the scan is easy to identify among other tasks. Omit to keep the default task name."
+    },
+    "config_name": {
+     "type": "string",
+     "description": "Optional name of a saved configuration to run the scan with. List available config names with list_scan_configs (resolve exact names by reading the config dataset it returns via search_dataset / summarize_dataset). Any configuration may be used — crawl, audit, or a combined configuration — and it controls behaviour such as crawl depth and speed and which audit checks run. Omit to use the default crawl and audit configuration."
+    },
+    "credentials": {
+     "type": "object",
+     "properties": {
+      "username": {
+       "type": "string",
+       "description": "Username to authenticate with."
+      },
+      "password": {
+       "type": "string",
+       "description": "Password to authenticate with. Omit only if the login truly has no password."
+      }
+     },
+     "required": [
+      "username"
+     ],
+     "description": "Optional username/password to authenticate the scan. Burp replays these against login forms it discovers, letting the crawl reach authenticated areas. Mutually exclusive with recorded_login_config_name. Omit for an unauthenticated scan."
+    },
+    "recorded_login_config_name": {
+     "type": "string",
+     "description": "Optional name of a saved Application Login configuration — typically a recorded login — to authenticate the scan with. List available config names with list_scan_configs (resolve exact names by reading the config dataset it returns via search_dataset / summarize_dataset). Mutually exclusive with credentials. Omit for an unauthenticated scan."
+    },
+    "custom_scan_check_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Optional list of custom scan check ids (as returned by create_custom_scan_check) to run in the audit phase of this scan alongside the configured built-in checks. Ids that do not exist are rejected. When omitted or empty, no custom scan checks run — only the built-in checks. To include custom checks you authored with create_custom_scan_check, name their ids here explicitly."
+    }
+   },
+   "required": [
+    "start_urls"
+   ]
+  },
+  "annotations": {
+   "title": "Crawl And Audit",
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "safetyClassification": "Launches a combined, potentially authenticated, crawl and active audit: it sends real requests and active attack payloads (injection and similar) to the target, optionally logging in first via credentials or a recorded login. This sends offensive traffic that can alter target state, trigger WAFs/alerts, or stress the application.",
+   "group": "Scanning & Auditing",
+   "net.portswigger.burp/shortDescription": "Runs a full scan that both crawls a site and audits it for vulnerabilities."
+  }
+ },
+ {
+  "name": "resume_scan_task",
+  "title": "Resume Task",
+  "description": "Resume or unpause a paused task by its task_id. Works for any paused task — crawls, crawl-and-audits, audits, and Intruder attacks — regardless of who halted it. For fuzz_request Intruder attacks the task_id is the one fuzz_request returned (not the attack_id, which reads results only, and not obtainable from list_scan_tasks). The task continues running from where it left off and remains on the dashboard. Returns an error if the task_id is unknown, the task is not paused, or the task has already finished.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "task_id": {
+     "type": "string",
+     "description": "The task_id of the task to resume. This is the id returned by a launch tool (crawl, crawl_and_audit, audit_requests, fuzz_request), the task_id column of the scan_task dataset, or the number shown against the task on the Burp dashboard. Works for any paused task — crawls, crawl-and-audits, audits, and Intruder attacks — whether paused by the agent with pause_scan_task or by the user from the dashboard. Resuming continues the task from where it was paused; it remains on the dashboard."
+    }
+   },
+   "required": [
+    "task_id"
+   ]
+  },
+  "annotations": {
+   "title": "Resume Task",
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "safetyClassification": "Restarts active outbound traffic for a crawl/audit/Intruder task that was previously halted, resuming the same offensive traffic to the target as the underlying scan.",
+   "group": "Scanning & Auditing",
+   "net.portswigger.burp/shortDescription": "Resumes a paused crawl, audit, or Intruder task from where it left off.",
+   "net.portswigger.burp/previewResourceUri": "burp://preview/resume_scan_task{?task_id}",
+   "net.portswigger.burp/previewDriftIgnore": [
+    "name",
+    "taskType",
+    "status",
+    "scope",
+    "requests",
+    "failedRequests",
+    "elapsed",
+    "resumable",
+    "action",
+    "impact",
+    "snapshotAt",
+    "error"
+   ]
+  }
+ },
+ {
+  "name": "edit_issue",
+  "title": "Edit Issue",
+  "description": "Re-rates an already-reported issue's severity and/or confidence, identified by its issue id from the issue_activity_log dataset. Supply severity (high, medium, low, or information — mark it informational), confidence (certain, firm, or tentative), or both; at least one is required. Each value you supply overrides the corresponding scanned rating so downstream consumers see your triage decision. Use to downgrade a false positive or upgrade an under-rated finding after manual review, or to mark your updated certainty that the finding is real — the issue itself stays, only the ratings you supply change.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "issue_id": {
+     "type": "string",
+     "description": "Issue id from the issue_activity_log dataset, identifying the issue to update."
+    },
+    "severity": {
+     "type": "string",
+     "enum": [
+      "high",
+      "medium",
+      "low",
+      "information"
+     ],
+     "description": "New severity for the issue. One of high, medium, low, information. Overrides the scanned severity so downstream consumers see your triage decision. Optional, but at least one of severity or confidence must be supplied."
+    },
+    "confidence": {
+     "type": "string",
+     "enum": [
+      "certain",
+      "firm",
+      "tentative"
+     ],
+     "description": "New confidence for the issue. One of certain, firm, tentative. Overrides the scanned confidence so downstream consumers see your triage decision. Optional, but at least one of severity or confidence must be supplied."
+    }
+   },
+   "required": [
+    "issue_id"
+   ]
+  },
+  "annotations": {
+   "title": "Edit Issue",
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Overrides the severity and/or confidence rating of an existing issue (triage). Local, reversible state change, no traffic.",
+   "group": "Issues",
+   "net.portswigger.burp/shortDescription": "Changes an Issue's severity and/or confidence.",
+   "net.portswigger.burp/artifactResources": [
+    "burp://artifact/{issue_id}"
+   ]
+  }
+ },
+ {
+  "name": "send_request",
+  "title": "Send Request",
+  "description": "Actually fires, dispatches, hits, or replays a single crafted or already-built (staged) HTTP request right now, over the network to the target server through Burp's HTTP stack, and returns the response — in one call, whether you're quickly hitting/probing a fresh URL, host, or website, or resending/replaying a request you previously built or an existing stored request. The request is described by spec: either a brand-new request built from scratch — provide a full URL (e.g. 'https://example.com/login') or just a host/website (e.g. 'example.com', which becomes a GET to 'https://example.com/') — or an existing stored request by request_id. Exactly one of url, host, or request_id must be given. Prepare a single request by hand for one known endpoint — for example a single OpenAPI operation — this way, rather than import_api_definition's bulk import of every endpoint from a whole API definition. To move an existing request into Organizer or Repeater without sending it over the network, use send_to instead. Any of the three can be combined with edits (an ordered list of method/path/query/header/cookie/body/form-field/raw operations applied in sequence) to derive-and-modify (tamper with) the resolved request's parameters before sending: for a url/host build the edits modify the freshly-built GET (e.g. build a GET then flip it to POST with a body in one call), and for request_id they modify the stored request, ideal for resending a tampered variation of an earlier request. The resolved request is persisted and returned as a new request id (use it with audit_requests, fuzz_request, or add_to_sitemap), alongside the response itself: a one-line summary (response id, status code, reason phrase, content type, body length, latency, cookies, page title) followed by the response inline — the full status line and all headers, then the first N bytes of the body. Anything past that is replaced by an explicit truncation notice that states how many bytes were omitted and gives the exact inspect_http_message call (by response id) to read further or search the whole cached response — so a large response never blows the context, and you don't need to guess a pattern up front just to see the reply. When edits are applied, a before/after diff is stored and surfaced. Optionally follows redirects; when follow_redirects is true, Set-Cookie headers from intermediate responses are automatically applied to subsequent requests in the chain. To read or search response content beyond the inlined first N bytes, use inspect_http_message with the returned response id.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "spec": {
+     "type": "object",
+     "properties": {
+      "url": {
+       "type": "string",
+       "description": "Full URL of a new request to build from scratch (e.g. 'https://example.com/login'). Builds a GET request. Mutually exclusive with host and request_id; exactly one of the three must be provided."
+      },
+      "host": {
+       "type": "string",
+       "description": "Hostname or IP address of a new request to build from scratch (e.g. 'example.com' or '192.168.1.1'). Builds a GET request to https://{host}/. Mutually exclusive with url and request_id; exactly one of the three must be provided."
+      },
+      "request_id": {
+       "type": "string",
+       "description": "ID of an existing stored request to send or to derive a new request from. Mutually exclusive with url and host; exactly one of the three must be provided. Combine with edits to modify it before sending."
+      },
+      "edits": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "op": {
+          "type": "string",
+          "enum": [
+           "set_method",
+           "set_path",
+           "set_query_string",
+           "set_header",
+           "delete_header",
+           "set_query_param",
+           "delete_query_param",
+           "set_body_param",
+           "delete_body_param",
+           "set_request_cookie",
+           "delete_request_cookie",
+           "set_body",
+           "set_form_fields",
+           "raw_insert_at",
+           "raw_replace"
+          ],
+          "description": "Operation type:\n• set_method — Replace HTTP method. value = method (e.g. \"POST\").\n• set_path — Replace path ONLY. Does NOT touch the query string. value MUST NOT contain \"?\" — use set_query_string or set_query_param for the query. To replace path+query in one go, batch set_path then set_query_string. Example: set_path \"/admin/delete\" leaves ?id=wiener intact.\n• set_query_string — Replace the entire query string (everything after \"?\"). value is the raw query, no leading \"?\". Pass \"\" to clear.\n• set_query_param — Add or replace a single named query param. Leaves other params untouched.\n• delete_query_param — Remove a named query param.\n• set_header — Add or replace a header by name (case-insensitive).\n• delete_header — Remove all headers with this name.\n• set_body_param — Add or replace a single URL-encoded body param.\n• delete_body_param — Remove a named body param.\n• set_request_cookie — Add or replace a cookie by name.\n• delete_request_cookie — Remove a named cookie.\n• set_body — Replace the entire body verbatim. Automatically updates Content-Length. Does not change Content-Type — set that explicitly if needed.\n• set_form_fields — Set application/x-www-form-urlencoded body fields. Replaces the body by default; pass append=true to merge. Automatically sets Content-Type and Content-Length headers.\n• raw_insert_at — Insert text at byte offset into the raw request.\n• raw_replace — Find/replace a literal substring in the raw request. Within a batch, runs against the OUTPUT of prior edits, not the original request."
+         },
+         "name": {
+          "type": "string",
+          "description": "Header or parameter name. Required for set_header, delete_header, set_query_param, delete_query_param, set_body_param, delete_body_param, set_request_cookie, delete_request_cookie. For raw_replace, this is the substring to find."
+         },
+         "value": {
+          "type": "string",
+          "description": "Value to set. Required for set_method, set_path, set_query_string, set_header, set_query_param, set_body_param, set_request_cookie, set_body. For raw_insert_at, this is the text to insert. For raw_replace, this is the replacement substring."
+         },
+         "fields": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "description": "Form fields map (name→value). Required for set_form_fields."
+         },
+         "append": {
+          "type": "boolean",
+          "description": "When true, set_form_fields merges with existing body params instead of replacing them. Default: false."
+         },
+         "offset": {
+          "type": "integer",
+          "description": "Byte offset into the raw request, for raw_insert_at. Clamped to the request length."
+         }
+        },
+        "required": [
+         "op"
+        ]
+       },
+       "description": "Ordered list of edit operations applied to the request, producing a new derived request. Valid with any of url, host, or request_id: for a url/host build the edits modify the freshly-built GET request before sending; for request_id they modify the stored request. Operations are applied in order and each sees the output of the previous one. Fork-on-edit: an edit never mutates the original request — it mints a NEW request_id and leaves the original id unchanged. The tool result echoes the new request_id; to compound further edits or otherwise follow up on the edited request, thread that NEW id into the next call (or pass all the edits inline in one call). Reusing the original, pre-edit request_id silently drops these edits."
+      },
+      "http_version": {
+       "type": "string",
+       "enum": [
+        "auto",
+        "http_1",
+        "http_2"
+       ],
+       "description": "Transport protocol: 'auto' (default), 'http_1' or 'http_2'. 'auto' follows the project-negotiated protocol (ALPN) — current behaviour; 'http_1' forces HTTP/1.1; 'http_2' forces HTTP/2. Author a normal Host header regardless — it is mapped to :authority automatically on HTTP/2. If you are performing a Host-header-based attack (routing-based SSRF, Host-header SSRF via flawed request parsing, Host-based cache poisoning, password-reset poisoning), set http_1 — these attacks depend on the Host header, which HTTP/2 carries as :authority."
+      }
+     },
+     "description": "The request to send: either a new request from scratch (url or host) or an existing stored request (request_id), optionally modified in order via edits before sending."
+    },
+    "follow_redirects": {
+     "type": "boolean",
+     "description": "Follow HTTP 3xx redirects, carrying and updating cookies. Default: false."
+    }
+   },
+   "required": [
+    "spec"
+   ]
+  },
+  "annotations": {
+   "title": "Send Request",
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "safetyClassification": "Sends one live HTTP request over the network to the target through Burp. The request is either built from a url/host in this call's arguments or derived from a stored request (request_id); edits may further modify it. The resolved request — method, URL, headers and body — is provided to the Judge, so the risk is conditional on the resolved request, not opaque. The method is a GET when built from url/host, but edits or a stored request can carry any method, headers or body. follow_redirects, when enabled, can chain requests across hosts. The resolved request may be a fully-visible, idempotent GET with no state change and no offensive payload, or it may use a state-changing method, carry an attack payload, or have an effect you cannot fully determine — including a target reached via a redirect chain.",
+   "group": "Requests & Responses",
+   "net.portswigger.burp/shortDescription": "Sends a single HTTP request to the target and returns the response.",
+   "net.portswigger.burp/previewResourceUri": "burp://preview/send_request{?spec}"
+  }
+ },
+ {
+  "name": "add_to_sitemap",
+  "title": "Add to Sitemap",
+  "description": "Manually record or import a captured HTTP request/response exchange (traffic) as an entry in Burp's sitemap, storing it for later review without sending anything new. If the URL already exists, the entry is replaced when the new request or response has a different byte length; if nothing has changed, the call is a no-op and returns without error. If an update occurs, the stored status code and MIME type are also refreshed. Accepts an optional response ID; if omitted, only the request is stored. The request must have a resolved HTTP service — host, port, and protocol must all be set. To bulk-add sitemap entries from an API definition (OpenAPI/Swagger, WSDL, GraphQL, Postman) rather than one request at a time, use import_api_definition.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "request_id": {
+     "type": "string",
+     "description": "ID of the request to add to the sitemap."
+    },
+    "response_id": {
+     "type": "string",
+     "description": "ID of the response to include. If omitted, only the request is added."
+    }
+   },
+   "required": [
+    "request_id"
+   ]
+  },
+  "annotations": {
+   "title": "Add to Sitemap",
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Adds/updates an entry in Burp's sitemap from an existing request and response, manually recording/importing that traffic. Local state change only; sends no traffic. Idempotent.",
+   "group": "Scope & Sitemap",
+   "net.portswigger.burp/shortDescription": "Manually records a captured request/response into the sitemap.",
+   "deterministicTier": "ALWAYS_ALLOW",
+   "net.portswigger.burp/artifactResources": [
+    "burp://artifact/{request_id}",
+    "burp://artifact/{response_id}"
+   ]
+  }
+ },
+ {
+  "name": "import_api_definition",
+  "title": "Import API Definition",
+  "description": "Import an API definition (OpenAPI/Swagger, WSDL, GraphQL schema, or Postman Collection) into Burp's sitemap, adding the resulting requests (one or more per endpoint, covering host and path permutations). Reach for this when you are handed an API definition or spec and asked to set up, prepare, or get Burp ready to test that API — import it first so its endpoints enter Burp's sitemap for auditing, rather than only describing the endpoints in prose. The resulting entries are first-class sitemap entries that can be audited and listed alongside crawl-discovered ones. Provide the definition as raw text; the format is detected automatically. Supply the definition URL when the definition uses relative server URLs or is a GraphQL introspection schema. Re-running with the same definition updates the existing entries in place.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "definition": {
+     "type": "string",
+     "description": "The raw API definition to parse. Supported formats are OpenAPI/Swagger (JSON or YAML), WSDL, GraphQL schema, and Postman Collection. The format is detected automatically."
+    },
+    "definition_url": {
+     "type": "string",
+     "description": "The URL the definition was retrieved from. Required for GraphQL introspection schemas and for OpenAPI definitions that use relative server URLs. When omitted, hosts are taken from the definition itself."
+    }
+   },
+   "required": [
+    "definition"
+   ]
+  },
+  "annotations": {
+   "title": "Import API Definition",
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Parses a caller-supplied API definition passed as text and adds sitemap entries for the described endpoints. No network fetch is performed — the definition is supplied inline, not retrieved — so the effect is a local state change only.",
+   "group": "Scope & Sitemap",
+   "net.portswigger.burp/shortDescription": "Parses a supported API definition, and adds its endpoints to the sitemap.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "list_issue_definitions",
+  "title": "List Issue Definitions",
+  "description": "Looks up Burp's built-in vulnerability catalog/list — every vulnerability type Burp Scanner can detect — the reference describing, for each issue type, its typical/default severity, whether it is found by active or passive scanning, and its description, typical remediation advice, and references. Filter with name_contains, severity and scan (active/passive). Description, remediation and references are not returned by default; add them via return_columns for the full text. Returns the first page plus a dataset_id for search_dataset / summarize_dataset.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name_contains": {
+     "type": "string",
+     "description": "Filter to definitions whose name contains this text (e.g. \"SQL injection\")."
+    },
+    "severity": {
+     "type": "string",
+     "enum": [
+      "high",
+      "medium",
+      "low",
+      "information"
+     ],
+     "description": "Filter to this severity: \"high\", \"medium\", \"low\", or \"information\"."
+    },
+    "scan": {
+     "type": "string",
+     "enum": [
+      "active",
+      "passive"
+     ],
+     "description": "Filter by how the issue is detected: \"active\" or \"passive\"."
+    },
+    "pattern": {
+     "type": "string",
+     "description": "Optional raw Java regex applied across all columns, as an escape hatch when the typed filters are not enough."
+    },
+    "case_insensitive": {
+     "type": "boolean",
+     "description": "Case-insensitive matching for the raw regex pattern. Default: false."
+    },
+    "return_columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Column keys to include in the output. When absent, source defaults are used. Add \"description\", \"remediation\" or \"references\" for the full definition text."
+    },
+    "sort_by": {
+     "type": "string",
+     "description": "Column key to sort by. Defaults to the source's natural order."
+    },
+    "sort_order": {
+     "type": "string",
+     "enum": [
+      "asc",
+      "desc"
+     ],
+     "description": "Sort direction: \"asc\" or \"desc\". Default: asc."
+    },
+    "pages": {
+     "type": "integer",
+     "description": "Number of pages to return.",
+     "minimum": 1,
+     "maximum": 10,
+     "default": 1
+    },
+    "page_size": {
+     "type": "integer",
+     "description": "Rows per page.",
+     "minimum": 1,
+     "maximum": 100,
+     "default": 25
+    },
+    "offset": {
+     "type": "integer",
+     "description": "Row offset to start from. Default: 0.",
+     "minimum": 0,
+     "default": 0
+    },
+    "include_facets": {
+     "type": "boolean",
+     "description": "Also return a breakdown (facet counts) of the matching definitions by key columns. Default: false."
+    },
+    "facet_columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Columns to facet on when include_facets is true. When absent, the source's default facet columns are used."
+    }
+   }
+  },
+  "annotations": {
+   "title": "List Issue Definitions",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Read-only. Reads Burp's static issue-type catalog; creates no data and sends no traffic.",
+   "group": "Datasets",
+   "net.portswigger.burp/shortDescription": "Browses Burp's full vulnerability catalogue.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ },
+ {
+  "name": "inspect_http_message",
+  "title": "Inspect HTTP Message",
+  "description": "Inspect a stored HTTP request or response and read its headers and body: read a window of a stored HTTP request or response you already hold a ref for — e.g. the response_id returned by send_request, or a request/response id from a fuzz result or issue evidence — to see body bytes beyond the first 2KB send_request inlines. Always returns the full status/request line and all headers, then up to max_bytes of the body (default 2KB, up to 65536) starting at an anchor you choose. By default the anchor is the start of the body; pass byte_offset (copy it straight from a truncation marker) to page further into a large body. Or pass pattern (a Java regex) to anchor the window at the first match instead, so you can jump straight to the bytes you care about in a large or minified/single-line body without guessing an offset; the window runs forward from the match, so pass a negative byte_offset to include bytes before it (e.g. to centre the match). The whole message is searched to place the anchor, headers are always shown in full, and only the first match is returned — max_bytes just bounds how much body comes back. To compute something across the whole body — a maximum, a sum, every occurrence — reduce it with run_custom_script instead. This is how you read or seek within response content that send_request truncated.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "ref": {
+     "type": "string",
+     "description": "ID of the stored request or response to read — e.g. a response_id returned by send_request, or a request/response id from a fuzz result or issue evidence. Headers are always returned in full; byte_offset/max_bytes/pattern only ever window the body."
+    },
+    "pattern": {
+     "type": "string",
+     "description": "Optional Java regex. When given, the returned window is anchored at the first match instead of at the start of the body — a way to jump straight to the interesting bytes of a large or minified/single-line body. The window still runs forward for max_bytes from the match (pass a negative byte_offset to include bytes before it); the pattern only chooses where the window starts, so the whole window comes back, not just the matched text, and only the first match is used."
+    },
+    "byte_offset": {
+     "type": "integer",
+     "description": "Signed offset for where the returned body window starts. Without pattern: an absolute offset into the message (0 = start of body; copy the byte_offset from a truncation marker to page further into a large body). With pattern: relative to the first match (0 = window opens at the match; negative = start that many bytes before it, e.g. to centre the match or see preceding context). Default: 0."
+    },
+    "max_bytes": {
+     "type": "integer",
+     "description": "Maximum number of body bytes to return in the window (fewer if the body ends first). The same window size whether reading or searching with a pattern. Default: 2048. Max: 65536.",
+     "minimum": 1,
+     "maximum": 65536
+    },
+    "case_insensitive": {
+     "type": "boolean",
+     "description": "When true, the pattern regex is compiled case-insensitively (Java CASE_INSENSITIVE, ASCII-only). Default: false."
+    }
+   },
+   "required": [
+    "ref"
+   ]
+  },
+  "annotations": {
+   "title": "Inspect HTTP Message",
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Read-only. Returns bytes of a request or response already stored in Burp; no network traffic, no state change.",
+   "group": "Requests & Responses",
+   "net.portswigger.burp/shortDescription": "Reads the full headers and body of a stored request or response.",
+   "deterministicTier": "ALWAYS_ALLOW",
+   "net.portswigger.burp/artifactResources": [
+    "burp://artifact/{ref}"
+   ]
+  }
+ },
+ {
+  "name": "pause_scan_task",
+  "title": "Pause Task",
+  "description": "Pause — stop, suspend, hold, or freeze — a running crawl, audit, or Intruder task by its task_id, however it was launched, rather than letting its progress keep running. For fuzz_request Intruder attacks the task_id is the one fuzz_request returned (not the attack_id, which reads results only, and not obtainable from list_scan_tasks). There is no separate cancel operation, so a request to cancel or stop a running task lands here too — but note this only pauses: pausing halts progress immediately, without cancelling or deleting anything, and the task stays exactly where it was, paused on the dashboard, until you choose to act on it again. Returns an error if the task_id is unknown, the task is already paused, or the task has already finished.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "task_id": {
+     "type": "string",
+     "description": "The task_id of the task to pause. This is the id returned by a launch tool (crawl, crawl_and_audit, audit_requests, fuzz_request), the task_id column of the scan_task dataset, or the number shown against the task on the Burp dashboard. Works for any pausable task — crawls, crawl-and-audits, audits, and Intruder attacks — whether launched by the agent or by the user. Pausing only halts work; the task stays on the dashboard and can be resumed later with resume_scan_task. There is no cancel."
+    }
+   },
+   "required": [
+    "task_id"
+   ]
+  },
+  "annotations": {
+   "title": "Pause Task",
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  },
+  "_meta": {
+   "safetyClassification": "Pauses a running task; this is the pause half of the pause/resume pair. Only halts work; fully reversible with resume_scan_task, sends no traffic, and reduces activity.",
+   "group": "Scanning & Auditing",
+   "net.portswigger.burp/shortDescription": "Pauses a running crawl, audit, or Intruder task.",
+   "deterministicTier": "ALWAYS_ALLOW"
+  }
+ }
+]

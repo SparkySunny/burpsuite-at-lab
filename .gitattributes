@@ -1,0 +1,5 @@
+# Line endings must not break scripts across platforms:
+# .bat is CRLF-only (cmd), .sh must stay LF (edited on Windows, run on Linux/macOS).
+*.bat text eol=crlf
+*.sh text eol=lf
+*.py text eol=lf

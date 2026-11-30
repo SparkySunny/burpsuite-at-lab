@@ -1,0 +1,65 @@
+public interface burp.Zna {
+  public abstract int Zzr();
+
+  public abstract void ZyJ(int);
+
+  public abstract burp.Zdeh ZRm();
+
+  public abstract java.lang.String Zz8();
+
+  public abstract java.lang.String Zzy();
+
+  public abstract void ZND(java.lang.String);
+
+  public abstract java.lang.String ZzZ();
+
+  public abstract void ZNB(java.lang.String);
+
+  public abstract java.lang.String ZzE();
+
+  public abstract void ZNo(java.lang.String);
+
+  public abstract boolean ZzK();
+
+  public abstract void ZTL(boolean);
+
+  public abstract int Zzw();
+
+  public abstract void ZyD(int);
+
+  public abstract int Ze5();
+
+  public abstract int Ze2();
+
+  public abstract burp.Zzme ZzF();
+
+  public default java.util.Optional<java.time.Duration> ZzX();
+    Code:
+       0: invokestatic  #3                  // Method java/util/Optional.empty:()Ljava/util/Optional;
+       3: areturn
+
+  public default void ZT(java.time.Duration);
+    Code:
+       0: iconst_0
+       1: getstatic     #49                 // Field net/portswigger/Zz3.ZN:Lnet/portswigger/Zz3;
+       4: invokestatic  #8                  // Method net/portswigger/Zb6.Z_:(ZLnet/portswigger/Zz3;)V
+       7: return
+
+  public abstract java.time.Duration ZzY();
+
+  public abstract void Zr(java.time.Duration);
+
+  public default void Za(java.time.Duration);
+    Code:
+       0: aload_0
+       1: aload_0
+       2: invokeinterface #30,  1           // InterfaceMethod ZzY:()Ljava/time/Duration;
+       7: aload_1
+       8: invokevirtual #13                 // Method java/time/Duration.plus:(Ljava/time/Duration;)Ljava/time/Duration;
+      11: invokeinterface #41,  2           // InterfaceMethod Zr:(Ljava/time/Duration;)V
+      16: return
+
+  public default void Zv(burp.Zz2x, burp.Zt8p);
+    Code:
+       0: return
+}

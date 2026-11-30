@@ -1,0 +1,35 @@
+﻿public class burp.Zb4p implements burp.Zj6s {
+  private final burp.Zj6s Zl;
+
+  private final burp.Zzjs Zz;
+
+  public burp.Zb4p(burp.Zj6s, burp.Zzjs);
+    Code:
+       0: aload_0
+       1: invokespecial #3                  // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #29                 // Field Zl:Lburp/Zj6s;
+       9: aload_0
+      10: aload_2
+      11: putfield      #20                 // Field Zz:Lburp/Zzjs;
+      14: return
+
+  void ZC();
+    Code:
+       0: aload_0
+       1: getfield      #20                 // Field Zz:Lburp/Zzjs;
+       4: invokeinterface #6,  1            // InterfaceMethod burp/Zzjs.Zm:()V
+       9: return
+
+  public void ZV(burp.Zt9l);
+    Code:
+       0: aload_0
+       1: getfield      #20                 // Field Zz:Lburp/Zzjs;
+       4: invokeinterface #28,  1           // InterfaceMethod burp/Zzjs.Zw:()V
+       9: aload_0
+      10: getfield      #29                 // Field Zl:Lburp/Zj6s;
+      13: aload_1
+      14: invokeinterface #26,  2           // InterfaceMethod burp/Zj6s.ZV:(Lburp/Zt9l;)V
+      19: return
+}

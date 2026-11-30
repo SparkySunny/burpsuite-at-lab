@@ -1,0 +1,1227 @@
+public class burp.Zvq0 extends burp.Zvqi {
+  private final burp.Zs7h Zf;
+
+  private final burp.Zeq6 Zk;
+
+  private final burp.Zsq7 ZF;
+
+  private static final java.lang.String[] c;
+
+  private static final java.lang.String[] d;
+
+  public burp.Zvq0(burp.Zvba, burp.Zs7h, burp.Zsq7, burp.Zj_m, burp.Zsuu, burp.Zzum, burp.Zb_x);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_3
+       3: aload         4
+       5: aload         5
+       7: aload         6
+       9: invokespecial #188                // Method burp/Zvqi."<init>":(Lburp/Zvba;Lburp/Zvcz;Lburp/Zj_m;Lburp/Zsuu;Lburp/Zzum;)V
+      12: aload_0
+      13: aload_2
+      14: putfield      #241                // Field Zf:Lburp/Zs7h;
+      17: aload_0
+      18: aload_3
+      19: putfield      #209                // Field ZF:Lburp/Zsq7;
+      22: aload_0
+      23: new           #114                // class burp/Zeq6
+      26: dup
+      27: aload_2
+      28: invokeinterface #194,  1          // InterfaceMethod burp/Zs7h.ZRV:()Lburp/Zehi;
+      33: invokeinterface #192,  1          // InterfaceMethod burp/Zehi.Zt1:()Lburp/Zs39;
+      38: aload_2
+      39: invokeinterface #175,  1          // InterfaceMethod burp/Zs7h.ZRT:()Lburp/Zmso;
+      44: new           #60                 // class burp/Ztz7
+      47: dup
+      48: aload         7
+      50: invokespecial #173                // Method burp/Ztz7."<init>":(Lburp/Zb_x;)V
+      53: aload_1
+      54: invokevirtual #26                 // Method burp/Zvba.ZA:()Lburp/Zvp5;
+      57: invokespecial #214                // Method burp/Zeq6."<init>":(Lburp/Zs39;Lburp/Zmso;Lburp/Ztz7;Lburp/Zvp5;)V
+      60: putfield      #28                 // Field Zk:Lburp/Zeq6;
+      63: return
+
+  public void Zd(java.awt.Component);
+    Code:
+       0: return
+
+  public boolean Zc();
+    Code:
+       0: aload_0
+       1: invokevirtual #7                  // Method Zs:()Z
+       4: ifne          18
+       7: aload_0
+       8: invokevirtual #48                 // Method Za:()Z
+      11: ifne          18
+      14: iconst_1
+      15: goto          19
+      18: iconst_0
+      19: ireturn
+
+  public boolean Zs();
+    Code:
+       0: aload_0
+       1: getfield      #241                // Field Zf:Lburp/Zs7h;
+       4: invokeinterface #167,  1          // InterfaceMethod burp/Zs7h.ZzK:()Z
+       9: ireturn
+
+  public boolean Za();
+    Code:
+       0: aload_0
+       1: getfield      #241                // Field Zf:Lburp/Zs7h;
+       4: invokeinterface #175,  1          // InterfaceMethod burp/Zs7h.ZRT:()Lburp/Zmso;
+       9: invokeinterface #102,  1          // InterfaceMethod burp/Zmso.ZK2:()Lburp/Zucu;
+      14: invokeinterface #132,  1          // InterfaceMethod burp/Zucu.Zj9:()Lburp/Ze_m;
+      19: getstatic     #92                 // Field burp/Ze_m.FINISHED:Lburp/Ze_m;
+      22: if_acmpne     29
+      25: iconst_1
+      26: goto          30
+      29: iconst_0
+      30: ireturn
+
+  protected void ZM();
+    Code:
+       0: aload_0
+       1: invokespecial #67                 // Method burp/Zvqi.ZM:()V
+       4: aload_0
+       5: invokedynamic #96,  0             // InvokeDynamic #0:run:(Lburp/Zvq0;)Ljava/lang/Runnable;
+      10: invokestatic  #20                 // Method javax/swing/SwingUtilities.invokeLater:(Ljava/lang/Runnable;)V
+      13: return
+
+  protected void ZU();
+    Code:
+       0: aload_0
+       1: invokespecial #232                // Method burp/Zvqi.ZU:()V
+       4: aload_0
+       5: invokevirtual #211                // Method Ze:()V
+       8: return
+
+  public void ZQ();
+    Code:
+       0: aload_0
+       1: invokespecial #5                  // Method burp/Zvqi.ZQ:()V
+       4: aload_0
+       5: getfield      #28                 // Field Zk:Lburp/Zeq6;
+       8: invokevirtual #68                 // Method burp/Zeq6.ZN:()Z
+      11: ifeq          23
+      14: aload_0
+      15: invokedynamic #94,  0             // InvokeDynamic #1:run:(Lburp/Zvq0;)Ljava/lang/Runnable;
+      20: invokestatic  #20                 // Method javax/swing/SwingUtilities.invokeLater:(Ljava/lang/Runnable;)V
+      23: return
+
+  private void Ze();
+    Code:
+       0: aload_0
+       1: getfield      #28                 // Field Zk:Lburp/Zeq6;
+       4: invokevirtual #163                // Method burp/Zeq6.Zy:()Z
+       7: ifeq          20
+      10: aload_0
+      11: invokedynamic #110,  0            // InvokeDynamic #2:run:(Lburp/Zvq0;)Ljava/lang/Runnable;
+      16: invokestatic  #20                 // Method javax/swing/SwingUtilities.invokeLater:(Ljava/lang/Runnable;)V
+      19: return
+      20: aload_0
+      21: getfield      #28                 // Field Zk:Lburp/Zeq6;
+      24: invokevirtual #156                // Method burp/Zeq6.Zf:()I
+      27: istore_1
+      28: aload_0
+      29: getfield      #28                 // Field Zk:Lburp/Zeq6;
+      32: invokevirtual #68                 // Method burp/Zeq6.ZN:()Z
+      35: istore_2
+      36: iload_2
+      37: ifeq          45
+      40: ldc           #3                  // String
+      42: goto          68
+      45: sipush        -14292
+      48: sipush        -19527
+      51: invokestatic  #104                // Method b:(II)Ljava/lang/String;
+      54: iconst_1
+      55: anewarray     #138                // class java/lang/Object
+      58: dup
+      59: iconst_0
+      60: iload_1
+      61: invokestatic  #29                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      64: aastore
+      65: invokestatic  #197                // Method java/lang/String.format:(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+      68: astore_3
+      69: aload_0
+      70: aload_3
+      71: invokedynamic #180,  0            // InvokeDynamic #3:run:(Lburp/Zvq0;Ljava/lang/String;)Ljava/lang/Runnable;
+      76: invokestatic  #20                 // Method javax/swing/SwingUtilities.invokeLater:(Ljava/lang/Runnable;)V
+      79: return
+
+  public void Zg(burp.Zvpq<burp.Zjaw>, burp.Zvpb);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokespecial #227                // Method burp/Zvqi.Zn:(Lburp/Zjul;)V
+       5: aload_2
+       6: getstatic     #213                // Field burp/Zj5r.ZA:Lburp/Zviv;
+       9: aload_0
+      10: invokedynamic #71,  0             // InvokeDynamic #4:accept:(Lburp/Zvq0;)Ljava/util/function/Consumer;
+      15: invokevirtual #245                // Method burp/Zvpb.ZC:(Lburp/Zviv;Ljava/util/function/Consumer;)Lburp/Zu4y;
+      18: pop
+      19: return
+
+  private void lambda$subscribeTo$4(burp.Zb9t);
+    Code:
+       0: aload_0
+       1: invokevirtual #211                // Method Ze:()V
+       4: return
+
+  private void lambda$updateAttackProgressInformation$3(java.lang.String);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokevirtual #139                // Method Zy:(Ljava/lang/String;)V
+       5: aload_0
+       6: invokevirtual #7                  // Method Zs:()Z
+       9: ifne          33
+      12: aload_0
+      13: invokevirtual #151                // Method ZZ:()Z
+      16: ifne          33
+      19: aload_0
+      20: getfield      #209                // Field ZF:Lburp/Zsq7;
+      23: aload_0
+      24: getfield      #28                 // Field Zk:Lburp/Zeq6;
+      27: invokevirtual #156                // Method burp/Zeq6.Zf:()I
+      30: invokevirtual #207                // Method burp/Zsq7.Zt:(I)V
+      33: return
+
+  private void lambda$updateAttackProgressInformation$2();
+    Code:
+       0: aload_0
+       1: sipush        -14291
+       4: sipush        -21228
+       7: invokestatic  #104                // Method b:(II)Ljava/lang/String;
+      10: invokevirtual #139                // Method Zy:(Ljava/lang/String;)V
+      13: return
+
+  private void lambda$refreshDetails$1();
+    Code:
+       0: aload_0
+       1: getfield      #209                // Field ZF:Lburp/Zsq7;
+       4: aload_0
+       5: invokevirtual #151                // Method ZZ:()Z
+       8: ifne          18
+      11: aload_0
+      12: invokevirtual #7                  // Method Zs:()Z
+      15: ifeq          22
+      18: iconst_0
+      19: goto          23
+      22: iconst_m1
+      23: invokevirtual #207                // Method burp/Zsq7.Zt:(I)V
+      26: return
+
+  private void lambda$taskPaused$0();
+    Code:
+       0: aload_0
+       1: sipush        -14289
+       4: sipush        28501
+       7: invokestatic  #104                // Method b:(II)Ljava/lang/String;
+      10: invokevirtual #139                // Method Zy:(Ljava/lang/String;)V
+      13: return
+
+  static {};
+    Code:
+       0: iconst_3
+       1: anewarray     #161                // class java/lang/String
+       4: astore        5
+       6: iconst_0
+       7: istore_3
+       8: ldc           #2                  // String p??¨¦¨´?E?\r??\u0012\u0006?\u0080\u0092?¨¹?\u00143\u008c\u0006¡§?t\u0090\r?
+      10: dup
+      11: astore_2
+      12: invokevirtual #117                // Method java/lang/String.length:()I
+      15: istore        4
+      17: bipush        8
+      19: istore_1
+      20: iconst_m1
+      21: istore_0
+      22: bipush        80
+      24: iinc          0, 1
+      27: aload_2
+      28: iload_0
+      29: dup
+      30: iload_1
+      31: iadd
+      32: invokevirtual #52                 // Method java/lang/String.substring:(II)Ljava/lang/String;
+      35: iconst_m1
+      36: goto          82
+      39: aload         5
+      41: swap
+      42: iload_3
+      43: iinc          3, 1
+      46: swap
+      47: aastore
+      48: iload_0
+      49: iload_1
+      50: iadd
+      51: dup
+      52: istore_0
+      53: iload         4
+      55: if_icmpge     67
+      58: aload_2
+      59: iload_0
+      60: invokevirtual #169                // Method java/lang/String.charAt:(I)C
+      63: istore_1
+      64: goto          22
+      67: aload         5
+      69: putstatic     #134                // Field c:[Ljava/lang/String;
+      72: iconst_3
+      73: anewarray     #161                // class java/lang/String
+      76: putstatic     #125                // Field d:[Ljava/lang/String;
+      79: goto          227
+      82: dup_x2
+      83: pop
+      84: invokevirtual #38                 // Method java/lang/String.toCharArray:()[C
+      87: dup_x1
+      88: arraylength
+      89: dup_x2
+      90: pop
+      91: iconst_0
+      92: istore        6
+      94: dup2_x1
+      95: pop2
+      96: dup_x2
+      97: iconst_1
+      98: if_icmpgt     200
+     101: dup2
+     102: swap
+     103: iload         6
+     105: dup2_x1
+     106: caload
+     107: swap
+     108: iload         6
+     110: bipush        7
+     112: irem
+     113: tableswitch   { // 0 to 5
+                     0: 152
+                     1: 157
+                     2: 162
+                     3: 167
+                     4: 172
+                     5: 177
+               default: 182
+          }
+     152: bipush        123
+     154: goto          184
+     157: bipush        45
+     159: goto          184
+     162: bipush        123
+     164: goto          184
+     167: bipush        111
+     169: goto          184
+     172: bipush        8
+     174: goto          184
+     177: bipush        21
+     179: goto          184
+     182: bipush        89
+     184: ixor
+     185: ixor
+     186: i2c
+     187: castore
+     188: iinc          6, 1
+     191: dup
+     192: ifne          200
+     195: dup2
+     196: dup_x1
+     197: goto          105
+     200: dup2_x1
+     201: pop2
+     202: dup_x2
+     203: iload         6
+     205: if_icmpgt     101
+     208: pop
+     209: new           #161                // class java/lang/String
+     212: dup_x1
+     213: swap
+     214: invokespecial #178                // Method java/lang/String."<init>":([C)V
+     217: invokevirtual #238                // Method java/lang/String.intern:()Ljava/lang/String;
+     220: swap
+     221: pop
+     222: swap
+     223: pop
+     224: goto          39
+     227: return
+
+  private static java.lang.String b(int, int);
+    Code:
+       0: iload_0
+       1: sipush        -14291
+       4: ixor
+       5: ldc           #1                  // int 65535
+       7: iand
+       8: istore_2
+       9: getstatic     #125                // Field d:[Ljava/lang/String;
+      12: iload_2
+      13: aaload
+      14: ifnonnull     2614
+      17: getstatic     #134                // Field c:[Ljava/lang/String;
+      20: iload_2
+      21: aaload
+      22: invokevirtual #38                 // Method java/lang/String.toCharArray:()[C
+      25: astore_3
+      26: aload_3
+      27: iconst_0
+      28: caload
+      29: sipush        255
+      32: iand
+      33: tableswitch   { // 0 to 254
+                     0: 1068
+                     1: 1073
+                     2: 1078
+                     3: 1084
+                     4: 1090
+                     5: 1095
+                     6: 1101
+                     7: 1107
+                     8: 1112
+                     9: 1118
+                    10: 1123
+                    11: 1127
+                    12: 1133
+                    13: 1138
+                    14: 1144
+                    15: 1149
+                    16: 1154
+                    17: 1160
+                    18: 1166
+                    19: 1172
+                    20: 1178
+                    21: 1184
+                    22: 1189
+                    23: 1195
+                    24: 1201
+                    25: 1206
+                    26: 1212
+                    27: 1218
+                    28: 1224
+                    29: 1229
+                    30: 1235
+                    31: 1240
+                    32: 1246
+                    33: 1251
+                    34: 1256
+                    35: 1261
+                    36: 1266
+                    37: 1271
+                    38: 1277
+                    39: 1282
+                    40: 1287
+                    41: 1292
+                    42: 1298
+                    43: 1303
+                    44: 1309
+                    45: 1314
+                    46: 1319
+                    47: 1325
+                    48: 1331
+                    49: 1337
+                    50: 1343
+                    51: 1348
+                    52: 1352
+                    53: 1358
+                    54: 1362
+                    55: 1368
+                    56: 1373
+                    57: 1379
+                    58: 1385
+                    59: 1390
+                    60: 1395
+                    61: 1400
+                    62: 1405
+                    63: 1410
+                    64: 1415
+                    65: 1421
+                    66: 1427
+                    67: 1432
+                    68: 1437
+                    69: 1442
+                    70: 1448
+                    71: 1453
+                    72: 1459
+                    73: 1465
+                    74: 1471
+                    75: 1477
+                    76: 1483
+                    77: 1488
+                    78: 1494
+                    79: 1499
+                    80: 1505
+                    81: 1510
+                    82: 1516
+                    83: 1522
+                    84: 1527
+                    85: 1533
+                    86: 1539
+                    87: 1545
+                    88: 1551
+                    89: 1556
+                    90: 1561
+                    91: 1567
+                    92: 1573
+                    93: 1578
+                    94: 1584
+                    95: 1590
+                    96: 1596
+                    97: 1601
+                    98: 1605
+                    99: 1611
+                   100: 1616
+                   101: 1621
+                   102: 1626
+                   103: 1631
+                   104: 1637
+                   105: 1643
+                   106: 1648
+                   107: 1653
+                   108: 1657
+                   109: 1662
+                   110: 1667
+                   111: 1672
+                   112: 1677
+                   113: 1683
+                   114: 1689
+                   115: 1695
+                   116: 1700
+                   117: 1705
+                   118: 1711
+                   119: 1716
+                   120: 1722
+                   121: 1727
+                   122: 1732
+                   123: 1737
+                   124: 1742
+                   125: 1748
+                   126: 1754
+                   127: 1760
+                   128: 1766
+                   129: 1771
+                   130: 1776
+                   131: 1780
+                   132: 1786
+                   133: 1792
+                   134: 1798
+                   135: 1804
+                   136: 1810
+                   137: 1815
+                   138: 1820
+                   139: 1825
+                   140: 1831
+                   141: 1837
+                   142: 1842
+                   143: 1847
+                   144: 1853
+                   145: 1859
+                   146: 1864
+                   147: 1870
+                   148: 1875
+                   149: 1880
+                   150: 1886
+                   151: 1892
+                   152: 1897
+                   153: 1903
+                   154: 1908
+                   155: 1913
+                   156: 1918
+                   157: 1923
+                   158: 1929
+                   159: 1935
+                   160: 1940
+                   161: 1946
+                   162: 1952
+                   163: 1958
+                   164: 1963
+                   165: 1968
+                   166: 1973
+                   167: 1979
+                   168: 1985
+                   169: 1991
+                   170: 1997
+                   171: 2003
+                   172: 2009
+                   173: 2015
+                   174: 2020
+                   175: 2026
+                   176: 2031
+                   177: 2037
+                   178: 2042
+                   179: 2047
+                   180: 2053
+                   181: 2058
+                   182: 2064
+                   183: 2069
+                   184: 2074
+                   185: 2079
+                   186: 2084
+                   187: 2089
+                   188: 2095
+                   189: 2100
+                   190: 2106
+                   191: 2111
+                   192: 2116
+                   193: 2121
+                   194: 2126
+                   195: 2131
+                   196: 2136
+                   197: 2142
+                   198: 2148
+                   199: 2153
+                   200: 2158
+                   201: 2164
+                   202: 2169
+                   203: 2174
+                   204: 2179
+                   205: 2184
+                   206: 2190
+                   207: 2196
+                   208: 2201
+                   209: 2207
+                   210: 2213
+                   211: 2219
+                   212: 2224
+                   213: 2230
+                   214: 2236
+                   215: 2242
+                   216: 2248
+                   217: 2253
+                   218: 2258
+                   219: 2263
+                   220: 2269
+                   221: 2274
+                   222: 2280
+                   223: 2285
+                   224: 2290
+                   225: 2295
+                   226: 2301
+                   227: 2306
+                   228: 2312
+                   229: 2317
+                   230: 2323
+                   231: 2329
+                   232: 2335
+                   233: 2341
+                   234: 2346
+                   235: 2352
+                   236: 2357
+                   237: 2363
+                   238: 2368
+                   239: 2374
+                   240: 2379
+                   241: 2384
+                   242: 2390
+                   243: 2396
+                   244: 2401
+                   245: 2407
+                   246: 2413
+                   247: 2419
+                   248: 2425
+                   249: 2431
+                   250: 2437
+                   251: 2442
+                   252: 2448
+                   253: 2454
+                   254: 2460
+               default: 2465
+          }
+    1068: bipush        36
+    1070: goto          2467
+    1073: bipush        80
+    1075: goto          2467
+    1078: sipush        180
+    1081: goto          2467
+    1084: sipush        238
+    1087: goto          2467
+    1090: bipush        29
+    1092: goto          2467
+    1095: sipush        152
+    1098: goto          2467
+    1101: sipush        236
+    1104: goto          2467
+    1107: bipush        72
+    1109: goto          2467
+    1112: sipush        128
+    1115: goto          2467
+    1118: bipush        9
+    1120: goto          2467
+    1123: iconst_0
+    1124: goto          2467
+    1127: sipush        212
+    1130: goto          2467
+    1133: bipush        37
+    1135: goto          2467
+    1138: sipush        234
+    1141: goto          2467
+    1144: bipush        16
+    1146: goto          2467
+    1149: bipush        106
+    1151: goto          2467
+    1154: sipush        188
+    1157: goto          2467
+    1160: sipush        223
+    1163: goto          2467
+    1166: sipush        183
+    1169: goto          2467
+    1172: sipush        150
+    1175: goto          2467
+    1178: sipush        196
+    1181: goto          2467
+    1184: bipush        35
+    1186: goto          2467
+    1189: sipush        136
+    1192: goto          2467
+    1195: sipush        248
+    1198: goto          2467
+    1201: bipush        123
+    1203: goto          2467
+    1206: sipush        198
+    1209: goto          2467
+    1212: sipush        204
+    1215: goto          2467
+    1218: sipush        147
+    1221: goto          2467
+    1224: bipush        89
+    1226: goto          2467
+    1229: sipush        190
+    1232: goto          2467
+    1235: bipush        82
+    1237: goto          2467
+    1240: sipush        207
+    1243: goto          2467
+    1246: bipush        59
+    1248: goto          2467
+    1251: bipush        57
+    1253: goto          2467
+    1256: bipush        50
+    1258: goto          2467
+    1261: bipush        109
+    1263: goto          2467
+    1266: bipush        42
+    1268: goto          2467
+    1271: sipush        200
+    1274: goto          2467
+    1277: bipush        49
+    1279: goto          2467
+    1282: bipush        38
+    1284: goto          2467
+    1287: bipush        22
+    1289: goto          2467
+    1292: sipush        167
+    1295: goto          2467
+    1298: bipush        70
+    1300: goto          2467
+    1303: sipush        163
+    1306: goto          2467
+    1309: bipush        87
+    1311: goto          2467
+    1314: bipush        20
+    1316: goto          2467
+    1319: sipush        192
+    1322: goto          2467
+    1325: sipush        168
+    1328: goto          2467
+    1331: sipush        189
+    1334: goto          2467
+    1337: sipush        249
+    1340: goto          2467
+    1343: bipush        15
+    1345: goto          2467
+    1348: iconst_1
+    1349: goto          2467
+    1352: sipush        179
+    1355: goto          2467
+    1358: iconst_3
+    1359: goto          2467
+    1362: sipush        227
+    1365: goto          2467
+    1368: bipush        111
+    1370: goto          2467
+    1373: sipush        202
+    1376: goto          2467
+    1379: sipush        160
+    1382: goto          2467
+    1385: bipush        94
+    1387: goto          2467
+    1390: bipush        24
+    1392: goto          2467
+    1395: bipush        39
+    1397: goto          2467
+    1400: bipush        93
+    1402: goto          2467
+    1405: bipush        7
+    1407: goto          2467
+    1410: bipush        79
+    1412: goto          2467
+    1415: sipush        244
+    1418: goto          2467
+    1421: sipush        201
+    1424: goto          2467
+    1427: bipush        30
+    1429: goto          2467
+    1432: bipush        19
+    1434: goto          2467
+    1437: bipush        73
+    1439: goto          2467
+    1442: sipush        209
+    1445: goto          2467
+    1448: bipush        40
+    1450: goto          2467
+    1453: sipush        144
+    1456: goto          2467
+    1459: sipush        151
+    1462: goto          2467
+    1465: sipush        155
+    1468: goto          2467
+    1471: sipush        193
+    1474: goto          2467
+    1477: sipush        222
+    1480: goto          2467
+    1483: bipush        69
+    1485: goto          2467
+    1488: sipush        194
+    1491: goto          2467
+    1494: bipush        62
+    1496: goto          2467
+    1499: sipush        140
+    1502: goto          2467
+    1505: bipush        48
+    1507: goto          2467
+    1510: sipush        199
+    1513: goto          2467
+    1516: sipush        251
+    1519: goto          2467
+    1522: bipush        23
+    1524: goto          2467
+    1527: sipush        229
+    1530: goto          2467
+    1533: sipush        215
+    1536: goto          2467
+    1539: sipush        218
+    1542: goto          2467
+    1545: sipush        232
+    1548: goto          2467
+    1551: bipush        113
+    1553: goto          2467
+    1556: bipush        126
+    1558: goto          2467
+    1561: sipush        184
+    1564: goto          2467
+    1567: sipush        247
+    1570: goto          2467
+    1573: bipush        27
+    1575: goto          2467
+    1578: sipush        231
+    1581: goto          2467
+    1584: sipush        235
+    1587: goto          2467
+    1590: sipush        153
+    1593: goto          2467
+    1596: bipush        11
+    1598: goto          2467
+    1601: iconst_2
+    1602: goto          2467
+    1605: sipush        173
+    1608: goto          2467
+    1611: bipush        91
+    1613: goto          2467
+    1616: bipush        124
+    1618: goto          2467
+    1621: bipush        88
+    1623: goto          2467
+    1626: bipush        45
+    1628: goto          2467
+    1631: sipush        133
+    1634: goto          2467
+    1637: sipush        205
+    1640: goto          2467
+    1643: bipush        13
+    1645: goto          2467
+    1648: bipush        32
+    1650: goto          2467
+    1653: iconst_5
+    1654: goto          2467
+    1657: bipush        104
+    1659: goto          2467
+    1662: bipush        71
+    1664: goto          2467
+    1667: bipush        52
+    1669: goto          2467
+    1672: bipush        112
+    1674: goto          2467
+    1677: sipush        171
+    1680: goto          2467
+    1683: sipush        159
+    1686: goto          2467
+    1689: sipush        154
+    1692: goto          2467
+    1695: bipush        8
+    1697: goto          2467
+    1700: bipush        101
+    1702: goto          2467
+    1705: sipush        162
+    1708: goto          2467
+    1711: bipush        47
+    1713: goto          2467
+    1716: sipush        210
+    1719: goto          2467
+    1722: bipush        61
+    1724: goto          2467
+    1727: bipush        75
+    1729: goto          2467
+    1732: bipush        119
+    1734: goto          2467
+    1737: bipush        127
+    1739: goto          2467
+    1742: sipush        146
+    1745: goto          2467
+    1748: sipush        197
+    1751: goto          2467
+    1754: sipush        242
+    1757: goto          2467
+    1760: sipush        145
+    1763: goto          2467
+    1766: bipush        95
+    1768: goto          2467
+    1771: bipush        46
+    1773: goto          2467
+    1776: iconst_4
+    1777: goto          2467
+    1780: sipush        130
+    1783: goto          2467
+    1786: sipush        165
+    1789: goto          2467
+    1792: sipush        254
+    1795: goto          2467
+    1798: sipush        138
+    1801: goto          2467
+    1804: sipush        157
+    1807: goto          2467
+    1810: bipush        103
+    1812: goto          2467
+    1815: bipush        55
+    1817: goto          2467
+    1820: bipush        77
+    1822: goto          2467
+    1825: sipush        243
+    1828: goto          2467
+    1831: sipush        230
+    1834: goto          2467
+    1837: bipush        99
+    1839: goto          2467
+    1842: bipush        105
+    1844: goto          2467
+    1847: sipush        226
+    1850: goto          2467
+    1853: sipush        132
+    1856: goto          2467
+    1859: bipush        90
+    1861: goto          2467
+    1864: sipush        219
+    1867: goto          2467
+    1870: bipush        6
+    1872: goto          2467
+    1875: bipush        115
+    1877: goto          2467
+    1880: sipush        181
+    1883: goto          2467
+    1886: sipush        224
+    1889: goto          2467
+    1892: bipush        85
+    1894: goto          2467
+    1897: sipush        246
+    1900: goto          2467
+    1903: bipush        44
+    1905: goto          2467
+    1908: bipush        118
+    1910: goto          2467
+    1913: bipush        64
+    1915: goto          2467
+    1918: bipush        18
+    1920: goto          2467
+    1923: sipush        245
+    1926: goto          2467
+    1929: sipush        217
+    1932: goto          2467
+    1935: bipush        114
+    1937: goto          2467
+    1940: sipush        174
+    1943: goto          2467
+    1946: sipush        213
+    1949: goto          2467
+    1952: sipush        129
+    1955: goto          2467
+    1958: bipush        83
+    1960: goto          2467
+    1963: bipush        121
+    1965: goto          2467
+    1968: bipush        117
+    1970: goto          2467
+    1973: sipush        203
+    1976: goto          2467
+    1979: sipush        158
+    1982: goto          2467
+    1985: sipush        206
+    1988: goto          2467
+    1991: sipush        177
+    1994: goto          2467
+    1997: sipush        253
+    2000: goto          2467
+    2003: sipush        187
+    2006: goto          2467
+    2009: sipush        250
+    2012: goto          2467
+    2015: bipush        102
+    2017: goto          2467
+    2020: sipush        208
+    2023: goto          2467
+    2026: bipush        107
+    2028: goto          2467
+    2031: sipush        220
+    2034: goto          2467
+    2037: bipush        54
+    2039: goto          2467
+    2042: bipush        110
+    2044: goto          2467
+    2047: sipush        141
+    2050: goto          2467
+    2053: bipush        53
+    2055: goto          2467
+    2058: sipush        134
+    2061: goto          2467
+    2064: bipush        125
+    2066: goto          2467
+    2069: bipush        116
+    2071: goto          2467
+    2074: bipush        100
+    2076: goto          2467
+    2079: bipush        96
+    2081: goto          2467
+    2084: bipush        122
+    2086: goto          2467
+    2089: sipush        237
+    2092: goto          2467
+    2095: bipush        86
+    2097: goto          2467
+    2100: sipush        142
+    2103: goto          2467
+    2106: bipush        26
+    2108: goto          2467
+    2111: bipush        92
+    2113: goto          2467
+    2116: bipush        17
+    2118: goto          2467
+    2121: bipush        108
+    2123: goto          2467
+    2126: bipush        28
+    2128: goto          2467
+    2131: bipush        81
+    2133: goto          2467
+    2136: sipush        182
+    2139: goto          2467
+    2142: sipush        135
+    2145: goto          2467
+    2148: bipush        51
+    2150: goto          2467
+    2153: bipush        98
+    2155: goto          2467
+    2158: sipush        241
+    2161: goto          2467
+    2164: bipush        33
+    2166: goto          2467
+    2169: bipush        65
+    2171: goto          2467
+    2174: bipush        68
+    2176: goto          2467
+    2179: bipush        56
+    2181: goto          2467
+    2184: sipush        176
+    2187: goto          2467
+    2190: sipush        214
+    2193: goto          2467
+    2196: bipush        78
+    2198: goto          2467
+    2201: sipush        131
+    2204: goto          2467
+    2207: sipush        137
+    2210: goto          2467
+    2213: sipush        228
+    2216: goto          2467
+    2219: bipush        21
+    2221: goto          2467
+    2224: sipush        175
+    2227: goto          2467
+    2230: sipush        149
+    2233: goto          2467
+    2236: sipush        191
+    2239: goto          2467
+    2242: sipush        178
+    2245: goto          2467
+    2248: bipush        66
+    2250: goto          2467
+    2253: bipush        120
+    2255: goto          2467
+    2258: bipush        31
+    2260: goto          2467
+    2263: sipush        221
+    2266: goto          2467
+    2269: bipush        84
+    2271: goto          2467
+    2274: sipush        252
+    2277: goto          2467
+    2280: bipush        12
+    2282: goto          2467
+    2285: bipush        97
+    2287: goto          2467
+    2290: bipush        58
+    2292: goto          2467
+    2295: sipush        185
+    2298: goto          2467
+    2301: bipush        67
+    2303: goto          2467
+    2306: sipush        186
+    2309: goto          2467
+    2312: bipush        74
+    2314: goto          2467
+    2317: sipush        172
+    2320: goto          2467
+    2323: sipush        143
+    2326: goto          2467
+    2329: sipush        216
+    2332: goto          2467
+    2335: sipush        161
+    2338: goto          2467
+    2341: bipush        14
+    2343: goto          2467
+    2346: sipush        139
+    2349: goto          2467
+    2352: bipush        10
+    2354: goto          2467
+    2357: sipush        240
+    2360: goto          2467
+    2363: bipush        41
+    2365: goto          2467
+    2368: sipush        170
+    2371: goto          2467
+    2374: bipush        60
+    2376: goto          2467
+    2379: bipush        25
+    2381: goto          2467
+    2384: sipush        166
+    2387: goto          2467
+    2390: sipush        148
+    2393: goto          2467
+    2396: bipush        63
+    2398: goto          2467
+    2401: sipush        169
+    2404: goto          2467
+    2407: sipush        156
+    2410: goto          2467
+    2413: sipush        233
+    2416: goto          2467
+    2419: sipush        211
+    2422: goto          2467
+    2425: sipush        255
+    2428: goto          2467
+    2431: sipush        195
+    2434: goto          2467
+    2437: bipush        76
+    2439: goto          2467
+    2442: sipush        164
+    2445: goto          2467
+    2448: sipush        225
+    2451: goto          2467
+    2454: sipush        239
+    2457: goto          2467
+    2460: bipush        34
+    2462: goto          2467
+    2465: bipush        43
+    2467: istore        4
+    2469: iload_1
+    2470: sipush        255
+    2473: iand
+    2474: iload         4
+    2476: isub
+    2477: istore        5
+    2479: iload         5
+    2481: ifge          2490
+    2484: iinc_w        5, 256
+    2490: iload_1
+    2491: ldc           #1                  // int 65535
+    2493: iand
+    2494: bipush        8
+    2496: iushr
+    2497: iload         4
+    2499: isub
+    2500: istore        6
+    2502: iload         6
+    2504: ifge          2513
+    2507: iinc_w        6, 256
+    2513: iconst_0
+    2514: istore        7
+    2516: goto          2591
+    2519: iload         7
+    2521: iconst_2
+    2522: irem
+    2523: istore        8
+    2525: aload_3
+    2526: iload         7
+    2528: dup2
+    2529: caload
+    2530: iload         8
+    2532: ifne          2563
+    2535: iload         5
+    2537: ixor
+    2538: i2c
+    2539: castore
+    2540: iload         5
+    2542: iconst_3
+    2543: iushr
+    2544: iload         5
+    2546: iconst_5
+    2547: ishl
+    2548: ior
+    2549: aload_3
+    2550: iload         7
+    2552: caload
+    2553: ixor
+    2554: sipush        255
+    2557: iand
+    2558: istore        5
+    2560: goto          2588
+    2563: iload         6
+    2565: ixor
+    2566: i2c
+    2567: castore
+    2568: iload         6
+    2570: iconst_3
+    2571: iushr
+    2572: iload         6
+    2574: iconst_5
+    2575: ishl
+    2576: ior
+    2577: aload_3
+    2578: iload         7
+    2580: caload
+    2581: ixor
+    2582: sipush        255
+    2585: iand
+    2586: istore        6
+    2588: iinc          7, 1
+    2591: iload         7
+    2593: aload_3
+    2594: arraylength
+    2595: if_icmplt     2519
+    2598: getstatic     #125                // Field d:[Ljava/lang/String;
+    2601: iload_2
+    2602: new           #161                // class java/lang/String
+    2605: dup
+    2606: aload_3
+    2607: invokespecial #178                // Method java/lang/String."<init>":([C)V
+    2610: invokevirtual #238                // Method java/lang/String.intern:()Ljava/lang/String;
+    2613: aastore
+    2614: getstatic     #125                // Field d:[Ljava/lang/String;
+    2617: iload_2
+    2618: aaload
+    2619: areturn
+}

@@ -1,0 +1,49 @@
+/* AT Lab Driver 面板样式。
+   外置文件: burpai.internal 面板 CSP 为 style-src/style-src-elem 'self',
+   内联 <style> 会被拦, 同源外链样式表放行。 */
+:root{--bg:#12161d;--well:#0d1219;--well-line:#1d2634;--hair:#232c3a;--ink:#d7e0ec;--muted:#8a97ab;
+--good:#3ed47e;--warn:#e2b04f;--bad:#ff6f64}
+:root[data-theme="light"]{--bg:#f4f6f9;--well:#ffffff;--well-line:#dfe4ec;--hair:#e2e7ef;--ink:#1f2a37;--muted:#5c6a7d;
+--good:#0f7a45;--warn:#8a6200;--bad:#c23131}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg)}
+body{color:var(--ink);font:13px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;padding:0 14px 14px;max-width:640px}
+header{display:flex;align-items:center;gap:8px;padding:12px 0 9px}
+h1{font-size:14px;font-weight:600;margin:0;letter-spacing:.01em}
+.themebtn{flex:none;width:24px;height:24px;margin-left:auto;border:1px solid var(--hair);background:transparent;
+color:var(--muted);border-radius:5px;cursor:pointer;font-size:12px;line-height:1;padding:0}
+.themebtn:hover{color:var(--ink);border-color:var(--muted)}
+.themebtn:focus-visible,#sidbtn:focus-visible{outline:2px solid var(--good);outline-offset:2px}
+.banner{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:8px 12px;border-radius:6px;
+border:1px solid var(--hair);margin-bottom:9px;font-size:13px;font-weight:600;line-height:1.4}
+.banner .bact{font-weight:400;color:var(--muted);font-size:12px}
+.banner.good{border-color:color-mix(in srgb,var(--good) 55%,var(--hair));background:color-mix(in srgb,var(--good) 12%,transparent)}
+.banner.warn{border-color:color-mix(in srgb,var(--warn) 55%,var(--hair));background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.banner.bad{border-color:color-mix(in srgb,var(--bad) 55%,var(--hair));background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.banner.good #btext{color:var(--good)}.banner.warn #btext{color:var(--warn)}.banner.bad #btext{color:var(--bad)}
+.chain{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px;margin-bottom:9px}
+.chain>div{background:var(--well);border:1px solid var(--well-line);border-radius:6px;padding:6px 8px;min-width:0}
+.cname{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:11px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex:none}
+.dot.good{background:var(--good)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.cval{font-family:"Cascadia Mono",Consolas,monospace;font-size:11.5px;margin-top:2px;white-space:nowrap}
+.cval.good{color:var(--good)}.cval.warn{color:var(--warn)}.cval.bad{color:var(--bad)}
+.cval .age{color:var(--muted);font-size:10.5px;margin-left:4px}
+.tools{background:var(--well);border:1px solid var(--well-line);border-radius:6px;padding:8px 10px;margin-bottom:9px}
+.trow{display:flex;align-items:baseline;gap:10px;padding:2px 0;font-size:12.5px}
+.trow .k{flex:none;color:var(--muted)}
+.trow .v{margin-left:auto;text-align:right;font-family:"Cascadia Mono",Consolas,monospace;font-size:12px;word-break:break-all}
+.tlist{display:flex;align-items:baseline;gap:10px;padding:1.5px 0;font-size:11.5px}
+.tname{font-family:"Cascadia Mono",Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:65%;color:var(--muted)}
+.tres{margin-left:auto;font-family:"Cascadia Mono",Consolas,monospace;font-size:11px}
+.tres.ok{color:var(--good)}.tres.bad{color:var(--bad)}.tres.run{color:var(--warn)}
+.kv{display:flex;align-items:baseline;gap:10px;padding:3px 0;font-size:12.5px}
+.kv .k{flex:none;width:72px;color:var(--muted)}
+.v{margin-left:auto;text-align:right;font-family:"Cascadia Mono",Consolas,monospace;font-size:12px;word-break:break-all}
+.v.good{color:var(--good)}.v.warn{color:var(--warn)}.v.bad{color:var(--bad)}
+#sidbtn{margin-left:auto;background:none;border:0;padding:2px 3px;cursor:copy;color:var(--ink);
+font-family:"Cascadia Mono",Consolas,monospace;font-size:12px;border-bottom:1px dotted var(--muted)}
+#sidbtn:hover{border-bottom-style:solid}
+#sidbtn:disabled{cursor:default;color:var(--muted);border-bottom-color:transparent}
+footer{border-top:1px solid var(--hair);margin-top:12px;padding-top:9px;color:var(--muted);font-size:11px;line-height:1.8}
+code{font-family:"Cascadia Mono",Consolas,monospace;font-size:.92em;background:var(--well);padding:1px 5px;border-radius:4px;color:var(--ink)}

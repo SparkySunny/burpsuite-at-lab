@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="dark"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>AT Lab Driver</title>
+<script src="/burpai/theme.js"></script>
+<!-- CSP 注意: burpai.internal 面板上下文 style-src 'self' 禁内联 <style>, 样式必须外链同源文件 -->
+<link rel="stylesheet" href="/burpai/driver.css">
+</head><body>
+<header><h1>AT Lab Driver</h1>
+<button id="themebtn" class="themebtn" type="button" title="切换明暗主题" aria-label="切换明暗主题">◐</button></header>
+<div id="banner" class="banner"><span id="bicon">○</span><span id="btext">未检测</span><span id="bact" class="bact"></span></div>
+<div class="chain">
+<div><span class="cname"><i id="dEngine" class="dot"></i>引擎</span><div id="vEngine" class="cval">—</div></div>
+<div><span class="cname"><i id="dNonce" class="dot"></i>nonce</span><div id="vNonce" class="cval">—</div></div>
+<div><span class="cname"><i id="dDaemon" class="dot"></i>守护</span><div id="vDaemon" class="cval">—</div></div>
+<div><span class="cname"><i id="dBridge" class="dot"></i>桥</span><div id="vBridge" class="cval">—</div></div>
+</div>
+<div class="tools">
+<div class="trow"><span class="k">工具调用</span><span id="tTotal" class="v">—</span></div>
+<div class="trow"><span class="k">最近调用</span><span id="tLast" class="v">—</span></div>
+<div id="tRows"></div>
+</div>
+<div class="kv"><span class="k">MCP 会话</span><button id="sidbtn" type="button" disabled><span id="sid">—</span></button></div>
+<div class="kv"><span class="k">上次心跳</span><span id="vBeat" class="v">—</span></div>
+<div class="kv"><span class="k">最近错误</span><span id="err" class="v">—</span></div>
+<footer>勿关闭本页 — nonce 心跳源，关闭 = 工具调用断流（守护 10 秒内自动重开）。<br>
+心跳 <code>GET /burpai/nonce-target → POST /api/v1/sessions/&lt;sid&gt;/messages</code>（10 秒）· 45 秒自刷新 · 状态 10 秒轮询 · 面板刚开自动重连，请勿关闭</footer>
+<script src="/burpai/probe.js"></script>
+</body></html>

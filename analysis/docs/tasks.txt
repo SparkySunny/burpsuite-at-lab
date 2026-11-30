@@ -1,0 +1,43 @@
+ 
+ Support Center 
+ Documentation 
+ Desktop editions 
+ Burp AT 
+ Tasks 
+ Professional 
+ Tasks 
+ Burp AT organizes testing into tasks. A task is a conversation focused on one area of testing, and can split into parallel sub-tasks if needed.
+ Each task belongs to the Burp project you are working in, and has its own messages and results.
+ Starting a new task 
+ To start a new task, click the + icon at the top of the Tasks panel.
+ You can run more than one task at a time, with each running independently. To return to an earlier task, select it in the Tasks panel. The Tasks panel shows the current project's tasks, with the most recently-updated at the top.
+ Note 
+ Each task runs in one Burp instance at a time. If you open the same task in another instance, control of the task moves to the new instance.
+ Managing running tasks 
+ A task is an ongoing conversation, meaning that you can send follow-up prompts to dig into a result, adjust what you asked for, or point Burp AT at something new.
+ As Burp AT works, its activity appears in other areas of Burp. For example, its traffic appears in the Logger, scans show on the Dashboard, and confirmed vulnerabilities are added to the Issues panel, so you can follow and review its work in the Burp tools you already use. For more information on how findings work in Burp AT, see Reviewing findings .
+ Burp AT also shows its rationale as it works. When it needs your approval for an action, it shows a dialog in the conversation. For more information on how approvals and tool permissions work in Burp AT, see Configuring autonomy .
+ To stop Burp AT, click Stop . The task stays open, but any actions that are currently running end.
+ Note 
+ If an action fails, Burp AT explains what went wrong and suggests how to continue. If it stalls or drifts off track, consider stopping it and starting a new task with a refined goal.
+ Managing tasks 
+ To rename a task, right-click it in the Tasks panel and select Rename , or double-click its name.
+ To remove a task from the list without losing its information, right-click it in the Tasks panel and select Archive .
+ To restore an archived task:
+ Go to Settings > Archived tasks .
+ Click Restore on the task you want to bring back.
+ Attaching resources 
+ You can give Burp AT extra context by attaching resources to a task. Attaching relevant resources usually produces a more focused result.
+ You can send items to Burp AT from:
+ Proxy - a message from Proxy > HTTP history .
+ Target - a node from your site map.
+ Issues - vulnerabilities discovered by the scanner.
+ To share an item, right-click it in the relevant Burp tool and select Send to Burp AT . A shared item is available to every task in the project, not just the one you are in.
+ To attach a shared item to a task, click the + icon in the message box to open the Resources menu and select the item from the list. Attached resources appear as a tile above the message box.
+ Sub-tasks 
+ Burp AT can ask for permission to create sub-tasks as it works. These are separate processes that work on different parts of the goal at the same time. Each sub-task has its own conversation window, enabling you to see results and direct the sub-task if required. Splitting a goal into sub-tasks enables Burp AT to cover larger goals faster and more accurately than working through everything in one thread.
+ Sub-tasks do not communicate with each other directly, but each can see the contents of the current Burp project.
+ Burp AT lists sub-tasks in the Tasks panel. When you select a task, Burp AT displays any related sub-tasks in a drop-down menu. It also displays any sub-tasks in a dialog on the main task conversation.
+ To select a sub-task, click its name.
+ Each sub-task has a name and status. The status indicates whether the sub-task needs human intervention, for example to approve a tool call or resolve an error.
+ 

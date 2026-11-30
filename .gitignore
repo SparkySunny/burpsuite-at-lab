@@ -1,0 +1,7 @@
+logs/
+tmp/
+lab_project.burp
+lab_project.burp.backup
+launch_extra.bat
+__pycache__/
+*.pyc
