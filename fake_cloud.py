@@ -440,7 +440,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                         tools = inner.get('result', {}).get('tools', [])
                         log('=== TOOLS/LIST 收到! 共 %d 个工具 ===' % len(tools))
                         with open(TOOLS_JSON, 'w', encoding='utf-8') as f:
-                            json.dump(tools, f, ensure_ascii=False, indent=1)
+                            # 按 name 排序落盘: 引擎每个会话的枚举顺序不稳定, 排序后这份
+                            # 入库证据文件字节稳定, 不会随每次全新 Burp 首连重排成 diff 噪音
+                            json.dump(sorted(tools, key=lambda t: t.get('name', '')), f,
+                                      ensure_ascii=False, indent=1)
                     elif ENGINE['stage'] != 'ready':
                         # 重连收养: Burp 把消息收进已初始化的旧会话, InitializeResult 不再来
                         # (收到任意结果 = 会话活着, 直接 ready, 30s 内首个 ping 结果自证)
