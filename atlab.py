@@ -445,9 +445,16 @@ def cmd_burp():
         except OSError:
             pass
         sys.exit(1)
+    # Main jar name differs by official package: burpsuite_pro.jar (Windows
+    # installers), burpsuite.jar (Linux/macOS packages).
+    jar = next((n for n in ('burpsuite_pro.jar', 'burpsuite.jar')
+                if os.path.isfile(os.path.join(INSTALL, n))), None)
+    if not jar:
+        say('burp', 'FAIL: main jar not found in %s (burpsuite_pro.jar / burpsuite.jar)' % INSTALL)
+        sys.exit(1)
     # os.pathsep digests the one real classpath difference: ';' on Windows, ':' elsewhere.
     cp = os.pathsep.join([os.path.join(LAB, 'patch'),
-                          os.path.join(INSTALL, 'burpsuite_pro.jar'),
+                          os.path.join(INSTALL, jar),
                           os.path.join(LAB, 'lib', 'slf4j-simple.jar')])
     extra = os.environ.get('JAVA_EXTRA', '')
     extra = extra.split() if WIN else shlex.split(extra)  # cmd vs sh word-splitting

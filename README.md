@@ -44,7 +44,7 @@ nonce 自动刷新环:
 ## 环境要求
 
 - 平台三选一：**Windows x64 / Linux x64（Debian 系，Kali 在内） / macOS**（Apple Silicon 主流，Intel 同套免费搭车——本工程不区分架构）；日常命令对应 `.bat` / `sh *.sh`
-- Burp Suite Professional **V2026.7.2**（自带 `jre/`，三平台原生包都有；其他版本未测，握手协议可能变化）
+- Burp Suite Professional **V2026.7.2**（自带 `jre/`，三平台原生包都有；主 jar 名按平台包自动解析——Windows 装 `burpsuite_pro.jar`，Linux/macOS 官方包 `burpsuite.jar`）。**仅此版本**：2026.11.1 已实测不兼容（混淆名全图重排，shadow 类失配，见"已知边界"）
 - Python 3.8+，`pip3 install -r requirements.txt`（cryptography、websocket-client）
 - Linux 注意：443 是特权端口——云以 sudo 起 root（`atlab.py start` 时密码提示落当前终端，一次）；macOS（10.14+）/Windows 无此限制
 
@@ -176,6 +176,7 @@ Burp 重启 → 正常关窗退出时组件已随退出钩子自动全停（toke
 
 ## 已知边界
 
+- **版本硬锁 2026.7.2**：patch shadow 对准的是该版本 `burp.agentic.Zr2` 的类形状（`implements Zsd`、`Zl() → List<Ed25519PublicKeyParameters>`）。2026.11.1 已实测：同名字重排成无关 Record 类（agentic 包 822→1445 个类）——**切勿把本目录放进其他版本的 Burp 安装目录跑 `start_atlab`**（shadow 会顶替错误的类，对应子系统当场 NoSuchMethodError）。要支持新版本 = 完整逆向移植：按 Ed25519 公钥/握手常量锚点重定位公钥类 → 重写重编译 shadow → 重验握手链、SSE 线协议、工具 schema
 - **Linux/macOS 侧验证等级**：控制核心 `atlab.py` 三平台同码（仅 Windows/Linux/macOS 小分派点），Windows 全链实弹已覆盖绝大多数逻辑；`*.sh` 薄壳语法级。**真机首跑待做**——待验清单：Burp 安装目录内 `jre/` 布局（`jre/bin/java` 可执行）、AT 面板 DevToolsActivePort 的临时目录 glob、macOS `security add-trusted-cert` 幂等重跑、Linux root 云 sudo 全链（起云密码提示落终端 + nohup 脱离、无终端退出钩子走 `sudo -n fuser` 告警路径）
 - token 持久化：正常关窗退出（WM_CLOSE）会存盘，重启免登录；强杀/崩溃则需重新登录（假 OAuth 一键秒过）
 - 面板 UI 本身仍是驱动页（协议层全通，UI 渲染层未复刻——对 MCP 驱动无影响）
