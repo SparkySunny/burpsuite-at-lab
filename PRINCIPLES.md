@@ -147,6 +147,7 @@
 - **依赖上下文分装（ensure_deps）**：Linux 云以 root 跑 443，root 的 python 看不到调用用户的 `~/.local` 用户 site——用户级 pip 装完 root 云照样 ModuleNotFoundError。故 `setup` 先在用户态跑（装用户级，供守护/用户组件），提权后 root 态再跑（root 上下文装系统级）。Debian 系 PEP 668 的两种变体（`--user` / `--break-system-packages`）都有。Windows 同解释器无此分叉。
 - **sudo 密码与 tty（Linux 实机语义）**：`spawn_cloud` 的 sudo 密码提示落调用方终端；无 tty 的 ssh 需 `ssh -tt`，且密码须在 sudo 关回显（termios TCSAFLUSH）**之后**送入——提前送入的行会被冲掉（实测卡死）。Burp 关窗退出钩子用 `sudo -n`——无 tty 时杀不动 root 云，云留存无害。
 - **工具面**：54 → 101（browser_login 被 PRODUCT_POLICY 压制）。
+- **引擎拒绝文案签名提示（桥层）**：§11.3 定档的浏览器族拒绝文案（无会话 / scope 门 / 当前页 URL 校验 IAE / 会话独占）与 run_skill_script 两条下发文案都产自引擎本体，不可改。桥对 tools/call 结果按 fake_cloud.py 的 `TOOL_HINTS` 签名表（对准 11.1 文案，换版本重对）在尾部追加 `[atlab hint]` 行——只追加不改写；引擎上行原文全量在日志，协议调试不受影响。
 
 ### 11.3 浏览器族：两层机制与实例生命周期
 

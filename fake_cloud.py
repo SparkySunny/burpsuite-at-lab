@@ -208,6 +208,52 @@ def diag_error(msg: str) -> dict:
             'isError': True}
 
 
+# ---------------- 引擎拒绝文案签名提示(桥层, 只追加不改写) ----------------
+# 这些文案产自 Burp 引擎本体, 一个字节改不了; 桥是 tools/call 结果的必经之路,
+# 对已定案的语义拒绝在结果尾部追加一行原因 + 下一步动作, 客户端侧代理不用再逆向一遍。
+# 签名对准 2026.11.1 文案, 换版本需重对(与 patch shadow 同一版本纪律)。
+# 只追加不改写: 引擎上行原文全量在日志, 协议调试不受影响。
+TOOL_HINTS = (
+    ('No browser session is open for this session.',
+     'Start a browser session with browser_start at an in-scope URL first; '
+     'render_html_in_browser does not create one.'),
+    ("The URL is outside Burp's current target scope.",
+     'The AT browser only opens in-scope URLs: call add_to_scope with the site, then retry.'),
+    ('A full HTTP or HTTPS URL without credentials is required.',
+     'Usually the tab never navigated, so there is no valid current page URL: the AT browser '
+     'fetches pages through the Burp JVM, which resolves names only from jvm_hosts '
+     '(no DNS fallback). Prefer an IP-literal URL.'),
+    ('This session already owns a browser session. Close it before starting another.',
+     'One browser session per MCP session: call browser_close, then browser_start again.'),
+    ("' was not delivered",
+     "run_skill_script: the map key in _meta['code_execution.files'] must exactly "
+     'equal arguments.resource.'),
+    ("requires its script bytes inline in the call's _meta",
+     "run_skill_script: deliver bytes as _meta['code_execution.files'] = "
+     "{resource: {'encoding': 'BASE64', 'content': '<base64>'}} (flat dotted key, not nested)."),
+)
+
+
+def add_tool_hint(result):
+    """tools/call 结果内命中签名则尾部追加 [atlab hint]: 只追加不改写, 幂等(重复送不叠字)。"""
+    content = result.get('content') if isinstance(result, dict) else None
+    if not isinstance(content, list):
+        return result
+    for item in content:
+        if not (isinstance(item, dict) and item.get('type') == 'text'):
+            continue
+        text = item.get('text')
+        if not isinstance(text, str):
+            continue
+        hints = [h for sig, h in TOOL_HINTS if sig in text]
+        if not hints:
+            continue
+        add = '\n\n' + '\n'.join('[atlab hint] ' + h for h in hints)
+        if add not in text:
+            item['text'] = text + add
+    return result
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     """443 伪云请求处理: 按 Host 路由(login.* = SSO, 其余 portswigger = AI 平台/面板)"""
     protocol_version = 'HTTP/1.1'
@@ -759,6 +805,8 @@ class BridgeHandler(http.server.BaseHTTPRequestHandler):
                 time.sleep(1)
             if result is None:
                 result = diag_error('AT Lab: 引擎 300s 无响应(tools/call %s)。' % name)
+            # 引擎语义拒绝签名: 追加 [atlab hint] 原因+下一步(引擎文案改不了, 桥是必经之路)
+            add_tool_hint(result)
             self._bridge_send(key, {'jsonrpc': '2.0', 'id': rid, 'result': _done(result)})
 
         threading.Thread(target=_wait, daemon=True).start()
