@@ -44,7 +44,7 @@ nonce 自动刷新环:
 ## 环境要求
 
 - 平台三选一：**Windows x64 / Linux x64（Debian 系，Kali 在内） / macOS**（Apple Silicon 主流，Intel 同套免费搭车——本工程不区分架构）；日常命令对应 `.bat` / `sh *.sh`
-- Burp Suite Professional **V2026.11.1**（自带 `jre/`，三平台原生包都有；本目录即 11.1 移植版——7.2 版协议知识全档在 PRINCIPLES.md，类名随版本变，重对法见其 §10/§11）
+- Burp Suite Professional **V2026.11.1**（自带 `jre/`，三平台原生包都有；主 jar 名按平台包自动解析——Windows 装 `burpsuite_pro.jar`，Linux/macOS 官方包为 `burpsuite.jar`；本目录即 11.1 移植版——7.2 版协议知识全档在 PRINCIPLES.md，类名随版本变，重对法见其 §10/§11）
 - Python 3.8+（cryptography、websocket-client——`setup` 首步自动检查，缺了自动 pip 补装，无需手动）
 - Linux 注意：443 是特权端口——云以 sudo 起 root（`atlab.py start` 时密码提示落当前终端，一次）；macOS（10.14+）/Windows 无此限制
 - 需要一个本机 CGNAT 地址（100.64/10，如 Tailscale）或设 `ATLAB_AI_ADDR`——11.1 引擎闸门拒回环，伪云必须监听非回环的本机地址（见下节）。**Linux 没有 CGNAT 地址时（如没装 Tailscale 的虚拟机）无需人工**：`atlab.py start` 起云的同一 sudo 里自动在 `lo` 上补一个本机 /32 CGNAT 地址（`100.64.0.1`，只在本机路由，不出网卡），`cgnat_addrs()` 的接口扫描自动发现并让云与 jvm_hosts 用上它
@@ -63,7 +63,7 @@ nonce 自动刷新环:
 
 ## 首次配置（克隆后跑一次，一键）
 
-1. **放置**：把本文件夹放进 Burp 安装目录内（与 `burpsuite_pro.jar` 同级），**文件夹名任意**（克隆成什么名都行）。所有脚本按自身位置定位（`%~dp0`），换机器、换路径、换文件夹名都不用改任何东西。放错位置 `setup` 会立刻报 FAIL 并停在原地（不会闪退、不会做一半）。
+1. **放置**：把本文件夹放进 Burp 安装目录内（与主 jar——Windows 包 `burpsuite_pro.jar` / Linux·macOS 官方包 `burpsuite.jar`——同级），**文件夹名任意**（克隆成什么名都行）。所有脚本按自身位置定位（`%~dp0`），换机器、换路径、换文件夹名都不用改任何东西。放错位置 `setup` 会立刻报 FAIL 并停在原地（不会闪退、不会做一半）。
 2. **双击 `setup_env.bat`**（自动 UAC 提权，幂等可重跑；Linux/macOS 对应 `sh setup_env.sh`——自提权 sudo，密码提示落当前终端，一次）。一条命令做完：
    - python 依赖自动检查（缺则 pip 自动补装——Windows 一次；Linux 用户级先试、PPC 668（Debian 系）再 `--break-system-packages`，root 上下文装系统级——Linux 云以 root 跑 443，root 看不到 `~/.local`，用户级装完 root 云照样会 import 失败，所以上下文分开装）
    - hosts 每域两条（`127.0.0.1` + `::1`）：`ai.portswigger.net` / `login.portswigger.com` / `login.portswigger.net` —— 这条只管浏览器轨（面板/OAuth WebView）；引擎轨另走 jvm_hosts（见「11.1 引擎接线机制」）
@@ -192,6 +192,7 @@ Burp 重启 → 正常关窗退出时组件已随退出钩子自动全停（toke
 
 ## 已知边界
 
+- **版本硬锁 2026.11.1**：patch shadow 对准的是该版本 `burp.agentic.Zhs` 的类形状。其他版本（含 7.2）混淆名全图重排——**切勿把本目录放进其他版本的 Burp 安装目录跑 `start_atlab`**（shadow 会顶替错误的类，对应子系统当场 NoSuchMethodError）。要支持新版本 = 完整逆向移植：按 Ed25519 公钥/握手常量锚点重定位公钥类 → 重写重编译 shadow → 重验握手链、SSE 线协议、工具 schema（本目录即这么从 7.2 移植来的，全程记录见 PRINCIPLES.md §11）
 - **Linux/macOS 侧验证等级**：控制核心 `atlab.py` 三平台同码（仅 Windows/Linux/macOS 小分派点）。**Linux x64 真机首跑已全链实弹完成（2026-12-01，Kali 2026.3 x86_64，VMware）**：py_compile/sh 语法净；setup root 全程绿（hosts 6 条 + 系统库/JRE cacerts 双入库）；`start` 起链（无 Tailscale 虚拟机上 lo 自动补 CGNAT → 云四路监听含 100.64.0.1:443 → jvm_hosts 三域指向）；Burp 带 patch classpath 落 GUI；AT 面板开 + 登录后 `engine_alive=true stage=ready`、开机自愈下发且引擎 11ms 回 `changed:true`、nonce/probe/daemon 心跳全活、`analysis/tools/bridge_test.py` 经 VM 桥 101 工具 + `encode_decode` 真调用通过。真机确认的 Linux 行为：jre 布局同 Windows 期望；`DevToolsActivePort` 落 `/tmp/burp*.tmp/`（auto_bind glob 直接可用）；起云 sudo 密码提示落调用方终端——无 tty 的 ssh 里用 `ssh -tt`，且密码须在 sudo 关回显之后送入（提前送会被 termios 冲掉，延迟 ~5s 喂即可）；Burp 关窗退出钩子的 `sudo -n fuser` 在无 tty 时杀不动 root 云（告警路径，云留下无害——下次 `start` 报 already running，`sudo fuser -k 9090/tcp` 可手动清）。**macOS 仍为读证级**（同码分派点，未真机）；ensure_deps 的真装分支（pip 实装）在测试机上因依赖已存在而未实弹（检查分支已实弹）
 - token 持久化：正常关窗退出（WM_CLOSE）会存盘，重启免登录；强杀/崩溃则需重新登录（假 OAuth 一键秒过）
 - 面板 UI 本身仍是驱动页（协议层全通，UI 渲染层未复刻——对 MCP 驱动无影响）

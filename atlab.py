@@ -173,6 +173,15 @@ def run_out(cmd, timeout=15):
         return ''
 
 
+def main_jar():
+    """Main jar name differs by official package: burpsuite_pro.jar (Windows
+    installers / custom bundles), burpsuite.jar (Linux/macOS packages)."""
+    for name in ('burpsuite_pro.jar', 'burpsuite.jar'):
+        if os.path.isfile(os.path.join(INSTALL, name)):
+            return name
+    return None
+
+
 def burp_pids():
     """PIDs of running Burp JVMs (empty list = Burp not running)."""
     if WIN:
@@ -180,7 +189,8 @@ def burp_pids():
                        "(Get-CimInstance Win32_Process -Filter \"name='java.exe'\" | "
                        "Where-Object {$_.CommandLine -match 'burp'}).ProcessId"])
     else:
-        out = run_out(['pgrep', '-f', 'burpsuite_pro.jar'])
+        # ERE matches both package names (burpsuite_pro.jar / burpsuite.jar).
+        out = run_out(['pgrep', '-f', 'burpsuite(_pro)?[.]jar'])
     return [int(x) for x in out.split() if x.isdigit()]
 
 
@@ -415,7 +425,7 @@ def trust_jre_ca():
     cacerts = os.path.join(INSTALL, 'jre', 'lib', 'security', 'cacerts')
     if not os.path.isfile(kt):
         say('setup', 'FAIL: Burp bundled keytool not found: %s' % kt)
-        say('setup', 'this folder must sit inside the Burp Suite install dir (next to burpsuite_pro.jar).')
+        say('setup', 'this folder must sit inside the Burp Suite install dir (next to the main jar).')
         sys.exit(1)
     ca = os.path.join(LAB, 'certs', 'ca.pem')
     for mode in (['-cacerts'], ['-keystore', cacerts]):
@@ -502,10 +512,10 @@ def ensure_deps():
 def cmd_setup():
     # One-click order: fail fast on a misplaced folder, then the deps at their
     # own context level, only then the privileged hosts/CA work.
-    jar = os.path.join(INSTALL, 'burpsuite_pro.jar')
-    if not os.path.isfile(jar):
-        say('setup', 'FAIL: burpsuite_pro.jar not found at %s' % jar)
-        say('setup', 'this folder must sit inside the Burp Suite install dir (next to burpsuite_pro.jar).')
+    jar = main_jar()
+    if not jar:
+        say('setup', 'FAIL: main jar not found in %s (burpsuite_pro.jar / burpsuite.jar)' % INSTALL)
+        say('setup', 'this folder must sit inside the Burp Suite install dir (next to the main jar).')
         if WIN:
             try:
                 input('\n[setup] press Enter to close ...')
@@ -623,9 +633,14 @@ def cmd_burp():
         except OSError:
             pass
         sys.exit(1)
+    # Main jar name by official package (burpsuite_pro.jar / burpsuite.jar).
+    jar = main_jar()
+    if not jar:
+        say('burp', 'FAIL: main jar not found in %s (burpsuite_pro.jar / burpsuite.jar)' % INSTALL)
+        sys.exit(1)
     # os.pathsep digests the one real classpath difference: ';' on Windows, ':' elsewhere.
     cp = os.pathsep.join([os.path.join(LAB, 'patch'),
-                          os.path.join(INSTALL, 'burpsuite_pro.jar'),
+                          os.path.join(INSTALL, jar),
                           os.path.join(LAB, 'lib', 'slf4j-simple.jar')])
     extra = os.environ.get('JAVA_EXTRA', '')
     extra = extra.split() if WIN else shlex.split(extra)  # cmd vs sh word-splitting
