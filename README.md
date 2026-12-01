@@ -64,24 +64,24 @@ nonce 自动刷新环:
 ## 首次配置（克隆后跑一次，一键）
 
 1. **放置**：把本文件夹放进 Burp 安装目录内（与主 jar——Windows 包 `burpsuite_pro.jar` / Linux·macOS 官方包 `burpsuite.jar`——同级），**文件夹名任意**（克隆成什么名都行）。所有脚本按自身位置定位（`%~dp0`），换机器、换路径、换文件夹名都不用改任何东西。放错位置 `setup` 会立刻报 FAIL 并停在原地（不会闪退、不会做一半）。
-2. **双击 `setup_env.bat`**（自动 UAC 提权，幂等可重跑；Linux/macOS 对应 `sh setup_env.sh`——自提权 sudo，密码提示落当前终端，一次）。一条命令做完：
-   - python 依赖自动检查（缺则 pip 自动补装——Windows 一次；Linux 用户级先试、PPC 668（Debian 系）再 `--break-system-packages`，root 上下文装系统级——Linux 云以 root 跑 443，root 看不到 `~/.local`，用户级装完 root 云照样会 import 失败，所以上下文分开装）
+2. **双击 `setup_env.bat`**（自动 UAC 提权，幂等可重跑）；Linux/macOS 用 `sh setup_env.sh`（自提权 sudo，密码提示落当前终端，一次）。一条命令做完：
+   - python 依赖自动检查（缺则 pip 自动补装——Windows 一次；Linux 用户级先试、PEP 668（Debian 系）再 `--break-system-packages`，root 上下文装系统级——Linux 云以 root 跑 443，root 看不到 `~/.local`，用户级装完 root 云照样会 import 失败，所以上下文分开装）
    - hosts 每域两条（`127.0.0.1` + `::1`）：`ai.portswigger.net` / `login.portswigger.com` / `login.portswigger.net` —— 这条只管浏览器轨（面板/OAuth WebView）；引擎轨另走 jvm_hosts（见「11.1 引擎接线机制」）
-   - CA（`certs/ca.pem`）装入 Windows 用户根库 + 机器根库 + **Burp 自带 JRE 的 cacerts**（JVM 层兜底，管所有 Burp 出站 TLS）
-   - Linux/macOS 对应：`sudo sh setup_env.sh`——hosts 双栈（127.0.0.1+::1）；CA 进系统库（Debian 系 `update-ca-certificates`、macOS `security add-trusted-cert`，RHEL 系见脚本内提示）+ 同一条 keytool 进 Burp 自带 JRE 的 cacerts
+   - CA（`certs/ca.pem`）入根库：Windows 用户根库 + 机器根库；Linux/macOS 系统库（Debian 系 `update-ca-certificates`、macOS `security add-trusted-cert`，RHEL 系见脚本内提示）
+   - 两平台同入 **Burp 自带 JRE 的 cacerts**（JVM 层兜底，管所有 Burp 出站 TLS）
 3. **系统代理注意**：clash / v2ray 等开着系统代理时，WebView 流量会走代理绕过 hosts —— 加 proxy bypass：`*.portswigger.net`、`*.portswigger.com`、`*.internal`（或临时关代理）。
 
 ## 启动（日常）
 
-**双击 `start_atlab.bat`** —— 自动拉起三件套：
+**双击 `start_atlab.bat`**（Linux/macOS：`sh start_atlab.sh`）—— 自动拉起三件套：
 
 1. 伪云+桥（`fake_cloud.py`，443 TLS + 9090，已在跑则跳过）
 2. 自动绑定守护（`auto_bind.py`，引擎线死了每 10s 自动重新触发 engagement binding —— 重登/断线后自动复活）
 3. Burp（patch 前置 classpath）
 
-三件套全部**隐藏窗口启动**——桌面只剩 Burp 一个窗口；组件死活不看控制台，看 `status.bat`（崩溃输出全在 `logs/`）。`restart_bridge.bat` 同样隐藏重启（它自己的窗口是验收 UI，跑完 60s 自验证后自关）。
+三件套全部后台启动（Windows 隐藏窗口、桌面只剩 Burp 一个窗口；Linux/macOS nohup 脱终端）——组件死活不看控制台，看 `status.bat` / `sh status.sh`（崩溃输出全在 `logs/`）。`restart_bridge.bat`（Linux/macOS `sh restart_bridge.sh`）同样后台重启并自验证到 `engine_alive=true` 才报成功。
 
-**关 Burp = 全停**：Burp 正常退出时，`atlab.py burp` 的退出钩子自动杀掉云+守护（`launch_burp_atlab.bat` 只是透传薄壳）——关掉 Burp 后**没有任何后台孤儿进程**。所以重开一律再点 `start_atlab.bat`（直接点 Burp 图标不会带起云）。
+**关 Burp = 全停**：Burp 正常退出时，`atlab.py burp` 的退出钩子自动杀掉云+守护（`launch_burp_atlab.bat`/`.sh` 只是透传薄壳）。Windows 关掉即净、无后台孤儿。Linux 上 root 云先 `sudo -n` 免试探杀；杀不动时若 atlab.py 前台跑在终端里（手动 `sh launch_burp_atlab.sh`）会现场提示密码补杀，一键启动的 nohup 场景则杀不动——云留下无害（下次 `start` 幂等接上，手动清 `sudo fuser -k 9090/tcp`，见「已知边界」）。所以重开一律再点 `start_atlab.bat` / `sh start_atlab.sh`（直接点 Burp 图标不会带起云）。
 
 然后在 Burp 里：登录 AT（假 OAuth 一键秒过）→ 打开 AT 面板。面板页自动接引擎线（页面直调宿主 binding，几秒内；守护 10s 轮询兜底）。
 
@@ -90,20 +90,20 @@ nonce 自动刷新环:
 本目录自带 `.mcp.json`（`burp-at` → `http://127.0.0.1:9090/sse`）：
 
 - 在本目录下启动 `claude` → 直接可用（101 工具）
-- 要在其他工作目录用 → 把 `.mcp.json` 复制过去：**该目录下所有新开的会话都会自动连上**（Linux/macOS：`command` 改 `python3`、路径用正斜杠）
+- 要在其他工作目录用 → 把 `.mcp.json` 原样复制过去：**该目录下所有新开的会话都会自动连上**（配置是 SSE URL，与平台无关，复制即用）
 - 注意两点：会话启动那一刻桥必须在跑（桥刚重启过 → `/mcp` 重连即可）；工具调用需要 AT 面板开着（nonce 心跳源）
 
 ## 面板页状态含义
 
-AT 面板 = 驱动页仪表盘（每 45s 自刷新）。页面文件在 `web/`（driver.html + driver.css + probe.js + theme.js），伪云磁盘直读——**改文件即部署**，45 秒内自动生效，云不用重启（新增文件路由除外，需 `restart_bridge.bat`）。
+AT 面板 = 驱动页仪表盘（每 45s 自刷新）。页面文件在 `web/`（driver.html + driver.css + probe.js + theme.js），伪云磁盘直读——**改文件即部署**，45 秒内自动生效，云不用重启（新增文件路由除外，需 `restart_bridge.bat` / `sh restart_bridge.sh`）。
 
-- 顶部横幅一句话给结论：`全链正常` / 面板刚开 30 秒内显示中性 `连接中`（链条自动接通，勿关面板）/ 坏了直接给下一步动作（`restart_bridge.bat` / 重连 MCP）
+- 顶部横幅一句话给结论：`全链正常` / 面板刚开 30 秒内显示中性 `连接中`（链条自动接通，勿关面板）/ 坏了直接给下一步动作（`restart_bridge.bat`/`.sh` / 重连 MCP）
 - 四格链路（引擎/nonce/守护/桥）+ 工具调用统计（累计/进行中/最近 5 次成败与耗时）
 - 横幅说明此页不能关的原因（nonce 心跳源，关闭 = 工具调用断流）
 
 ## 排障（一条命令定位，禁止逐个查进程）
 
-**`status.bat`**（或 `GET http://127.0.0.1:9090/status`）—— 全链一次看清：
+**`status.bat`**（Linux/macOS `sh status.sh`；或 `GET http://127.0.0.1:9090/status`）—— 全链一次看清：
 
 | 字段 | 含义 | 异常时 |
 |---|---|---|
@@ -116,36 +116,36 @@ AT 面板 = 驱动页仪表盘（每 45s 自刷新）。页面文件在 `web/`�
 
 **重启守则（对 AI 同样生效）**：
 
-1. 重启云桥/守护**一律 `restart_bridge.bat`**：按端口真实击杀 → 核对端口已释放 → 重启 → 自验证到 `engine_alive=true` 才报成功。手工 taskkill / 起进程后不验证 = "以为重启了"，是最大故障源
+1. 重启云桥/守护**一律 `restart_bridge.bat`**（Linux/macOS `sh restart_bridge.sh`）：按端口真实击杀 → 核对端口已释放 → 重启 → 自验证到 `engine_alive=true` 才报成功。手工杀进程/起进程后不验证 = "以为重启了"，是最大故障源
 2. tools/call 失败的错误信息已自带现场快照与修复动作，按提示走，不要重新排查
-3. Burp 不在任何自动重启范围内（强杀丢登录 token）：Burp 问题 → 正常关窗退出 → `start_atlab.bat`
+3. Burp 不在任何自动重启范围内（强杀丢登录 token）：Burp 问题 → 正常关窗退出 → `start_atlab.bat` / `sh start_atlab.sh`
 
 ## 手动分步（替代一键）
 
-1. `launch_burp_atlab.bat` — 单独启动 Burp（classpath: patch/ 最前 → Zhs 公钥替换）。
-   需要个人附加 JVM 参数（如你自己的加载器）→ 写进同目录 `launch_extra.bat`（已被 .gitignore 排除），启动器存在即自动调用
+1. `launch_burp_atlab.bat`（Linux/macOS `sh launch_burp_atlab.sh`）— 单独启动 Burp（classpath: patch/ 最前 → Zhs 公钥替换）。
+   需要个人附加 JVM 参数（如你自己的加载器）→ Windows 写同目录 `launch_extra.bat`、Linux/macOS 写 `launch_extra.sh`（都不入库，.gitignore 已排除），存在即被启动器调用（内容设 `JAVA_EXTRA`）
 2. `python fake_cloud.py` — 伪云+桥
 3. `python auto_bind.py` — 自动绑定守护（可省略，手动 `analysis/tools/cdp.py` binding 也行）
 
 ## 关键协议知识（逆向成果）
 
-深层机理（信任链、传输细节、引擎内部类图、冻结机理、逆向方法论）见 **PRINCIPLES.md**。
+深层机理（信任链、传输细节、引擎内部类图、冻结机理、逆向方法论）见 **PRINCIPLES.md**。混淆类名随版本全图重排，本文一律用 11.1 名（公钥提供者 `Zhs`、握手 `Zvi`/`Zip`），与 7.2 名的对照见 PRINCIPLES.md §11；握手/信封/nonce/工具调用已随 101 工具电池在 11.1 全链复验，`run_skill_script` 下发与 `spawn_subtask_agent` 两条为 7.2 端到端实测（11.1 未单测）。
 
-- **认证握手**（SSE 响应头，Zch/Zrf/Zi7/Zzx 校验）：
+- **认证握手**（SSE 响应头，Zvi/Zip 校验）：
   `X-Burp-Auth-Ns/Sid/Ts/Sig`；Sig = Ed25519 签名
   `material = "burp-ai-handshake-v1" + ZX(请求头 X-Burp-Auth-Nonce 解码16B) + Ns + Sid(UTF8) + Ts(BE int64)`
-  官方公钥硬编码在 Zr2（Ed25519 不可伪造）→ classpath shadow 替换 Zr2 = 我们自己的公钥对
+  官方公钥硬编码在 Zhs（Ed25519 不可伪造）→ classpath shadow 替换 Zhs = 我们自己的公钥对
 - **MCP 信封**：message 字段必须是嵌套 JSON 对象（不是字符串）
 - **工具调用认证**：tools/call 的 params._meta 必须带 `hakawai.mcp_nonce`
-  nonce 由 burpai.internal 代理对 `/api/v1/sessions/<sid>/...` 请求 mint（Zd6q.mintOrCurrent），
+  nonce 由 burpai.internal 代理对 `/api/v1/sessions/<sid>/...` 请求 mint，
   以 `Portswigger-Burp-Ai-Mcp-Nonce` 头注入转发 —— 面板驱动页轮询该路径采集
 - **run_skill_script 脚本下发（已端到端实测 2026-11-29）**：脚本字节经 tools/call 的 `_meta` **扁平点号键**下发（非嵌套）：
   `_meta["code_execution.files"] = {"<resource>": {"encoding": "BASE64", "content": "<base64>"}}`（map 键必须与 `arguments.resource` 完全一致，否则报 `resource '<X>' was not delivered`）、`_meta["code_execution.parameters"] = []`（脚本声明参数表，与 `arguments.parameters` 运行时传参是两回事）。
-  键名来源：引擎侧 `@MetaNamespace("code_execution")` 注解 + 前缀过滤器（namespace + "."，剥前缀后反序列化成 CodeExecutionMeta）——嵌套 `{"code_execution": {...}}` 反而不命中；`skill` 参数是纯标签不校验；`hakawai.*` 键不匹配前缀、自动忽略。缺 files 时报 `run_skill_script requires its script bytes inline in the call's _meta.`（Zz3 的 hasInlineScript 前置门）
+  键名来源：引擎侧 `@MetaNamespace("code_execution")` 注解 + 前缀过滤器（namespace + "."，剥前缀后反序列化成 CodeExecutionMeta）——嵌套 `{"code_execution": {...}}` 反而不命中；`skill` 参数是纯标签不校验；`hakawai.*` 键不匹配前缀、自动忽略。缺 files 时报 `run_skill_script requires its script bytes inline in the call's _meta.`（引擎侧 hasInlineScript 前置门）
 - **spawn_subtask_agent**：引擎传 childSessionIds（自选）→ 结果 meta 返回 {child_id: nonce}
 - 头词表：Burpai-Session-Token / Portswigger-Client-Session-Id / BurpAI-Protocol-Version / Last-Event-ID(SSE续传)
 - 方法：session/ready, signal/cancel|pause|resume
-- **重连收养**：云重启后 Burp 把消息收进 JVM 里已初始化的旧会话，不再回发 InitializeResult（只在 Burp 启动后首连时发）——收到任意非首包结果即视为会话活着，stage 直接跳 ready，ping 保活不按 stage 门控
+- **重连收养**：云重启后 Burp 把消息收进 JVM 里已初始化的旧会话——收到引擎侧任意应答即视为会话活着，stage 直接跳 ready。11.1 无 ping 方法（发了只刷 -32601）；90s 看门狗由伪云每秒一条 `: keepalive` SSE 注释块喂活
 - **面板 CSP（burpai.internal 上下文）**：AT 面板 WebView 经 burpai.internal 内嵌代理加载页面，Burp 对面板响应注入 CSP：
   `default-src 'self'; script-src 'self'; style-src 'self'; style-src-elem 'self'; ...; require-trusted-types-for 'script'`
   ——内联 `<style>`、内联 `<script>`、`innerHTML` 赋值**全部被拦**（渲染抛异常还会伪装成 fetch 失败）。驱动页因此：CSS 外链 `/burpai/driver.css`、主题预载脚本外置 `theme.js`、probe.js 渲染全用 `textContent`/`createElement`。给面板写页面前先过这份 CSP，别用任何内联样式/脚本/HTML 拼接
@@ -164,7 +164,7 @@ AT 面板 = 驱动页仪表盘（每 45s 自刷新）。页面文件在 `web/`�
 ├── restart_bridge.bat     ← 真实重启云桥+守护(按端口击杀+自验证, 治"假重启")
 ├── status.bat             ← 一条命令看全链哪一环死了(排障唯一入口)
 ├── launch_burp_atlab.bat  ← 单独启动 Burp(patch classpath; launch_extra 的 sourcing 是唯一留在壳层的事)
-├── launch_extra.bat       ← (可选,本地不入库)个人附加 JVM 参数, 存在即被启动器调用
+├── launch_extra.bat/.sh   ← (可选,本地不入库)个人附加 JVM 参数(JAVA_EXTRA), 存在即被启动器调用
 ├── *.sh                   ← Linux/macOS 同名薄壳(setup_env/start_atlab/stop_lab/restart_bridge/status/launch_burp_atlab)
 ├── .mcp.json              ← Claude Code 项目级 MCP 配置(burp-at SSE, 复制到任意工作目录即全目录会话自动连)
 ├── .gitignore             ← 运行态不入库(logs/ lab_project.burp)
@@ -176,7 +176,7 @@ AT 面板 = 驱动页仪表盘（每 45s 自刷新）。页面文件在 `web/`�
 ├── lab_project.burp       ← 实验项目(运行数据, 不入库)
 ├── jvm_hosts              ← (运行态生成)引擎域解析覆盖, 每次 Burp 启动重写, 不入库
 ├── certs/                 ← CA + TLS 服务器证书(多SAN) + 引擎 Ed25519 私钥(本地实验预生成)
-├── lib/slf4j-simple.jar   ← Burp 启动日志依赖(burpsuite_pro.jar 无自带 slf4j 绑定, 此即唯一绑定)
+├── lib/slf4j-simple.jar   ← Burp 启动日志依赖(主 jar 无自带 slf4j 绑定, 此即唯一绑定)
 ├── patch/burp/agentic/    ← Zhs 公钥替换 shadow 类(.java+.class)
 ├── analysis/              ← tools/(逆向工具箱: rt单入口+rt_mcp(MCP入口)+jarfind cfr; 调试: Dump* ZZ a(II)池解码 cdp bridge_test parallel_test)
 │                             evidence/(javap证据 + 54工具schema捕获 atlab_tools.json)
@@ -186,7 +186,7 @@ AT 面板 = 驱动页仪表盘（每 45s 自刷新）。页面文件在 `web/`�
 
 ## 自愈能力（自动恢复的边界）
 
-Burp 重启 → 正常关窗退出时组件已随退出钩子自动全停（token 存活）→ 再点 `start_atlab.bat` 全链重来（免登录）→ 面板自动恢复 → 引擎线/握手/tools/nonce 全链自动恢复。云重启 → Burp 重连收养旧会话 → 30s 内 ping 结果自证 → stage 自愈 ready。
+Burp 重启 → 正常关窗退出时组件已随退出钩子自动全停（token 存活；Linux 无 tty 例外见「启动」）→ 再点 `start_atlab.bat` / `sh start_atlab.sh` 全链重来（免登录）→ 面板自动恢复 → 引擎线/握手/tools/nonce 全链自动恢复。云重启 → Burp 重连收养旧会话 → 引擎侧首个应答即自证 → stage 自愈 ready。
 
 **冷启动注意**：全新 Burp 进程冷启动后，AT 面板（引擎 MCP 服务）并不会随进程自动出现——需手动打开一次 AT 面板（或恢复上次会话时面板自动还原）。面板未打开时 9090 桥连不上引擎，属已知边界，非自动恢复覆盖范围。
 
@@ -196,9 +196,9 @@ Burp 重启 → 正常关窗退出时组件已随退出钩子自动全停（toke
 - **Linux/macOS 侧验证等级**：控制核心 `atlab.py` 三平台同码（仅 Windows/Linux/macOS 小分派点）。**Linux x64 真机首跑已全链实弹完成（2026-12-01，Kali 2026.3 x86_64，VMware）**：py_compile/sh 语法净；setup root 全程绿（hosts 6 条 + 系统库/JRE cacerts 双入库）；`start` 起链（无 Tailscale 虚拟机上 lo 自动补 CGNAT → 云四路监听含 100.64.0.1:443 → jvm_hosts 三域指向）；Burp 带 patch classpath 落 GUI；AT 面板开 + 登录后 `engine_alive=true stage=ready`、开机自愈下发且引擎 11ms 回 `changed:true`、nonce/probe/daemon 心跳全活、`analysis/tools/bridge_test.py` 经 VM 桥 101 工具 + `encode_decode` 真调用通过。真机确认的 Linux 行为：jre 布局同 Windows 期望；`DevToolsActivePort` 落 `/tmp/burp*.tmp/`（auto_bind glob 直接可用）；起云 sudo 密码提示落调用方终端——无 tty 的 ssh 里用 `ssh -tt`，且密码须在 sudo 关回显之后送入（提前送会被 termios 冲掉，延迟 ~5s 喂即可）；Burp 关窗退出钩子的 `sudo -n fuser` 在无 tty 时杀不动 root 云（告警路径，云留下无害——下次 `start` 报 already running，`sudo fuser -k 9090/tcp` 可手动清）。**macOS 仍为读证级**（同码分派点，未真机）；ensure_deps 的真装分支（pip 实装）在测试机上因依赖已存在而未实弹（检查分支已实弹）
 - token 持久化：正常关窗退出（WM_CLOSE）会存盘，重启免登录；强杀/崩溃则需重新登录（假 OAuth 一键秒过）
 - 面板 UI 本身仍是驱动页（协议层全通，UI 渲染层未复刻——对 MCP 驱动无影响）
-- 每次引擎重连换新 mcp_session_id（自动 initialize + nonce 10s 内跟上）
+- 每次引擎重连换新 mcp_session_id（11.1 无 initialize——直发 `tools/list` 即引导；nonce 10s 内跟上）
 - `certs/` 内私钥为本地实验预生成并随仓库发布：仅用于本机伪造场景，勿在生产/外网暴露场景复用
-- **异步后台引擎（crawl/audit/crawl_and_audit/fuzz/批量 send）**：**已解决（终局 2026-11-30）**——清除卡住的全局暂停标志后出生的新任务全链全速（同型对照：crawl 48 请求 0 失败 4 秒 finished、Intruder fuzz 2 发全中 200 OK）；故障窗内出生的旧冻结行不可复活（卡发射前状态，反射补发射 `Zvba.Zm()` 亦无效），正常关窗重启即清。曾四层叠加故障，逐层修复：
+- **异步后台引擎（crawl/audit/crawl_and_audit/fuzz/批量 send）**：**已解决（终局 2026-11-30）**——下列类名与四层机理为 7.2 版（11.1 类名全图重排；11.1 的冷启动 born-paused 已由开机自愈接管，见本条末行）。清除卡住的全局暂停标志后出生的新任务全链全速（同型对照：crawl 48 请求 0 失败 4 秒 finished、Intruder fuzz 2 发全中 200 OK）；故障窗内出生的旧冻结行不可复活（卡发射前状态，反射补发射 `Zvba.Zm()` 亦无效），正常关窗重启即清。曾四层叠加故障，逐层修复：
   ① 伪云缺 `/burp/balance` 探活端点（HEAD 501）→ 伪云补上；
   ② 全局"所有任务暂停"持久化标志（`Zd90.ZGd`）卡 ON（伪造登录时代遗留，断线重连后会复位）→ 反射 `ZV(false)`；
   ③ 引擎请求队列 `Zw3j` 暂停孤儿态（`ZX=false` 零工人，入队件永不执行）→ 反射 `Zx()` 按队列长度补开工人；
