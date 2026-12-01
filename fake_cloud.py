@@ -488,7 +488,25 @@ class Handler(http.server.BaseHTTPRequestHandler):
             # 会话 claim(11.1 每个云->引擎请求前必来): 必须先于 /api/v1/mcp 前缀分支,
             # 否则空 body claim 掉进 _engine_uplink 解析噪声(虽误打误撞仍 200)
             log('   claim:', u.path)
-            self._reply(200, b'{}')
+            if 'resource_lease=true' in (u.query or ''):
+                # 浏览器族会话租约(Zwq.authorize -> POST claim?resource_lease=true,
+                # 200/空body 曾致 "Browser session operation failed: IOException"):
+                # Zswv 校验 status=claimed + burpai_session_id/mcp_connection_id 回显,
+                # Zuh 校验 lifetime_id/连接id回显/0<valid_for_ms<=15000;
+                # re-auth 带 &resource_lifetime_id= 需回同 id -> uuid5(same sid+conn) 确定性
+                sid = u.path.split('/sessions/', 1)[1].rsplit('/claim', 1)[0] if '/sessions/' in u.path else ''
+                conn = self.headers.get('X-MCP-Connection-Id') or ''
+                lifetime = str(uuid.uuid5(uuid.NAMESPACE_URL, 'atlab-lease:%s:%s' % (sid, conn)))
+                self._reply(200, json.dumps({
+                    'status': 'claimed', 'burpai_session_id': sid, 'mcp_connection_id': conn,
+                    'resource_lease_outcome': 'granted',
+                    'resource_lease': {'lifetime_id': lifetime,
+                                       'mcp_connection_id': conn,
+                                       'valid_for_ms': 15000},
+                }).encode())
+                log('   resource_lease GRANTED sid=%s conn=%s lifetime=%s' % (sid, conn, lifetime))
+            else:
+                self._reply(200, b'{}')
         elif '/lifecycle-events' in u.path:
             # handover 遥测(legacy 模式基本不触发): 2xx 宽松
             log('   lifecycle-event:', body.decode('utf-8', 'replace')[:200])

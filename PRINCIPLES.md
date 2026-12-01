@@ -147,3 +147,19 @@ Claude Code 从 9090 桥接入：桥把 `tools/call` 包装成引擎信封下发
 - **依赖上下文分装（ensure_deps）**：Linux 云以 root 跑 443，root 的 python 看不到调用用户的 `~/.local` 用户 site——用户级 pip 装完 root 云照样 ModuleNotFoundError。故 `setup` 先在用户态跑（装用户级，供守护/用户组件），提权后 root 态再跑（root 上下文装系统级）。Debian 系 PEP 668 的两种变体（`--user` / `--break-system-packages`）都有。Windows 同解释器无此分叉。
 - **sudo 密码与 tty（Linux 实机语义）**：`spawn_cloud` 的 sudo 密码提示落调用方终端；无 tty 的 ssh 需 `ssh -tt`，且密码须在 sudo 关回显（termios TCSAFLUSH）**之后**送入——提前送入的行会被冲掉（实测卡死）。Burp 关窗退出钩子用 `sudo -n`——无 tty 时杀不动 root 云，云留存无害。
 - **工具面**：54 → 101（browser_login 被 PRODUCT_POLICY 压制）。
+
+### 11.3 浏览器族：两层机制与实例生命周期
+
+2026-12-01 全解，8 个工具实弹全通。
+
+**层 1：会话租约授权，即 browser_start 的门。** 浏览器族工具前置要求远程会话租约。`Zwq.authorize()` 先 `POST /api/v1/sessions/<sid>/claim?resource_lease=true`；回 200 空 body 会炸成 `Browser session operation failed: IOException`。响应必须是合法租约 JSON：`status` 为 `claimed`；回显 `burpai_session_id` 与 `mcp_connection_id`；带 `resource_lease.lifetime_id` 与 `valid_for_ms`，后者介于 0 与 15000。re-auth 携带 `resource_lifetime_id` 时必须回同 id，伪云用 `uuid5` 以同 sid 加 conn 确定性生成。伪云实现在 `_ai_rest` 的 `/claim` 分支，且该分支必须排在 `/api/v1/mcp` 前缀分支之前，否则空 body 的 claim 会掉进上行解析噪声。
+
+**层 2：纯拦截型浏览器与 jvm_hosts DNS 盲区，即 capture 与 inspect refusal 的根因。** AT 浏览器 chromium 以 `--proxy-server=http://intercepted-network-only.invalid:9`、`--host-resolver-rules="MAP * ~NOTFOUND"`、`--headless=new` 启动。页面加载全靠 Burp JVM 服务端代抓，chromium 自己不解析任何域名。而整个 JVM 的域名解析只走 jvm_hosts 替换式解析器，无 DNS 回落，见 §11.2；jvm_hosts 里只有伪云三域。jvm_hosts 外的域名于是全链条失败：JVM 抛 `UnknownHostException`，导航永不提交，标签页停在初始页；初始页 URL 非豁免，当前页 URL 校验抛 IAE。这不是 bug，是 11.1 移植的已知边界：要让浏览器真看某站，先往 jvm_hosts 补该域，下次启动重生成会洗掉；IP 字面量 URL 天然可用。
+
+**当前页 URL 校验语义。** 每个会话绑定操作前置取当前页 URL，即 `Zo9.Zc()`，再过 `Zl2.ZG()` 校验。校验规则：URL 必须可解析；scheme 限 http 或 https；无 userinfo；host 匹配 `[a-zA-Z0-9._\-:\[\]]+`；端口介于 1 与 65535。任一失败抛 `IllegalArgumentException`，文案 `A full HTTP or HTTPS URL without credentials is required.`。豁免名单在 `Zo9.ZD`：空串、`about:blank`、`chrome-error://` 前缀。包装层 `Zwe` 的 catch 阶梯打 meta：IAE 与 ISE 打 `browserOperationOutcome=refusal`；`Zqo` 打 refusal 加 `browserTargetFailure`；`Zox` 打 `uncertain`；其余 Exception 打 `fault`。
+
+**面板无障碍树共享，即勿关闭仪表盘的物理本质。** 仪表盘 AT 面板驱动页的 WebContents 与会话标签共享浏览器级无障碍树。browser_inspect 的快照因此能同时看到面板驱动页的元素与会话页元素，而会话页 DOM 里根本没有前者——本页仅 8 个元素，零 iframe、零 embed、零 shadow 即可证。点面板元素报被 div 覆盖，是驱动页自身的开关样式覆盖层，不是引擎缺陷。
+
+**实例生命周期与泄漏。** 一个 browser_start 开一棵 chromium 实例树，user-data-dir 在 `%TEMP%\burp\browser\data\<epoch>\<uuid>\`；会话内所有调用共用同一实例同一标签，跨调用状态存活可证。browser_close 只关标签。chromium 退出非确定性：实测一会话关完自退，另一会话 12 进程整树残留成孤儿；没有服务端回收器兜底，租约 15 秒过期只标记授权层，不杀进程。收工纪律：用完必 browser_close；扫残留树时只杀 user-data-dir 含 `\burp\browser\data\` 的实例；`burp*.tmp` 树是仪表盘本体，永不杀。
+
+**8 工具实弹矩阵。** start、navigate、allow_origin、capture、inspect、script、interact、close 全通；IP 字面量正例通过，jvm_hosts 外域名按需复现 refusal。类名：`Zwe` 是工具包装与 catch 阶梯；`Zqo` 是 refusal 异常；`Zck` 是 inspect；`Zo7` 是 capture；`Zl2` 是会话操作与 URL 校验；`Zo9` 是会话状态，其 `Zc` 取当前页 URL，`ZD` 是豁免名单，`Z_` 是操作前置步，`Zw` 是会话存活链。

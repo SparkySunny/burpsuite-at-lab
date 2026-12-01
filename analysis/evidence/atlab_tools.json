@@ -57,7 +57,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -82,30 +81,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -113,9 +106,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -124,12 +123,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Add Issue Evidence",
@@ -146,8 +146,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Appends additional request/response evidence to an existing Issue.",
    "net.portswigger.burp/artifactResources": [
@@ -178,7 +178,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -237,30 +236,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -268,9 +261,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -279,12 +278,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Add to Scope",
@@ -301,8 +301,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ESCALATE",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Adds URL prefixes to the target scope so active tools may test them.",
    "deterministicTier": "ALWAYS_ESCALATE"
@@ -330,7 +330,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -351,30 +350,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -382,9 +375,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -393,12 +392,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Add to Sitemap",
@@ -415,8 +415,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Manually records a captured request/response into the sitemap.",
    "deterministicTier": "ALWAYS_ALLOW",
@@ -508,7 +508,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -563,30 +562,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -594,9 +587,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -605,12 +604,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Assess Test Coverage",
@@ -627,8 +627,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Finds untested endpoint and role combinations.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -798,7 +798,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -852,30 +851,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -883,9 +876,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -894,12 +893,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Audit Request",
@@ -916,16 +916,16 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
+    "resolutionMetaKey": "scan_execution.resolution_id",
     "previewFactsPath": [
      "scanExecution"
     ],
-    "resolutionMetaKey": "scan_execution.resolution_id",
+    "schemaVersion": 1,
+    "requirement": "REQUIRED",
+    "lifecycle": "launch",
     "componentFactsPath": [
      "checks"
-    ],
-    "lifecycle": "launch",
-    "requirement": "REQUIRED"
+    ]
    },
    "net.portswigger.burp/shortDescription": "Actively scans specific requests or endpoints for vulnerabilities without crawling first.",
    "net.portswigger.burp/previewResourceUri": "burp://preview/audit_requests{?targets,config_name,issue_type_indices,custom_scan_check_ids}",
@@ -952,7 +952,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -966,30 +965,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -997,9 +990,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -1008,12 +1007,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Allow browser origin",
@@ -1030,8 +1030,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Allows a reviewed SSO login or resource origin in the browser.",
    "deterministicTier": "ALWAYS_ESCALATE"
@@ -1047,7 +1047,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -1061,30 +1060,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -1092,9 +1085,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -1103,12 +1102,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Capture browser page",
@@ -1125,8 +1125,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Captures the visible target page for evidence review.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -1142,7 +1142,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -1156,30 +1155,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -1187,9 +1180,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -1198,12 +1197,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Close browser",
@@ -1220,8 +1220,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Closes the session-owned browser.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -1279,7 +1279,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -1293,30 +1292,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -1324,9 +1317,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -1335,12 +1334,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Inspect browser element",
@@ -1357,8 +1357,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Reads redacted DOM, form structure, control names and computed styles.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -1432,7 +1432,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -1446,30 +1445,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -1477,9 +1470,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -1488,12 +1487,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Interact with browser element",
@@ -1510,8 +1510,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Clicks or edits a selected element in the browser.",
    "deterministicTier": "ALWAYS_ESCALATE"
@@ -1535,7 +1535,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -1549,30 +1548,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -1580,9 +1573,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -1591,12 +1590,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Navigate browser",
@@ -1613,8 +1613,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Navigates the scoped browser.",
    "deterministicTier": "ALWAYS_ESCALATE"
@@ -1703,7 +1703,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -1717,30 +1716,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -1748,9 +1741,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -1759,12 +1758,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Run browser script",
@@ -1781,8 +1781,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Runs approved arbitrary JavaScript now or before future page loads, reads field values, captures dialog and console evidence, and can bypass upstream proxies.",
    "deterministicTier": "ALWAYS_ESCALATE"
@@ -1806,7 +1806,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -1820,30 +1819,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -1851,9 +1844,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -1862,12 +1861,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Open browser",
@@ -1884,8 +1884,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Opens an isolated, scoped browser for manual login and testing.",
    "deterministicTier": "ALWAYS_ESCALATE"
@@ -1909,7 +1909,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -1940,30 +1939,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -1971,9 +1964,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -1982,12 +1981,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Cancel Bulk Send",
@@ -2004,8 +2004,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Stops a running bulk send of requests while keeping its partial results.",
    "deterministicTier": "ALWAYS_ALLOW",
@@ -2036,7 +2036,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -2050,30 +2049,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -2081,9 +2074,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -2092,12 +2091,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Cancel Task",
@@ -2114,8 +2114,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Permanently cancels a crawl, audit, or Intruder task."
   }
@@ -2228,7 +2228,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -2319,30 +2318,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -2350,9 +2343,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -2361,12 +2360,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Check Reflection",
@@ -2383,8 +2383,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Checks whether one parameter reflects in its response.",
    "net.portswigger.burp/previewResourceUri": "burp://preview/check_reflection{?spec}"
@@ -2408,7 +2408,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -2422,30 +2421,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -2453,9 +2446,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -2464,12 +2463,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Collect Issue Data for Reporting",
@@ -2486,8 +2486,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Collects one Burp issue as complete Reporting vulnerability JSON.",
    "deterministicTier": "ALWAYS_ALLOW",
@@ -2569,7 +2569,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -2619,30 +2618,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -2650,9 +2643,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -2661,12 +2660,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Compare HTTP Messages",
@@ -2684,8 +2684,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Diffs two requests or responses.",
    "deterministicTier": "ALWAYS_ALLOW",
@@ -2706,7 +2706,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -2938,30 +2937,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -2969,9 +2962,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -2980,12 +2979,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Complete Pentest",
@@ -3002,8 +3002,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Checks whether the current pentest's issues permit completion.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -3052,7 +3052,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -3066,30 +3065,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -3097,9 +3090,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -3108,12 +3107,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Compute Hash",
@@ -3130,8 +3130,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Computes hashes and HMACs (MD5, SHA, HMAC-SHA256).",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -3188,7 +3188,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -3245,30 +3244,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -3276,9 +3269,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -3287,12 +3286,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Crawl",
@@ -3309,8 +3309,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ESCALATE",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Crawls a site to map its endpoints and populate the sitemap."
   }
@@ -3373,7 +3373,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -3430,30 +3429,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -3461,9 +3454,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -3472,12 +3471,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Crawl And Audit",
@@ -3494,16 +3494,16 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
+    "resolutionMetaKey": "scan_execution.resolution_id",
     "previewFactsPath": [
      "scanExecution"
     ],
-    "resolutionMetaKey": "scan_execution.resolution_id",
+    "schemaVersion": 1,
+    "requirement": "REQUIRED",
+    "lifecycle": "launch",
     "componentFactsPath": [
      "checks"
-    ],
-    "lifecycle": "launch",
-    "requirement": "REQUIRED"
+    ]
    },
    "net.portswigger.burp/shortDescription": "Runs a full scan that both crawls a site and audits it for vulnerabilities.",
    "net.portswigger.burp/previewResourceUri": "burp://preview/crawl_and_audit{?start_urls,config_name,custom_scan_check_ids}"
@@ -3527,7 +3527,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -3545,30 +3544,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -3576,9 +3569,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -3587,12 +3586,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Create BCheck",
@@ -3609,8 +3609,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Writes and saves a custom BCheck scan check.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -3634,7 +3634,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -3651,30 +3650,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -3682,9 +3675,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -3693,12 +3692,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Create Collaborator Payloads",
@@ -3715,8 +3715,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Generates fresh Collaborator payload URLs to embed in test traffic for detecting blind/out-of-band vulnerabilities.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -3761,7 +3761,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -3779,30 +3778,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -3810,9 +3803,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -3821,12 +3820,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Create Custom Scan Check",
@@ -3843,8 +3843,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Writes and saves a custom scan check.",
    "deterministicTier": "ALWAYS_ESCALATE"
@@ -3942,7 +3942,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -3986,30 +3985,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -4017,9 +4010,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -4028,12 +4027,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Create Issue",
@@ -4050,8 +4050,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Manually reports a new Issue.",
    "deterministicTier": "ALWAYS_ALLOW",
@@ -4089,7 +4089,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -4103,30 +4102,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -4134,9 +4127,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -4145,12 +4144,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Create Scan Config",
@@ -4167,8 +4167,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Creates a new reusable crawl, audit, or combined scan configuration.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -4192,7 +4192,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -4210,30 +4209,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -4241,9 +4234,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -4252,12 +4251,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Delete BCheck",
@@ -4274,8 +4274,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Removes a saved BCheck from the library."
   }
@@ -4298,7 +4298,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -4316,30 +4315,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -4347,9 +4340,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -4358,12 +4357,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Delete Custom Scan Check",
@@ -4380,8 +4380,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Removes a saved custom scan check from the library."
   }
@@ -4404,7 +4404,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -4422,30 +4421,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -4453,9 +4446,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -4464,12 +4463,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Delete Issue",
@@ -4486,8 +4486,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Permanently removes an Issue, typically after confirming a false positive.",
    "net.portswigger.burp/artifactResources": [
@@ -4518,7 +4518,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -4536,30 +4535,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -4567,9 +4560,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -4578,12 +4577,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Edit BCheck",
@@ -4600,8 +4600,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Replaces the script of a saved BCheck."
   }
@@ -4647,7 +4647,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -4665,30 +4664,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -4696,9 +4689,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -4707,12 +4706,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Edit Custom Scan Check",
@@ -4729,8 +4729,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Modifies an existing custom scan check's configuration.",
    "deterministicTier": "ALWAYS_ESCALATE"
@@ -4774,7 +4774,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -4798,30 +4797,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -4829,9 +4822,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -4840,12 +4839,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Edit Issue",
@@ -4862,8 +4862,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Changes an Issue's severity and/or confidence.",
    "net.portswigger.burp/artifactResources": [
@@ -4894,7 +4894,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -4908,30 +4907,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -4939,9 +4932,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -4950,12 +4949,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Edit Scan Config",
@@ -4972,8 +4972,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Changes settings on an existing saved scan configuration in place."
   }
@@ -5017,7 +5017,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -5067,30 +5066,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -5098,9 +5091,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -5109,12 +5108,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Edit Source Rows",
@@ -5131,8 +5131,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Adds notes, verdicts, or status updates to Organizer items and other editable rows."
   }
@@ -5182,7 +5182,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -5215,30 +5214,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -5246,9 +5239,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -5257,12 +5256,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Encode/Decode",
@@ -5279,8 +5279,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Encodes or decodes Base64, URL, Hex, and JWT, with automatic layered decoding.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -5314,7 +5314,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -5356,30 +5355,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -5387,9 +5380,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -5398,12 +5397,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Extract HTML Tables",
@@ -5420,8 +5420,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Extracts tables from HTML into a dataset, stripping anti-scraping obfuscation.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -5471,7 +5471,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -5513,30 +5512,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -5544,9 +5537,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -5555,12 +5554,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Extract Page Structure",
@@ -5577,8 +5577,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Extracts forms, fields, links and scripts from responses.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -5629,7 +5629,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -5671,30 +5670,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -5702,9 +5695,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -5713,12 +5712,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Extract Routes",
@@ -5735,8 +5735,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Extracts candidate routes from JavaScript.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -5767,7 +5767,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -5799,30 +5798,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -5830,9 +5823,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -5841,12 +5840,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Find Response Outliers",
@@ -5863,8 +5863,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Finds unusual responses in a fuzz or bulk-send run.",
    "deterministicTier": "ALWAYS_ALLOW",
@@ -6080,7 +6080,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -6146,30 +6145,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -6177,9 +6170,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -6188,12 +6187,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Fuzz Request",
@@ -6210,8 +6210,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Launches an Intruder attack to fuzz parameters or brute-force/password-spray login fields with your chosen payloads.",
    "net.portswigger.burp/previewResourceUri": "burp://preview/fuzz_request{?spec,positions,payload_list_id,payloads,attack_type,payload_sets}",
@@ -6266,7 +6266,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -6305,30 +6304,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -6336,9 +6329,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -6347,12 +6346,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Get Sitemap Tree",
@@ -6369,8 +6369,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Shows the sitemap for a host as a path tree.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -6398,7 +6398,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -6419,30 +6418,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -6450,9 +6443,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -6461,12 +6460,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Import API Definition",
@@ -6483,8 +6483,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Parses a supported API definition, and adds its endpoints to the sitemap.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -6508,7 +6508,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -6614,30 +6613,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -6645,9 +6638,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -6656,12 +6655,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Inspect Academy Learning Path",
@@ -6678,8 +6678,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Shows a learning path's chapters, pages and labs.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -6744,7 +6744,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -6787,30 +6786,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -6818,9 +6811,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -6829,12 +6828,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Inspect Collaborator Interaction",
@@ -6852,8 +6852,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Reads the details of captured out-of-band interactions (DNS, HTTP, HTTPS, SMTP).",
    "deterministicTier": "ALWAYS_ALLOW",
@@ -6905,7 +6905,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -7011,30 +7010,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -7042,9 +7035,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -7053,12 +7052,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Inspect HTTP Message",
@@ -7077,8 +7077,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Reads the full headers and body of a stored request or response.",
    "deterministicTier": "ALWAYS_ALLOW",
@@ -7145,7 +7145,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -7188,30 +7187,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -7219,9 +7212,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -7230,12 +7229,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Inspect Issue",
@@ -7252,8 +7252,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Reads the full detail and evidence of a specific Issue.",
    "deterministicTier": "ALWAYS_ALLOW",
@@ -7280,7 +7280,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -7298,30 +7297,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -7329,9 +7322,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -7340,12 +7339,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Get Scan Config",
@@ -7362,8 +7362,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Reads the full contents of a saved scan or login configuration with secrets redacted.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -7379,7 +7379,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -7465,30 +7464,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -7496,9 +7489,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -7507,12 +7506,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Inspect Scope",
@@ -7529,8 +7529,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Shows what's currently in and out of scope.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -7554,7 +7554,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -7586,30 +7585,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -7617,9 +7610,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -7628,12 +7627,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Inspect Script Result",
@@ -7650,8 +7650,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Reads the output of a previously run script.",
    "deterministicTier": "ALWAYS_ALLOW",
@@ -7670,7 +7670,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -7692,30 +7691,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -7723,9 +7716,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -7734,12 +7733,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Inspect Task Execution Engine",
@@ -7756,8 +7756,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Reports whether the task execution engine is running or paused.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -7781,7 +7781,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -7795,30 +7794,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -7826,9 +7819,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -7837,12 +7836,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Launch Academy Lab",
@@ -7859,8 +7859,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Starts a Web Security Academy practice lab and returns its URL."
   }
@@ -7955,7 +7955,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -8063,30 +8062,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -8094,9 +8087,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -8105,12 +8104,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "List Academy Labs",
@@ -8127,8 +8127,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Finds Web Security Academy practice labs for learning a vulnerability, with the user's progress.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -8144,7 +8144,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -8196,30 +8195,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -8227,9 +8220,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -8238,12 +8237,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "List Academy Learning Paths",
@@ -8260,8 +8260,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Lists Web Security Academy learning paths (guided courses) and the user's progress.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -8277,7 +8277,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -8321,30 +8320,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -8352,9 +8345,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -8363,12 +8362,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "List BChecks",
@@ -8385,8 +8385,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Lists your saved BChecks.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -8498,7 +8498,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -8606,30 +8605,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -8637,9 +8630,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -8648,12 +8647,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "List Bulk Send Results",
@@ -8670,8 +8670,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Shows the outcomes of a mass request send.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -8687,7 +8687,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -8716,30 +8715,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -8747,9 +8740,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -8758,12 +8757,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "List Capability Groups",
@@ -8778,8 +8778,8 @@
    "groups": [],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "deterministicTier": "ALWAYS_ALLOW"
   }
@@ -8794,7 +8794,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -8835,30 +8834,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -8866,9 +8859,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -8877,12 +8876,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "List Custom Scan Checks",
@@ -8899,8 +8899,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Lists your saved custom scan checks.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -8916,7 +8916,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -8945,30 +8944,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -8976,9 +8969,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -8987,12 +8986,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "List Fuzz Payloads",
@@ -9009,8 +9009,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Lists the payload wordlists available for fuzzing.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -9108,7 +9108,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -9216,30 +9215,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -9247,9 +9240,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -9258,12 +9257,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "List Fuzz Results",
@@ -9281,8 +9281,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Displays the results of a fuzzing/Intruder attack.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -9391,7 +9391,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -9499,30 +9498,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -9530,9 +9523,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -9541,12 +9540,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "List Issue Definitions",
@@ -9563,8 +9563,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Browses Burp's full vulnerability catalogue.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -9684,7 +9684,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -9792,30 +9791,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -9823,9 +9816,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -9834,12 +9833,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "List Scan Issues",
@@ -9856,8 +9856,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Lists the security issues Scanner has found on this scan.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -9886,7 +9886,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -9943,30 +9942,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -9974,9 +9967,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -9985,12 +9984,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "List Issues for URL",
@@ -10007,8 +10007,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Lists the issues already found under a given URL.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -10122,7 +10122,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -10230,30 +10229,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -10261,9 +10254,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -10272,12 +10271,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "List Organizer Entries",
@@ -10294,8 +10294,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Shows the items saved to your Organizer triage worklist.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -10369,7 +10369,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -10404,30 +10403,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -10435,9 +10428,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -10446,12 +10445,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "List Parameters",
@@ -10468,8 +10468,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Lists captured parameters by endpoint and method.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -10585,7 +10585,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -10693,30 +10692,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -10724,9 +10717,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -10735,12 +10734,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "List Proxy History",
@@ -10757,8 +10757,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Lists the user's HTTP traffic captured in Burp's proxy.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -10849,7 +10849,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -10957,30 +10956,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -10988,9 +10981,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -10999,12 +10998,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "List Scan Configs",
@@ -11021,8 +11021,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Lists the available saved and built-in scan configurations.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -11113,7 +11113,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -11221,30 +11220,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -11252,9 +11245,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -11263,12 +11262,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "List Scan Tasks",
@@ -11285,8 +11285,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Shows the crawl, audit, scan, and Intruder tasks currently on the dashboard.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -11398,7 +11398,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -11506,30 +11505,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -11537,9 +11530,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -11548,12 +11547,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "List Sitemap",
@@ -11570,8 +11570,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Browses the URLs and endpoints Burp has discovered for a host.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -11669,7 +11669,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -11777,30 +11776,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -11808,9 +11801,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -11819,12 +11818,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "List Watch Items",
@@ -11841,8 +11841,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Reads the new items a watch has recorded.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -11858,7 +11858,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -11895,30 +11894,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -11926,9 +11919,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -11937,12 +11936,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "List Watches",
@@ -11959,8 +11959,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Lists the running watches.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -11993,7 +11993,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -12053,30 +12052,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -12084,9 +12077,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -12095,12 +12094,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "List WebSocket Messages",
@@ -12117,8 +12117,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Lists captured WebSocket frames.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -12152,7 +12152,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -12178,30 +12177,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -12209,9 +12202,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -12220,12 +12219,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Mark Issue Inconclusive",
@@ -12242,8 +12242,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Flags an Issue as inconclusive for manual follow-up, with the reason.",
    "net.portswigger.burp/artifactResources": [
@@ -12269,7 +12269,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -12283,30 +12282,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -12314,9 +12307,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -12325,12 +12324,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Pause Task",
@@ -12347,8 +12347,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Pauses a running crawl, audit, or Intruder task.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -12364,7 +12364,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -12390,30 +12389,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -12421,9 +12414,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -12432,12 +12431,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Pause Task Execution Engine",
@@ -12454,8 +12454,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Pauses the whole task execution engine, holding all work at once.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -12490,7 +12490,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -12576,30 +12575,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -12607,9 +12600,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -12618,12 +12617,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Poll For Collaborator Interactions",
@@ -12641,8 +12641,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Checks whether your Collaborator payloads have triggered any callbacks yet.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -12737,7 +12737,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -12787,30 +12786,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -12818,9 +12811,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -12829,12 +12828,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Query Montoya API",
@@ -12851,8 +12851,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Searches the Montoya API source for interfaces and method signatures.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -12891,7 +12891,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -12912,30 +12911,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -12943,9 +12936,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -12954,12 +12953,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Register Fuzz Payload File",
@@ -12976,8 +12976,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Selects or registers a fuzz payload list.",
    "deterministicTier": "ALWAYS_ESCALATE"
@@ -13004,7 +13004,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -13070,30 +13069,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -13101,9 +13094,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -13112,12 +13111,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Remove from Scope",
@@ -13134,8 +13134,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Removes URL prefixes from the target scope to stop testing them."
   }
@@ -13162,7 +13162,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -13180,30 +13179,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -13211,9 +13204,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -13222,12 +13221,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Render HTML in Browser",
@@ -13244,8 +13244,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Hosts HTML and returns a link that opens it in Burp's browser.",
    "deterministicTier": "ALWAYS_ESCALATE"
@@ -13269,7 +13269,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -13287,30 +13286,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -13318,9 +13311,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -13329,12 +13328,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Resume Task",
@@ -13351,8 +13351,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Resumes a paused crawl, audit, or Intruder task from where it left off.",
    "net.portswigger.burp/previewResourceUri": "burp://preview/resume_scan_task{?task_id}",
@@ -13382,7 +13382,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -13408,30 +13407,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -13439,9 +13432,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -13450,12 +13449,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Resume Task Execution Engine",
@@ -13472,8 +13472,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Resumes the whole task execution engine so all work runs again."
   }
@@ -13606,7 +13606,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -13675,30 +13674,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -13706,9 +13699,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -13717,12 +13716,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Run Custom Script",
@@ -13739,8 +13739,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ESCALATE",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Writes and runs ad-hoc Montoya/Bambda Java code immediately.",
    "deterministicTier": "ALWAYS_ESCALATE",
@@ -13900,7 +13900,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -13946,30 +13945,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -13977,9 +13970,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -13988,12 +13987,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Run HTTP Workflow",
@@ -14010,8 +14010,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Runs a sequence of dependent HTTP requests."
   }
@@ -14050,7 +14050,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -14119,30 +14118,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -14150,9 +14143,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -14161,12 +14160,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Run Skill Script",
@@ -14183,8 +14183,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Runs a script supplied by an active skill.",
    "deterministicTier": "ALWAYS_ALLOW",
@@ -14225,7 +14225,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -14276,30 +14275,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -14307,9 +14300,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -14318,12 +14317,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Scan Reflections",
@@ -14340,8 +14340,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Builds a reflection matrix for captured parameters."
   }
@@ -14430,7 +14430,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -14529,30 +14528,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -14560,9 +14553,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -14571,12 +14570,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Search Dataset",
@@ -14595,8 +14595,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Searches, filters, and sorts the rows of any dataset like a table.",
    "deterministicTier": "ALWAYS_ALLOW",
@@ -14665,7 +14665,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -14718,30 +14717,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -14749,9 +14742,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -14760,12 +14759,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Search HTTP Messages",
@@ -14784,8 +14784,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Greps the requests and responses you sent or fetched for a keyword, token, or string.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -14905,7 +14905,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -15042,30 +15041,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -15073,9 +15066,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -15084,12 +15083,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Send Request",
@@ -15107,8 +15107,8 @@
    ],
    "net.portswigger.burp/planSafety": "UNSPECIFIED",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Sends a single HTTP request to the target and returns the response.",
    "net.portswigger.burp/previewResourceUri": "burp://preview/send_request{?spec}"
@@ -15147,7 +15147,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -15208,30 +15207,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -15239,9 +15232,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -15250,12 +15249,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Send To",
@@ -15272,8 +15272,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Copies captured messages into another Burp tool.",
    "deterministicTier": "ALWAYS_ALLOW",
@@ -15321,7 +15321,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -15418,30 +15417,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -15449,9 +15442,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -15460,12 +15459,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Send WebSocket Message",
@@ -15482,8 +15482,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Sends a WebSocket frame and optionally waits for a reply."
   }
@@ -15507,7 +15507,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -15521,30 +15520,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -15552,9 +15545,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -15563,12 +15562,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Spawn sub-session (internal)",
@@ -15583,8 +15583,8 @@
    "groups": [],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    }
   }
  },
@@ -15610,7 +15610,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -15636,30 +15635,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -15667,9 +15660,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -15678,12 +15677,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Stop Watch",
@@ -15700,8 +15700,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Stops a running watch.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -15754,7 +15754,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -15789,30 +15788,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -15820,9 +15813,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -15831,12 +15830,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Summarize Attack Surface",
@@ -15853,8 +15853,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Summarizes captured endpoints and parameters.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -15901,7 +15901,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -15960,30 +15959,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -15991,9 +15984,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -16002,12 +16001,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Summarize Dataset",
@@ -16026,8 +16026,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Breaks a dataset down into counts and distributions.",
    "deterministicTier": "ALWAYS_ALLOW",
@@ -16076,7 +16076,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -16108,30 +16107,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -16139,9 +16132,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -16150,12 +16149,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Test Authorization Matrix",
@@ -16172,8 +16172,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Compares access and responses across roles and resources."
   }
@@ -16222,7 +16222,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -16287,30 +16286,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -16318,9 +16311,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -16329,12 +16328,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Test Race Condition",
@@ -16351,8 +16351,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Tests for repeated success under concurrent requests.",
    "net.portswigger.burp/artifactResources": [
@@ -16415,7 +16415,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -16454,30 +16453,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -16485,9 +16478,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -16496,12 +16495,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Transform Data",
@@ -16518,8 +16518,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Filters, selects and groups dataset rows.",
    "deterministicTier": "ALWAYS_ALLOW"
@@ -16610,7 +16610,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -16654,30 +16653,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -16685,9 +16678,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -16696,12 +16695,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Update Script",
@@ -16718,8 +16718,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Edits and recompiles an existing script.",
    "net.portswigger.burp/artifactResources": [
@@ -16793,7 +16793,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -16815,30 +16814,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -16846,9 +16839,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -16857,12 +16856,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Verify Issue",
@@ -16879,8 +16879,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_REJECT",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Completes a review of an Issue, recording the conclusion reached.",
    "net.portswigger.burp/artifactResources": [
@@ -16924,7 +16924,6 @@
    "additionalProperties": false
   },
   "outputSchema": {
-   "type": "object",
    "anyOf": [
     {
      "type": "object",
@@ -16971,30 +16970,24 @@
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "error": {
        "type": "string"
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "error"
      ]
     },
     {
-     "type": "object",
+     "additionalProperties": false,
      "properties": {
       "hakawai_result_offload": {
-       "type": "object",
+       "additionalProperties": false,
        "properties": {
         "reference": {
-         "type": "string"
-        },
-        "original_bytes": {
-         "type": "integer"
-        },
-        "sha256": {
          "type": "string"
         },
         "version": {
@@ -17002,9 +16995,15 @@
           1
          ],
          "type": "integer"
+        },
+        "sha256": {
+         "type": "string"
+        },
+        "original_bytes": {
+         "type": "integer"
         }
        },
-       "additionalProperties": false,
+       "type": "object",
        "required": [
         "version",
         "reference",
@@ -17013,12 +17012,13 @@
        ]
       }
      },
-     "additionalProperties": false,
+     "type": "object",
      "required": [
       "hakawai_result_offload"
      ]
     }
-   ]
+   ],
+   "type": "object"
   },
   "annotations": {
    "title": "Watch",
@@ -17035,8 +17035,8 @@
    ],
    "net.portswigger.burp/planSafety": "ALWAYS_ALLOW",
    "executionContract": {
-    "schemaVersion": 1,
-    "requirement": "NONE"
+    "requirement": "NONE",
+    "schemaVersion": 1
    },
    "net.portswigger.burp/shortDescription": "Records new items as they appear in a Burp source such as the sitemap and tells you when there are new ones.",
    "deterministicTier": "ALWAYS_ALLOW"

@@ -202,7 +202,7 @@ AT 面板就是驱动页仪表盘，每 45s 自刷新。页面文件在 `web/`�
 ├── lib/slf4j-simple.jar   ← Burp 启动日志依赖(主 jar 无自带 slf4j 绑定, 此即唯一绑定)
 ├── patch/burp/agentic/    ← Zhs 公钥替换 shadow 类(.java+.class)
 ├── analysis/              ← tools/(逆向工具箱: rt单入口+rt_mcp(MCP入口)+jarfind cfr; 调试: Dump* ZZ a(II)池解码 cdp bridge_test parallel_test)
-│                             evidence/(javap证据 + 54工具schema捕获 atlab_tools.json)
+│                             evidence/(javap证据 + 101工具schema捕获 atlab_tools.json)
 │                             docs/(官方文档, 纯文本)
 └── logs/                  ← 全部运行日志(不入库)
 ```
@@ -228,7 +228,7 @@ Burp 重启：正常关窗退出时组件已随退出钩子自动全停，token 
   ④ 断线重连后出生任务全冻 = ② 再次卡 true（重连不自动复位）——**复发处置（终版）**：run_custom_script 全堆 BFS 找 `burp.Zl0k`（`Zd90` 实现类）实例，逐个反射调 `ZV(false)` → 新生任务立即复活；已冻旧任务不抢救（状态机卡发射前，无 API 可回拉），重启清。
   反汇编证据：`analysis/evidence/javap/` 共 24 份——队列族 Zw3j/Ztz6/Zm0e/Zudm/Zb4p，发射链族 Zvqi/Zvba/Zwbn/Zuuk/Zvjf/Zvpq/Zvp5/Znp 等
   11.1 对应：冷启动 born-paused 已由开机自愈接管（见「11.1 引擎接线机制」）
-- **browser 家族 5 工具（11.1 实测）**：`browser_start` 内嵌浏览器会话 spawn 稳定 IOException——内嵌浏览器本体活着，驱动页心跳就是它发的；根因未逆向。inspect/interact/script/capture 连带受阻；navigate/allow_origin/close 状态守卫优雅降级。
+- **browser 家族（11.1 实测，2026-12-01 全解）**：两层机制全解，8 工具实弹全通。层 1 是会话租约授权——浏览器工具前置要求远程租约，伪云 `/claim` 分支按协议回租约 JSON，browser_start 正常开会话。层 2 是 jvm_hosts DNS 盲区——AT 浏览器是纯拦截型，页面加载全靠 Burp JVM 服务端代抓，而 JVM 域名解析只走 jvm_hosts 且无 DNS 回落；jvm_hosts 外的域名导航永不提交，标签页停在非豁免初始页，会话绑定操作按当前页 URL 校验抛 refusal。让浏览器真看某站，先往 jvm_hosts 补该域，下次启动重生成会洗掉；IP 字面量 URL 天然可用。browser_close 只关标签，chromium 进程树退出非确定性：残留树只杀 user-data-dir 含 `\burp\browser\data\` 的，`burp*.tmp` 树是仪表盘本体，永不杀。机理全档见 PRINCIPLES.md §11.3。
 - **Collaborator 交互不可达（11.1 实测）**：create/poll/inspect 三件协议级通过，但 jvm_hosts 无 DNS 回落，引擎解析不到 oastify 轮询域名。hosts 无通配符，逐 payload 子域补条目也不够——轮询主机名未知。交互永不达。
 - **update_script**：多行脚本以字面 `\n`（反斜杠+n）到达引擎，需单行 workaround 或经 run_custom_script 的 `source` 正常传多行
 - **edit_scan_config**：patch 时会丢 `description` 字段（重建时未回填）
