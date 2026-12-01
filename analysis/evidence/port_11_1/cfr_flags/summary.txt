@@ -1,0 +1,9 @@
+Summary for E:/tools/BurpSuite V2026.11.1/burpsuite_pro.jar
+Decompiled with CFR 0.152
+
+
+burp.agentic.Zna
+----------------------------
+
+<clinit>()
+  Unable to fully structure code

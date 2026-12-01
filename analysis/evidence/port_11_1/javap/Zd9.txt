@@ -1,0 +1,85 @@
+final class burp.agentic.Zd9 extends com.google.inject.Zz {
+  private final burp.Zcqa ZM;
+
+  burp.agentic.Zd9(burp.Zcqa);
+    Code:
+       0: aload_0
+       1: invokespecial #31                 // Method com/google/inject/Zz."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #84                 // Field ZM:Lburp/Zcqa;
+       9: return
+
+  protected void configure();
+    Code:
+       0: aload_0
+       1: new           #64                 // class burp/agentic/Zdl
+       4: dup
+       5: invokespecial #101                // Method burp/agentic/Zdl."<init>":()V
+       8: invokevirtual #47                 // Method ZC:(Lcom/google/inject/Zt;)V
+      11: aload_0
+      12: new           #92                 // class burp/agentic/Zde
+      15: dup
+      16: invokespecial #30                 // Method burp/agentic/Zde."<init>":()V
+      19: invokevirtual #47                 // Method ZC:(Lcom/google/inject/Zt;)V
+      22: aload_0
+      23: new           #99                 // class burp/agentic/Zdq
+      26: dup
+      27: invokespecial #100                // Method burp/agentic/Zdq."<init>":()V
+      30: invokevirtual #47                 // Method ZC:(Lcom/google/inject/Zt;)V
+      33: aload_0
+      34: new           #16                 // class burp/agentic/Zdz
+      37: dup
+      38: invokespecial #80                 // Method burp/agentic/Zdz."<init>":()V
+      41: invokevirtual #47                 // Method ZC:(Lcom/google/inject/Zt;)V
+      44: aload_0
+      45: aload_0
+      46: invokevirtual #39                 // Method ZI:()Lcom/google/inject/Zt;
+      49: invokevirtual #47                 // Method ZC:(Lcom/google/inject/Zt;)V
+      52: aload_0
+      53: new           #98                 // class burp/agentic/Zdk
+      56: dup
+      57: invokespecial #38                 // Method burp/agentic/Zdk."<init>":()V
+      60: invokevirtual #47                 // Method ZC:(Lcom/google/inject/Zt;)V
+      63: aload_0
+      64: ldc           #2                  // class burp/agentic/tool/BurpProduct
+      66: invokevirtual #62                 // Method Zb:(Ljava/lang/Class;)Lcom/google/inject/binder/Zw;
+      69: aload_0
+      70: invokevirtual #46                 // Method ZF:()Lburp/agentic/tool/BurpProduct;
+      73: invokeinterface #7,  2            // InterfaceMethod com/google/inject/binder/Zw.ZD:(Ljava/lang/Object;)V
+      78: aload_0
+      79: invokevirtual #58                 // Method Za:()Lcom/google/inject/Zc;
+      82: ldc           #1                  // class burp/Zcpg
+      84: invokestatic  #22                 // Method com/google/inject/multibindings/Zi.Zr:(Lcom/google/inject/Zc;Ljava/lang/Class;)Lcom/google/inject/multibindings/Zi;
+      87: invokevirtual #61                 // Method com/google/inject/multibindings/Zi.Zv:()Lcom/google/inject/binder/Zc;
+      90: ldc           #3                  // class burp/agentic/Zu2
+      92: invokeinterface #17,  2           // InterfaceMethod com/google/inject/binder/Zc.Zi:(Ljava/lang/Class;)Lcom/google/inject/binder/Zg;
+      97: pop
+      98: return
+
+  private burp.agentic.tool.BurpProduct ZF();
+    Code:
+       0: aload_0
+       1: getfield      #84                 // Field ZM:Lburp/Zcqa;
+       4: getstatic     #90                 // Field burp/Zcqa.EXECUTION_MODE_ENTERPRISE_AGENT:Lburp/Zcqa;
+       7: if_acmpne     16
+      10: getstatic     #35                 // Field burp/agentic/tool/BurpProduct.DAST:Lburp/agentic/tool/BurpProduct;
+      13: goto          19
+      16: getstatic     #60                 // Field burp/agentic/tool/BurpProduct.PRO:Lburp/agentic/tool/BurpProduct;
+      19: areturn
+
+  private com.google.inject.Zt ZI();
+    Code:
+       0: aload_0
+       1: getfield      #84                 // Field ZM:Lburp/Zcqa;
+       4: getstatic     #90                 // Field burp/Zcqa.EXECUTION_MODE_ENTERPRISE_AGENT:Lburp/Zcqa;
+       7: if_acmpne     20
+      10: new           #87                 // class burp/agentic/Zdr
+      13: dup
+      14: invokespecial #34                 // Method burp/agentic/Zdr."<init>":()V
+      17: goto          27
+      20: new           #18                 // class burp/agentic/Zdi
+      23: dup
+      24: invokespecial #19                 // Method burp/agentic/Zdi."<init>":()V
+      27: areturn
+}

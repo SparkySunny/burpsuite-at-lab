@@ -2,7 +2,7 @@
 
 > 本文件 = 逆向结论的完整档案：Burp AT 云端协议、面板内嵌代理、引擎内部结构、故障机理。
 > README 讲"怎么用 / 怎么修"，本文件讲"为什么成立"。
-> 内部类名均为 **V2026.7.2 混淆名**，换版本需重对（重生成法见 §10）；反汇编全档 `analysis/evidence/javap/`（24 份）；官方 AT 文档 `analysis/docs/`。
+> 内部类名均为 **V2026.7.2 混淆名**（11.1 名映射见 §11），换版本需重对（重生成法见 §10）；反汇编全档 `analysis/evidence/javap/`（24 份）+ `analysis/evidence/port_11_1/javap/`（11.1 认证链 11 份）；官方 AT 文档 `analysis/docs/`。
 
 ## 1 架构与信任链
 
@@ -120,3 +120,30 @@ Claude Code 从 9090 桥接入：桥把 `tools/call` 包装成引擎信封下发
 - jarfind.py（analysis/tools/）：类常量池 UTF8 子串搜索 = 引用关系 xref（引用类必带被引用类名 UTF8）
 - CFR（analysis/tools/cfr.jar，Java 反编译器）：`jar xf <burp安装目录>/burpsuite_pro.jar burp/<类>.class` 抽单类 → `java -jar cfr.jar burp/<类>.class` 直接吐 Java 源码（混淆名保留，控制流一眼清）。快读用 CFR，定案回 javap（反编译器在 finally/synthetic 边角上会错，字节码才是权威）
 - 分析流程：xref 定引用者 → CFR 快读结构 → javap 定案方法体 → run_custom_script 反射活读验证（§9 剪枝铁律）
+
+## 11 2026.11.1 移植（名映射与新机制）
+
+本目录对应 11.1。握手材料、信封格式、nonce 环、面板 CSP、脚本沙箱与 §2–§5/§9 全部不变；差异如下。
+
+### 11.1 类名映射（7.2 → 11.1）
+
+| 职责 | 7.2 | 11.1 |
+|---|---|---|
+| 网关公钥提供者（shadow 目标） | `Zr2` | `Zhs`（`Zd9.ZI` Pro 分支 → `Zdi.Zb` 绑定；原类信 4-key SPKI 轮换集，shadow 走原始 32B 键） |
+| 认证握手响应头构建 / 校验 | `Zch` / `Zrf` | `Zvi`（构建）/ `Zip`（校验） |
+| 握手材料前缀常量类 | `Zi7.Zd` | `Zsq.ZT`（值同为 `burp-ai-handshake-v1`） |
+| 验签链 | `Zch/Zrf/Zi7/Zzx` | `Zvi → Zip → Zd4(Zig, Zpu)` |
+| SSE 响应回显请求 nonce | 回显 `X-Burp-Auth-Nonce` | 不回显（`Zku` 只认 4 个认证头） |
+| 额度探针头抽取链 | `Zf4.Zt → Zj6h.ZF → Zuae` | 同链（11.1 未重扫，OPEN `wire_protocol_delta.md (d)1`） |
+
+### 11.2 新机制
+
+- **无状态 MCP（2026-07-28）**：initialize 链已死（发 initialize 只回 -32601）；引导 = 直发 `tools/list`；云侧每个 json-rpc 请求的 `params._meta` 必带 `io.modelcontextprotocol/protocolVersion` + `/clientCapabilities`（缺 → -32602）；11.1 无 ping 方法（发了只刷 -32601），90s 看门狗按原始 chunk 计——keepalive 注释块每秒喂狗即足。
+- **引擎网络闸门**：出站连接拒回环/anylocal/linklocal（`Z_ua`；严版 `Zuvc` 另封 site-local+ULA），判定在 TCP 之前——系统 hosts 把引擎域指 127.0.0.1 即触发 ~800 世代/秒自旋 + 面板 404。修复 = jvm_hosts（`-Djdk.net.hosts.file`，每次 Burp 启动生成，三域 → 本机 CGNAT 100.64/10）+ 伪云同监听（判别 `cgnat_addrs` 从 atlab.py 导入，单一实现，永不漂移）。
+- **jdk.net.hosts.file 本性**：全 JVM 替换式解析器，**无 DNS 回落**——域外主机一律 `Unable to resolve host`；hosts 无通配符。引擎要出站真实域名必须逐主机补条目（会被下次启动重生成洗掉）。
+- **回环 443 焊死坑**：`do_handshake_on_connect=True`（默认）时 TLS 握手跑在 accept() = serve_forever 线程上，一条哑客户端（本机代理连接池）即焊死监听器 → backlog 满 → 后续连接全拒（netstat 仍 LISTENING 的假象）。修 = 懒握手 + jvm_hosts 全域走 CGNAT。
+- **开机 born-paused**：11.1 冷启动全局任务引擎 state=paused（V20 家族病重现）；伪云开机自愈 = 首个可用 nonce 到手即云侧下发 `resume_task_execution_engine`（云侧即 MCP client；幂等 no-op 无害）。
+- **Linux 无 CGNAT 案例（2026-12-01 Kali 真机定案）**：无 Tailscale 的虚拟机没有任何 100.64/10 地址时——`spawn_cloud` 的同一 sudo 内先在 `lo` 补 `100.64.0.1/32`（grep 守卫幂等；/32 只在本机路由表，不出网卡）再 nohup 起云，一次密码两步特权。`cgnat_addrs()` 三来源：主机名解析 ∪ UDP 路由探测 ∪ **Linux 接口扫描（`ip -o -4 addr show`）**——前两者都看不见只存在于接口上的地址，而那正是此类机器唯一的 CGNAT 地址。100.64/10 非回环且非 site-local，过全部闸门变体（`Z_ua` 与严版 `Zuvc` 都放行）。实弹：云四路监听含 `100.64.0.1:443`，jvm_hosts 三域指向，引擎从 100.64.0.1 来源拨线 ACCEPT。
+- **依赖上下文分装（ensure_deps）**：Linux 云以 root 跑 443，root 的 python 看不到调用用户的 `~/.local` 用户 site——用户级 pip 装完 root 云照样 ModuleNotFoundError。故 `setup` 先在用户态跑（装用户级，供守护/用户组件），提权后 root 态再跑（root 上下文装系统级）。Debian 系 PEP 668 的两种变体（`--user` / `--break-system-packages`）都有。Windows 同解释器无此分叉。
+- **sudo 密码与 tty（Linux 实机语义）**：`spawn_cloud` 的 sudo 密码提示落调用方终端；无 tty 的 ssh 需 `ssh -tt`，且密码须在 sudo 关回显（termios TCSAFLUSH）**之后**送入——提前送入的行会被冲掉（实测卡死）。Burp 关窗退出钩子用 `sudo -n`——无 tty 时杀不动 root 云，云留存无害。
+- **工具面**：54 → 101（browser_login 被 PRODUCT_POLICY 压制）。

@@ -12,6 +12,7 @@ import json
 import os
 import shlex
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -23,6 +24,11 @@ CLOUD_LOG = os.path.join(LOGS, 'fake_cloud_stdout.log')
 DAEMON_LOG = os.path.join(LOGS, 'auto_bind_stdout.log')
 BURP_LOG = os.path.join(LOGS, 'burp_console.log')
 DOMAINS = ['ai.portswigger.net', 'login.portswigger.com', 'login.portswigger.net']
+# Fallback CGNAT address for Linux machines with none (a VM without Tailscale):
+# spawn_cloud's sudo adds it to lo (a local /32 -- nothing leaves the machine).
+# 100.64/10 is non-loopback AND non-site-local per Java InetAddress, so it passes
+# both 11.1 engine gate variants (cgnat_addrs documents the gate).
+CGNAT_LO_ADDR = '100.64.0.1'
 
 WIN = os.name == 'nt'
 LINUX = sys.platform.startswith('linux')
@@ -79,8 +85,29 @@ def spawn_bg(cmd, log=None, env=None):
             f.close()
 
 
+def trim_log(path, cap=32 * 1024 * 1024, keep=2 * 1024 * 1024):
+    """Cap an append-mode log: over cap, keep only the last keep bytes.
+    Crash evidence is the recent tail; deep history lives in analysis/evidence/.
+    Best effort -- a root-owned log (Linux cloud) may refuse, then it is skipped."""
+    try:
+        size = os.path.getsize(path)
+        if size <= cap:
+            return
+        with open(path, 'rb') as f:
+            f.seek(size - keep)
+            tail = f.read()
+        with open(path, 'wb') as f:
+            f.write(('[trimmed at startup, kept last %dMB]\n' % (keep // 1048576)).encode() + tail)
+    except OSError:
+        pass
+
+
 def spawn_py(script, log):
-    """Spawn a lab python component (cloud / daemon) in the background."""
+    """Spawn a lab python component (cloud / daemon) in the background.
+    Trim the capture log first: append-mode capture grows forever (an error
+    storm can print tracebacks for hours), and only the recent tail is
+    evidence -- the component is down here by definition, the file is free."""
+    trim_log(log)
     # Windows: force UTF-8 child stdio -- cp936 pipes mojibake crash logs.
     env = dict(os.environ, PYTHONIOENCODING='utf-8') if WIN else None
     spawn_bg([sys.executable, '-u', script], log, env=env)
@@ -93,8 +120,15 @@ def spawn_cloud():
         # no terminal to ask on -- so root-up happens inside sudo, nohup-detached.
         os.makedirs(LOGS, exist_ok=True)
         open(CLOUD_LOG, 'ab').close()  # pre-touch as this user: root only appends
-        inner = 'cd %s && nohup %s -u fake_cloud.py >> %s 2>&1 &' % (
-            shlex.quote(LAB), shlex.quote(sys.executable), shlex.quote(CLOUD_LOG))
+        pre = ''
+        if not cgnat_addrs():
+            # No CGNAT address (a VM without Tailscale): create one inside the
+            # SAME sudo session -- one password, two privileged steps. Idempotent:
+            # the grep guard skips the add when the address already exists.
+            pre = ("ip -o -4 addr show | grep -q ' %s/' || "
+                   "ip addr add %s/32 dev lo; " % (CGNAT_LO_ADDR, CGNAT_LO_ADDR))
+        inner = 'cd %s && %snohup %s -u fake_cloud.py >> %s 2>&1 &' % (
+            shlex.quote(LAB), pre, shlex.quote(sys.executable), shlex.quote(CLOUD_LOG))
         subprocess.call(['sudo', 'sh', '-c', inner])
     else:  # Windows / macOS: no privileged port, plain detached spawn
         spawn_py(os.path.join(LAB, 'fake_cloud.py'), CLOUD_LOG)
@@ -372,7 +406,11 @@ def trust_system_ca():
 
 
 def trust_jre_ca():
-    # Same keytool call on every OS; the alias delete makes re-runs clean.
+    # The alias delete makes re-runs clean. keytool access to the cacerts
+    # file differs by bundled JRE age: newer keytools (Burp 2026.11.1) REFUSE
+    # "-keystore <cacerts path>" and demand the "-cacerts" convenience
+    # option; older keytools (Burp 2026.7.2) do not know "-cacerts" and need
+    # the explicit path. Try -cacerts first, fall back for old keytools.
     kt = os.path.join(INSTALL, 'jre', 'bin', 'keytool.exe' if WIN else 'keytool')
     cacerts = os.path.join(INSTALL, 'jre', 'lib', 'security', 'cacerts')
     if not os.path.isfile(kt):
@@ -380,11 +418,15 @@ def trust_jre_ca():
         say('setup', 'this folder must sit inside the Burp Suite install dir (next to burpsuite_pro.jar).')
         sys.exit(1)
     ca = os.path.join(LAB, 'certs', 'ca.pem')
-    subprocess.call([kt, '-delete', '-alias', 'atlab-ca', '-keystore', cacerts,
-                     '-storepass', 'changeit'],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    subprocess.call([kt, '-importcert', '-noprompt', '-alias', 'atlab-ca', '-file', ca,
-                     '-keystore', cacerts, '-storepass', 'changeit'])
+    for mode in (['-cacerts'], ['-keystore', cacerts]):
+        subprocess.call([kt, '-delete', '-alias', 'atlab-ca'] + mode +
+                        ['-storepass', 'changeit'],
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        rc = subprocess.call([kt, '-importcert', '-noprompt', '-alias', 'atlab-ca',
+                               '-file', ca] + mode + ['-storepass', 'changeit'])
+        if rc == 0:
+            return
+    say('setup', 'FAIL: could not import the CA into the bundled JRE cacerts (both keytool modes failed).')
 
 
 def _is_admin_win():
@@ -408,7 +450,69 @@ def _elevate_win():
     sys.exit(0)
 
 
+def _dep_check():
+    """True when both hard imports (cryptography, websocket) resolve."""
+    try:
+        import cryptography  # noqa: F401
+        import websocket  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+def ensure_deps():
+    """The two hard python deps, checked and -- if missing -- pip-installed:
+    keeps first-time setup one action on every platform. Context matters:
+    the USER pass installs at user level (daemon + user-run components), the
+    ELEVATED re-run installs at system level -- the Linux cloud runs as root
+    (443), and root does not see ~/.local user site-packages, so a user-level
+    install alone would crash the root cloud on import."""
+    if _dep_check():
+        say('setup', 'python deps: cryptography + websocket-client present.')
+        return
+    req = os.path.join(LAB, 'requirements.txt')
+    if WIN:
+        tries = [[sys.executable, '-m', 'pip', 'install', '-r', req]]
+    elif os.geteuid() == 0:
+        # Root context: system-wide -- this is what the root cloud imports.
+        tries = [[sys.executable, '-m', 'pip', 'install', '-r', req],
+                 [sys.executable, '-m', 'pip', 'install',
+                  '--break-system-packages', '-r', req]]
+    else:
+        # Debian-family pythons (Kali in) are PEP 668 externally-managed:
+        # plain user installs are refused; --break-system-packages is the way.
+        tries = [[sys.executable, '-m', 'pip', 'install', '--user', '-r', req],
+                 [sys.executable, '-m', 'pip', 'install', '--user',
+                  '--break-system-packages', '-r', req]]
+    for cmd in tries:
+        try:
+            rc = subprocess.call(cmd)
+        except OSError as exc:
+            say('setup', 'pip not runnable: %s' % exc)
+            break
+        if rc == 0 and _dep_check():
+            say('setup', 'python deps: installed.')
+            return
+    say('setup', 'FAIL: python deps not installed. Manual, then re-run setup:')
+    say('setup', '  %s -m pip install -r requirements.txt' % sys.executable)
+    if not WIN:
+        say('setup', '  or: sudo apt install python3-cryptography python3-websocket')
+
+
 def cmd_setup():
+    # One-click order: fail fast on a misplaced folder, then the deps at their
+    # own context level, only then the privileged hosts/CA work.
+    jar = os.path.join(INSTALL, 'burpsuite_pro.jar')
+    if not os.path.isfile(jar):
+        say('setup', 'FAIL: burpsuite_pro.jar not found at %s' % jar)
+        say('setup', 'this folder must sit inside the Burp Suite install dir (next to burpsuite_pro.jar).')
+        if WIN:
+            try:
+                input('\n[setup] press Enter to close ...')
+            except EOFError:
+                pass
+        sys.exit(1)
+    ensure_deps()
     if WIN:
         if not _is_admin_win():
             say('setup', 'admin rights needed, requesting UAC ...')
@@ -424,13 +528,87 @@ def cmd_setup():
     say('setup', 'CA: Burp bundled JRE cacerts ...')
     trust_jre_ca()
     say('setup', 'done. System proxy note: with clash etc., bypass *.portswigger.net *.portswigger.com *.internal.')
-    say('setup', 'python deps: pip install -r requirements.txt')
     say('setup', 'daily start: atlab.py start (start_atlab.bat / start_atlab.sh)')
     if WIN:
         try:
             input('\n[setup] press Enter to close ...')
         except EOFError:
             pass
+
+
+def cgnat_addrs():
+    """Local CGNAT (100.64/10, e.g. Tailscale) addresses: non-loopback -- passes
+    the Burp 11.1 engine network gate (Z_ua/Zuvc reject loopback/anylocal/
+    linklocal; the stricter variant also site-local + ULA) -- yet not routable
+    on the LAN, so binding there adds no exposure."""
+    ips = set()
+    try:
+        ips.update(socket.gethostbyname_ex(socket.gethostname())[2])
+    except OSError:
+        pass
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            # Tailscale MagicDNS: a UDP connect only picks the route, sends nothing
+            s.connect(('100.100.100.100', 53))
+            ips.add(s.getsockname()[0])
+        finally:
+            s.close()
+    except OSError:
+        pass
+    if LINUX:
+        # Third source on Linux: interface addresses. Hostname resolution and the
+        # route probe both miss an address that only exists on an interface (e.g.
+        # CGNAT_LO_ADDR added to lo by spawn_cloud's sudo) -- on a VM without
+        # Tailscale that is the only CGNAT address there is.
+        try:
+            addr_out = subprocess.run(['ip', '-o', '-4', 'addr', 'show'],
+                                       capture_output=True, timeout=5
+                                       ).stdout.decode('utf-8', 'replace')
+            for line in addr_out.splitlines():
+                parts = line.split()
+                if len(parts) >= 4 and parts[2] == 'inet':
+                    ips.add(parts[3].split('/')[0])
+        except Exception:
+            pass
+    out = []
+    for ip in ips:
+        p = ip.split('.')
+        try:
+            if len(p) == 4 and int(p[0]) == 100 and 64 <= int(p[1]) <= 127:
+                out.append(ip)
+        except ValueError:
+            pass
+    return sorted(set(out))
+
+
+def write_jvm_hosts():
+    """Generate LAB/jvm_hosts for -Djdk.net.hosts.file: point every portswigger
+    domain at a local CGNAT address. The 11.1 engine gate rejects loopback
+    destinations (system hosts pointing ai at 127.0.0.1 makes the engine spin
+    ~800/s), and the JVM-level override replaces the system hosts for this
+    process only -- no admin edit needed. The gate only guards the engine's
+    ai.* connection, but routing login.* to the same address keeps every path
+    off the loopback 443 bind (which local proxy connection pools that never
+    complete a TLS handshake can wedge permanently).
+    Returns the JVM property string, or '' when no CGNAT address exists."""
+    ai_addr = os.environ.get('ATLAB_AI_ADDR', '').strip() or (cgnat_addrs() or [''])[0]
+    if not ai_addr:
+        say('burp', 'WARN: no local CGNAT address found -- the 11.1 engine gate '
+                    'will reject the loopback fake cloud. Install/start Tailscale, '
+                    'set ATLAB_AI_ADDR, or (Linux) start the cloud once first: '
+                    'atlab.py start adds a local CGNAT address to lo.')
+        return ''
+    path = os.path.join(LAB, 'jvm_hosts')
+    try:
+        with open(path, 'w') as f:
+            f.write('# generated by atlab.py on every Burp launch -- jdk.net.hosts.file\n')
+            for dom in DOMAINS:
+                f.write('%s %s\n' % (ai_addr, dom))
+    except OSError as e:
+        say('burp', 'WARN: jvm_hosts write failed (%s) -- engine stays on loopback.' % e)
+        return ''
+    return '-Djdk.net.hosts.file=' + path
 
 
 def cmd_burp():
@@ -445,25 +623,25 @@ def cmd_burp():
         except OSError:
             pass
         sys.exit(1)
-    # Main jar name differs by official package: burpsuite_pro.jar (Windows
-    # installers), burpsuite.jar (Linux/macOS packages).
-    jar = next((n for n in ('burpsuite_pro.jar', 'burpsuite.jar')
-                if os.path.isfile(os.path.join(INSTALL, n))), None)
-    if not jar:
-        say('burp', 'FAIL: main jar not found in %s (burpsuite_pro.jar / burpsuite.jar)' % INSTALL)
-        sys.exit(1)
     # os.pathsep digests the one real classpath difference: ';' on Windows, ':' elsewhere.
     cp = os.pathsep.join([os.path.join(LAB, 'patch'),
-                          os.path.join(INSTALL, jar),
+                          os.path.join(INSTALL, 'burpsuite_pro.jar'),
                           os.path.join(LAB, 'lib', 'slf4j-simple.jar')])
     extra = os.environ.get('JAVA_EXTRA', '')
     extra = extra.split() if WIN else shlex.split(extra)  # cmd vs sh word-splitting
+    hosts_prop = write_jvm_hosts()
     cmd = ([java, '-XX:+UseG1GC', '-XX:+UseStringDeduplication',
             '-XX:+IgnoreUnrecognizedVMOptions', '-XX:MaxRAMPercentage=50'] + extra +
+           ([hosts_prop] if hosts_prop else []) +
            ['--add-opens=java.desktop/javax.swing=ALL-UNNAMED',
             '--add-opens=java.base/java.lang=ALL-UNNAMED',
             '-Dfile.encoding=UTF-8', '-noverify', '--enable-native-access=ALL-UNNAMED',
             '-Dorg.slf4j.simpleLogger.defaultLogLevel=trace',
+            # 11.1 engine-side MCP reconnect chain has a built-in System.err telemetry
+            # tap (Zqf), gated by burp.agentic.mcp.debug; without it, hundreds of failed
+            # reconnects per second leave no log at all (mandatory for SSE
+            # disconnect-storm diagnosis).
+            '-Dburp.agentic.mcp.debug=true',
             '-cp', cp, 'burp.StartBurp',
             '--project-file=%s' % os.path.join(LAB, 'lab_project.burp'),
             '--disable-auto-update'])

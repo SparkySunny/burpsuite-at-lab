@@ -1,0 +1,79 @@
+Summary for E:/tools/BurpSuite V2026.11.1/burpsuite_pro.jar
+Decompiled with CFR 0.152
+
+
+burp.agentic.tool.BurpProduct
+----------------------------
+
+<clinit>()
+  Unable to fully structure code
+
+
+burp.agentic.tool.ExecutionContract$Lifecycle
+----------------------------
+
+<clinit>()
+  Unable to fully structure code
+
+
+burp.agentic.tool.ExecutionContract$Requirement
+----------------------------
+
+<clinit>()
+  Unable to fully structure code
+
+
+burp.agentic.tool.ExecutionContract
+----------------------------
+
+<clinit>()
+  Unable to fully structure code
+
+
+burp.agentic.tool.McpBurpTool$Builder
+----------------------------
+
+<clinit>()
+  Unable to fully structure code
+
+
+burp.agentic.tool.McpBurpTool
+----------------------------
+
+<clinit>()
+  Unable to fully structure code
+
+
+burp.agentic.tool.ProductAvailability
+----------------------------
+
+<clinit>()
+  Unable to fully structure code
+
+
+burp.agentic.tool.TaskStatus
+----------------------------
+
+<clinit>()
+  Unable to fully structure code
+
+
+burp.agentic.tool.ToolGroup
+----------------------------
+
+<clinit>()
+  Unable to fully structure code
+
+
+burp.agentic.tool.Withholding
+----------------------------
+
+<clinit>()
+  Unable to fully structure code
+
+
+burp.agentic.tool.WithholdingReason
+----------------------------
+
+<clinit>()
+  Unable to fully structure code

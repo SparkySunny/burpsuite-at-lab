@@ -1,0 +1,25 @@
+Summary for E:\tools\BurpSuite V2026.11.1\burpsuite_pro.jar
+Decompiled with CFR 0.152
+
+
+burp.agentic.Za3
+----------------------------
+
+<clinit>()
+  Unable to fully structure code
+
+
+burp.agentic.Zo8
+----------------------------
+
+<clinit>()
+  Unable to fully structure code
+
+
+burp.agentic.Zvm
+----------------------------
+
+ZH(burp.Zjre java.lang.String byte[] )
+  Loose catch block
+<clinit>()
+  Unable to fully structure code

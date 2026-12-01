@@ -10,6 +10,7 @@ import glob
 import json
 import os
 import socket
+import sys
 import tempfile
 import time
 import urllib.request
@@ -23,7 +24,10 @@ os.makedirs(os.path.join(HERE, 'logs'), exist_ok=True)
 
 def log(msg):
     line = time.strftime('[%Y-%m-%d %H:%M:%S] ') + msg
-    print(line, flush=True)
+    # 只在真终端 print: 后台拉起时 stdout 被捕获进第二份文件 = 每行双写;
+    # 捕获文件从此只收崩溃 traceback
+    if sys.stdout.isatty():
+        print(line, flush=True)
     with open(LOG, 'a', encoding='utf-8') as f:
         f.write(line + '\n')
 

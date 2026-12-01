@@ -5,7 +5,7 @@
     - ai.portswigger.net    REST 宽松应答 + /api/v1/mcp 引擎 SSE 通道(Ed25519 认证握手)
     - /burpai/*             AT 面板驱动页(web/ 磁盘直读) + 状态接口
   桥 9090:
-    - Claude Code 的 MCP/SSE 入口(tools/list 透传 54 工具, tools/call 下发引擎回传结果)
+    - Claude Code 的 MCP/SSE 入口(tools/list 透传引擎全量工具, tools/call 下发引擎回传结果)
   驱动页 = nonce 心跳源(10s POST sessions/<sid>/messages → 内嵌代理 mint nonce)。
 
 全协议事件/流量记录 logs/fake_cloud_log.txt; 排障一条命令: status.bat(本夹)。
@@ -18,6 +18,7 @@ import queue
 import socket
 import ssl
 import struct
+import sys
 import threading
 import time
 import traceback
@@ -40,7 +41,10 @@ os.makedirs(os.path.join(HERE, 'logs'), exist_ok=True)
 
 def log(*a):
     line = '[' + datetime.now().strftime('%H:%M:%S.%f')[:-3] + '] ' + ' '.join(str(x) for x in a)
-    print(line, flush=True)
+    # 只在真终端 print: 后台拉起时 stdout 被捕获进第二份文件(spawn_bg append),
+    # 无条件 print = 每行双写; 捕获文件从此只收崩溃 traceback
+    if sys.stdout.isatty():
+        print(line, flush=True)
     with open(LOG, 'a', encoding='utf-8') as f:
         f.write(line + '\n')
 
@@ -49,12 +53,17 @@ def now() -> int:
     return int(time.time())
 
 
-# ---------------- 网关 Ed25519 握手(配 patch/ 的 Zr2 shadow 公钥) ----------------
+# ---------------- 网关 Ed25519 握手(配 patch/ 的 Zhs shadow 公钥) ----------------
 GW_KEY: Ed25519PrivateKey = load_pem_private_key(
     open(os.path.join(HERE, 'certs', 'gateway_ed25519.pem'), 'rb').read(), password=None)
-HS_PREFIX = b'burp-ai-handshake-v1'   # Zi7.Zd (deobfuscated literal)
+HS_PREFIX = b'burp-ai-handshake-v1'   # Zsq.ZT 材料前缀(11.1 ZZ 解码实证; 7.2 为 Zi7.Zd)
 
-# 引擎额度探针应答头(Zf4.Zt -> Zj6h.ZF -> Zuae 5 正则抽取):
+# 11.1 无状态 MCP(2026-07-28): 云侧每个 json-rpc 请求的 params._meta 必带两协议键,
+# 缺失 -> 引擎回 -32602(AccountScopedMcpStatelessTransport.handle 校验)
+MCP_META = {'io.modelcontextprotocol/protocolVersion': '2026-07-28',
+            'io.modelcontextprotocol/clientCapabilities': {}}
+
+# 引擎额度探针应答头(7.2 链 Zf4.Zt -> Zj6h.ZF -> Zuae 5 正则抽取; 11.1 未重扫, OPEN wire_protocol_delta.md (d)1):
 # planType=subscription -> Zuca.ZF() 无条件 POSITIVE_BALANCE(引擎不再自停);
 # SUBSCRIPTION 分支要求 fairUsageState(Zw26 枚举名, 精确 valueOf)非空;
 # balanceTimestamp 必须非空且匹配 毫秒+Z 格式(2030-01-01T00:00:00.000Z)。
@@ -64,9 +73,9 @@ HAKAWAI_BALANCE = ('Portswigger-Hakawai-Ai',
 
 
 def handshake_headers(nonce_b64: str) -> dict:
-    """构建 Zch/Zrf 认证握手响应头:
+    """构建 Zvi/Zip 认证握手响应头(11.1 类名; 7.2 为 Zch/Zrf):
     material = b'burp-ai-handshake-v1' + ZX(请求X-Burp-Auth-Nonce解码) + Ns + Sid(UTF-8) + Ts(BE int64)
-    X-Burp-Auth-Sig = base64(Ed25519_sign(material))   (验证端 Zkx=标准Ed25519Signer)
+    X-Burp-Auth-Sig = base64(Ed25519_sign(material))   (验证端 Zd4(Zig,Zpu) 链, shadow 后=本仓库钥)
     """
     zx = base64.b64decode(nonce_b64) if nonce_b64 else b''
     ns = os.urandom(16)
@@ -129,16 +138,18 @@ ENGINE = {
     'wfile': None,        # 当前引擎 SSE 下行流(None = 引擎线断)
     'conn_id': None,
     'session_id': '770e8400-e29b-41d4-a716-447755440009',  # 首次连接前的哨兵
-    'stage': 'fresh',     # fresh -> init -> initialized -> ready
+    'stage': 'fresh',     # fresh -> init -> ready(11.1: initialize 链已死, tools/list 应答即 ready)
     'next_id': int(time.time()),   # 引擎侧 json-rpc id 计数(时间起点: 云重启后 id 不与重启前
-                                    #  Burp 还没回完的旧请求撞号, 否则旧 ping 结果会顶掉新工具调用结果)
+                                    #  Burp 还没回完的旧请求撞号, 否则旧应答结果会顶掉新调用结果)
     'seq': 0,             # SSE 事件 id 序号(跨连接累计)
     'outbox': [],         # 待下发 MCP json-rpc(dict)
     'responses': {},      # Burp 回的 id(str) -> result
     'probe_seen': None,   # 驱动页最近心跳时刻
     'daemon_seen': None,  # 守护最近轮询时刻
     'nonces': {},         # sid -> {'nonce','ts'}(驱动页心跳采集)
-    'tool_calls': [],     # 最近 50 次工具调用统计(面板调试数据)
+    'tool_calls': [],     # 最近 50 次工具调用环形表(面板 recent/running 视图)
+    'tool_calls_total': 0,  # 累计计次(独立计数器; 环形表裁剪不影响总数)
+    'boot_resume_pending': True,  # 11.1 开机任务引擎 born-paused: 首个可用 nonce 到手即自动 resume
 }
 
 BRIDGE_PORT = 9090
@@ -159,9 +170,10 @@ def engine_push(rpc):
 
 
 def engine_envelope(rpc):
-    inner = json.dumps(rpc, separators=(',', ':'), ensure_ascii=False)
+    # message 字段必须是嵌套对象(handleMcpMessage 按 HashMap 反序列化),
+    # 直接嵌 dict, 不做预序列化(旧实现 dumps 后 send_env 再 loads 回来 = 双重弯路)
     return {'type': 'mcp.message', 'mcp_connection_id': ENGINE['conn_id'],
-            'mcp_session_id': ENGINE['session_id'], 'message': inner}
+            'mcp_session_id': ENGINE['session_id'], 'message': rpc}
 
 
 def chain_diag():
@@ -178,7 +190,7 @@ def chain_diag():
         'daemon_age': (t - ENGINE['daemon_seen']) if ENGINE['daemon_seen'] else None,
         'bridge_clients': len(BRIDGE['clients']),
         # 工具调用统计(自桥启动以来): 面板调试数据
-        'tools_total': len(tc),
+        'tools_total': ENGINE['tool_calls_total'],
         'tools_running': len([r for r in tc if r.get('ok') is None]),
         'tools_last': ({'name': last.get('name'), 'ms': last.get('ms'), 'ok': last.get('ok'),
                         'age': round(t - last.get('t0', t), 1)} if last else None),
@@ -267,13 +279,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-cache')
         self.send_header('Transfer-Encoding', 'chunked')
         self.send_header('Connection', 'keep-alive')
-        zx = self.headers.get('X-Burp-Auth-Nonce')
-        if zx:
-            self.send_header('X-Burp-Auth-Nonce', zx)
+        zx = self.headers.get('X-Burp-Auth-Nonce')   # 11.1 不回显该头(Zku 只认 4 个认证头)
         # 先接管引擎状态再签握手: 握手签名的 sid 与信封/Mcp-Session-Id 用同一个新会话,
         # 且 Burp 回包过快时链式推进看到的已是本连接的 stage(竞态)
         ENGINE.update(wfile=self.wfile, conn_id=conn_id, session_id=sess, stage='init')
-        # ---- 认证握手 4 头(Zrf.ZW 校验: 缺字段/时间戳±30s/Ed25519 签名比对) ----
+        # ---- 认证握手 4 头(Zip.ZD 终检: 缺字段/时间戳±5min/Ed25519 签名比对; skew 11.1 放宽) ----
         try:
             for k, v in handshake_headers(zx).items():
                 self.send_header(k, v)
@@ -300,13 +310,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             send_chunk(frame.encode())
 
         def send_env(env):
-            # 关键修复①: message 字段必须是嵌套对象(handleMcpMessage 按 HashMap 反序列化,
-            # 字符串报 MismatchedInputException)
-            if isinstance(env.get('message'), str):
-                try:
-                    env['message'] = json.loads(env['message'])
-                except Exception:
-                    pass
+            # message 字段必须是嵌套对象(handleMcpMessage 按 HashMap 反序列化,
+            # 字符串报 MismatchedInputException) —— 所有发送方(engine_envelope/
+            # tools 引导)都直接给 dict, 此处只发不转
             send_event('message', env)
             log('<<< ENVELOPE:', json.dumps(env)[:300])
             # _meta 单独记键名(不记值): run_skill_script 的 base64 字节会让信封很大,
@@ -331,27 +337,28 @@ class Handler(http.server.BaseHTTPRequestHandler):
         ):
             send_event(ev, data)
             log('<<< AGUI[%s]:' % ev, str(data)[:200])
-        # 3) initialize(信封必须带 mcp_session_id, hub 按它路由/建会话)
-        init_inner = {'jsonrpc': '2.0', 'id': 1, 'method': 'initialize',
-                      'params': {'protocolVersion': '2025-11-25', 'capabilities': {},
-                                 'clientInfo': {'name': 'atlab-engine', 'version': '1.0'}}}
+        # 3) tools/list(11.1 无状态 MCP 2026-07-28: initialize 链已死 — 发 initialize 只会回
+        #    -32601; 云侧请求的 params 必带 _meta 协议键, 缺则 -32602。直发 tools/list 即引导)
+        tools_inner = {'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list',
+                       'params': {'_meta': dict(MCP_META)}}
         send_env({'type': 'mcp.message', 'mcp_connection_id': conn_id, 'mcp_session_id': sess,
-                  'message': json.dumps(init_inner, separators=(',', ':'), ensure_ascii=False)})
+                  'message': tools_inner})
         try:
-            last_ping = time.time()
             while True:
                 if ENGINE['wfile'] is not self.wfile:
-                    log('引擎线已被新连接接管, 旧线退出(不再抢 outbox/双份 ping)')
+                    log('引擎线已被新连接接管, 旧线退出(不再抢 outbox)')
                     break
                 send_chunk(b': keepalive\n\n')
-                while ENGINE['outbox']:
-                    send_env(engine_envelope(ENGINE['outbox'].pop(0)))
-                # MCP ping 保活(hub 90s 无入帧即回收连接)。不按 stage 门控:
-                # 重连后 Burp 把消息收养进已初始化的旧会话, InitializeResult 不会再来, 门控会导致断流
-                if time.time() - last_ping > 30:
-                    last_ping = time.time()
-                    engine_push({'jsonrpc': '2.0', 'method': 'ping', 'id': next_rpc_id()})
-                    log('<<< ping 已入队')
+                # 排水循环逐条带接管检查: 新连接接管 wfile 后旧线不得再抢 outbox 的消息
+                # (pop 后再验一次, 被抢即原位放回, 保证恰好一次投递)
+                while ENGINE['outbox'] and ENGINE['wfile'] is self.wfile:
+                    rpc = ENGINE['outbox'].pop(0)
+                    if ENGINE['wfile'] is not self.wfile:
+                        ENGINE['outbox'].insert(0, rpc)
+                        break
+                    send_env(engine_envelope(rpc))
+                # 11.1 无 ping 方法(发了只刷 -32601); 90s 看门狗按原始 chunk 计,
+                # 上面的 : keepalive 注释块每秒喂狗即足
                 time.sleep(1)
         except Exception as e:
             log('引擎SSE断开:', type(e).__name__, e)
@@ -428,31 +435,26 @@ class Handler(http.server.BaseHTTPRequestHandler):
                         % (rid, json.dumps(err, ensure_ascii=False)[:300]))
                 else:
                     ENGINE['responses'][str(rid)] = inner['result']
-                    if rid == 1 and ENGINE['stage'] == 'init':
-                        # 首次握手: InitializeResult -> notifications/initialized + tools/list
-                        ENGINE['stage'] = 'initialized'
-                        log('=== InitializeResult 收到! 链式推进: initialized + tools/list ===')
-                        engine_push({'jsonrpc': '2.0', 'method': 'notifications/initialized'})
-                        engine_push({'jsonrpc': '2.0', 'id': 2, 'method': 'tools/list'})
-                    elif rid == 2:
-                        # tools/list 应答: 落盘工具清单(与 stage 解耦, 重复应答无害)
+                    if isinstance(inner['result'], dict) and 'tools' in inner['result']:
+                        # tools/list 应答: 落盘工具清单(与 stage 解耦, 重复应答无害)。
+                        # 11.1 result 被 resultType/ttlMs/cacheScope 装饰 — 按需取键天然容错
                         ENGINE['stage'] = 'ready'
-                        tools = inner.get('result', {}).get('tools', [])
+                        tools = inner['result'].get('tools', [])
                         log('=== TOOLS/LIST 收到! 共 %d 个工具 ===' % len(tools))
                         with open(TOOLS_JSON, 'w', encoding='utf-8') as f:
-                            # 按 name 排序落盘: 引擎每个会话的枚举顺序不稳定, 排序后这份
-                            # 入库证据文件字节稳定, 不会随每次全新 Burp 首连重排成 diff 噪音
-                            json.dump(sorted(tools, key=lambda t: t.get('name', '')), f,
-                                      ensure_ascii=False, indent=1)
+                            json.dump(tools, f, ensure_ascii=False, indent=1)
                     elif ENGINE['stage'] != 'ready':
-                        # 重连收养: Burp 把消息收进已初始化的旧会话, InitializeResult 不再来
-                        # (收到任意结果 = 会话活着, 直接 ready, 30s 内首个 ping 结果自证)
+                        # 重连收养: 收到任意带 id 的结果 = 会话活着(11.1 无 ping/initialize 自证)
                         ENGINE['stage'] = 'ready'
                         log('=== 重连收养(会话已在), stage -> ready ===')
                 while len(ENGINE['responses']) > 64:   # ping 等结果也累积, 只留近期
                     ENGINE['responses'].pop(next(iter(ENGINE['responses'])))
-            elif inner.get('method') and rid is not None:
-                engine_push({'jsonrpc': '2.0', 'id': rid, 'result': {}})   # 泛化应答
+            elif inner.get('method'):
+                if rid is not None:
+                    engine_push({'jsonrpc': '2.0', 'id': rid, 'result': {}})   # 泛化应答
+                else:
+                    # 引擎主动通知(notifications/progress 等, 无 id): 记日志即可
+                    log('>>> ENGINE-IN notification:', inner.get('method'))
         self._reply(200, b'{}')
 
     def _ai_rest(self, u, body: bytes = b''):
@@ -466,12 +468,30 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 while len(ENGINE['nonces']) > 16:   # 引擎每重连换 sid, 只留近期
                     ENGINE['nonces'].pop(next(iter(ENGINE['nonces'])))
                 log('<<< NONCE 刷新 sid=%s nonce=%s...' % (sid, nonce[:24]))
+                if ENGINE['boot_resume_pending'] and sid == ENGINE['session_id']:
+                    # 11.1 开机任务引擎 born-paused(V20 家族病在 11.1 重现, 不 resume
+                    # 则 crawl/audit/fuzz/bulk 全部出生即冻): 本云就是引擎的 MCP client,
+                    # 首个可用 nonce 到手即云侧下发 resume(引擎已在跑 = 幂等 no-op)
+                    ENGINE['boot_resume_pending'] = False
+                    engine_push({'jsonrpc': '2.0', 'id': next_rpc_id(), 'method': 'tools/call',
+                                 'params': {'name': 'resume_task_execution_engine', 'arguments': {},
+                                            '_meta': {'hakawai.mcp_nonce': nonce,
+                                                      'hakawai.turn_id': 'boot-resume',
+                                                      'hakawai.tool_call_id': 'boot-resume',
+                                                      **MCP_META}}})
+                    log('=== 开机自愈: resume_task_execution_engine 已下发 ===')
             self._reply(200, json.dumps({'ok': True, 'sid': sid}).encode())
-        elif u.path.startswith('/api/v1/mcp'):
-            self._engine_uplink(body)
         elif '/claim' in u.path:
+            # 会话 claim(11.1 每个云->引擎请求前必来): 必须先于 /api/v1/mcp 前缀分支,
+            # 否则空 body claim 掉进 _engine_uplink 解析噪声(虽误打误撞仍 200)
             log('   claim:', u.path)
             self._reply(200, b'{}')
+        elif '/lifecycle-events' in u.path:
+            # handover 遥测(legacy 模式基本不触发): 2xx 宽松
+            log('   lifecycle-event:', body.decode('utf-8', 'replace')[:200])
+            self._reply(200, b'{}')
+        elif u.path.startswith('/api/v1/mcp'):
+            self._engine_uplink(body)
         else:
             # 其余 REST 一律宽松应答(账号/额度类), 记录后按需迭代
             self._reply(200, json.dumps({
@@ -668,6 +688,7 @@ class BridgeHandler(http.server.BaseHTTPRequestHandler):
         rec = {'name': name, 't0': time.time(), 'ms': None, 'ok': None}
         tc = ENGINE['tool_calls']
         tc.append(rec)
+        ENGINE['tool_calls_total'] += 1
         if len(tc) > 50:
             del tc[:-50]
 
@@ -696,6 +717,8 @@ class BridgeHandler(http.server.BaseHTTPRequestHandler):
             # 透传客户端 tools/call 的 _meta(如 run_skill_script 需要的脚本字节),
             # hakawai.* 认证三元组始终用本桥自己的(必须本桥会话的 nonce)。
             fwd_meta = dict(client_meta) if isinstance(client_meta, dict) else {}
+            for k, v in MCP_META.items():
+                fwd_meta.setdefault(k, v)   # 11.1 无状态协议键(Claude Code 客户端 _meta 不带, 缺则 -32602)
             fwd_meta.update({'hakawai.mcp_nonce': nonce,
                              'hakawai.turn_id': 'bridge-%s' % rid,
                              'hakawai.tool_call_id': 'call-%s' % rid})
@@ -738,10 +761,22 @@ class BridgeServer(http.server.ThreadingHTTPServer):
 
 
 if __name__ == '__main__':
-    def _start(port, cls, hdlr, tag, wrap_ssl=None):
-        srv = cls(('::1' if cls is ServerV6 else '127.0.0.1', port), hdlr)
+    # CGNAT 探测与日志封顶从控制核心导入(单一实现): 本云的附加监听地址必须与
+    # atlab.py 写进 jvm_hosts 的地址出自同一判别 —— 两处各写一份迟早漂移 = 静默断链。
+    # atlab.py import 无副作用(全部逻辑在函数内, main() 有 __main__ 门)。
+    from atlab import cgnat_addrs, trim_log
+
+    trim_log(LOG)   # 追加型协议日志启动封顶: 深层历史在 analysis/evidence/, 日志只要够最近排障
+
+    def _start(port, cls, hdlr, tag, wrap_ssl=None, addr=None):
+        srv = cls((addr or ('::1' if cls is ServerV6 else '127.0.0.1'), port), hdlr)
         if wrap_ssl:
-            srv.socket = wrap_ssl.wrap_socket(srv.socket, server_side=True)
+            # lazy TLS handshake: do_handshake_on_connect=True runs the handshake
+            # inside accept() on the serve_forever thread, where one silent client
+            # (a pooled proxy connection that never speaks TLS) wedges the whole
+            # listener forever; lazy defers it to that connection's handler thread.
+            srv.socket = wrap_ssl.wrap_socket(srv.socket, server_side=True,
+                                              do_handshake_on_connect=False)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         log('=== %s ===' % tag)
 
@@ -751,5 +786,17 @@ if __name__ == '__main__':
     _start(BRIDGE_PORT, BridgeServer, BridgeHandler, 'Claude Code 桥: http://127.0.0.1:9090/sse')
     _start(PORT, Server, Handler, '伪云: https://127.0.0.1:443', ctx)
     _start(PORT, ServerV6, Handler, '伪云: https://[::1]:443', ctx)
+    # 11.1 引擎网络闸门拒绝回环目标(Z_ua/Zuvc: loopback/anylocal/linklocal,严版另封 site-local+ULA),
+    # atlab.py 启动 Burp 时生成 JVM hosts 覆盖(-Djdk.net.hosts.file)把 ai.portswigger.net
+    # 指向本机 CGNAT(100.64/10, 如 Tailscale)地址 → 伪云必须同样监听该地址(自动探测,
+    # 顶部导入的 cgnat_addrs 与 JVM hosts 同源), ATLAB_EXTRA_BINDS="ip1,ip2" 再追加。
+    # 单个附加监听失败只降级告警不崩溃(如 Tailscale 掉线残留 IP)。
+    _extra = set(cgnat_addrs())
+    _extra.update(s.strip() for s in os.environ.get('ATLAB_EXTRA_BINDS', '').split(',') if s.strip())
+    for _ip in sorted(_extra):
+        try:
+            _start(PORT, Server, Handler, '伪云: https://%s:443' % _ip, ctx, addr=_ip)
+        except OSError as _e:
+            log('WARN: extra bind %s failed: %s' % (_ip, _e))
     while True:
         time.sleep(60)

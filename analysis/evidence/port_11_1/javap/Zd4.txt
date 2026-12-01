@@ -1,0 +1,96 @@
+public class burp.agentic.Zd4 {
+  private final burp.agentic.Zig ZU;
+
+  private final burp.agentic.Zpu Ze;
+
+  private volatile org.bouncycastle.crypto.params.Ed25519PublicKeyParameters ZB;
+
+  burp.agentic.Zd4(burp.agentic.Zig, burp.agentic.Zpu);
+    Code:
+       0: aload_0
+       1: invokespecial #51                 // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #50                 // Field ZU:Lburp/agentic/Zig;
+       9: aload_0
+      10: aload_2
+      11: putfield      #68                 // Field Ze:Lburp/agentic/Zpu;
+      14: return
+
+  boolean Zq(byte[], byte[]);
+    Code:
+       0: invokestatic  #29                 // Method burp/agentic/Zku.ZV:()[I
+       3: aload_0
+       4: getfield      #50                 // Field ZU:Lburp/agentic/Zig;
+       7: invokeinterface #53,  1           // InterfaceMethod burp/agentic/Zig.Zj:()Ljava/util/List;
+      12: astore        4
+      14: aload_0
+      15: getfield      #96                 // Field ZB:Lorg/bouncycastle/crypto/params/Ed25519PublicKeyParameters;
+      18: astore        5
+      20: astore_3
+      21: aload         5
+      23: ifnull        52
+      26: aload         5
+      28: aload         4
+      30: invokestatic  #42                 // Method Zf:(Lorg/bouncycastle/crypto/params/Ed25519PublicKeyParameters;Ljava/util/List;)Z
+      33: ifeq          52
+      36: aload_0
+      37: getfield      #68                 // Field Ze:Lburp/agentic/Zpu;
+      40: aload         5
+      42: aload_1
+      43: aload_2
+      44: invokevirtual #47                 // Method burp/agentic/Zpu.Zb:(Lorg/bouncycastle/crypto/params/Ed25519PublicKeyParameters;[B[B)Z
+      47: ifeq          52
+      50: iconst_1
+      51: ireturn
+      52: aload         4
+      54: invokeinterface #74,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+      59: astore        6
+      61: aload         6
+      63: invokeinterface #7,  1            // InterfaceMethod java/util/Iterator.hasNext:()Z
+      68: ifeq          116
+      71: aload         6
+      73: invokeinterface #82,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      78: checkcast     #89                 // class org/bouncycastle/crypto/params/Ed25519PublicKeyParameters
+      81: astore        7
+      83: aload         7
+      85: aload         5
+      87: if_acmpeq     112
+      90: aload_0
+      91: getfield      #68                 // Field Ze:Lburp/agentic/Zpu;
+      94: aload         7
+      96: aload_1
+      97: aload_2
+      98: invokevirtual #47                 // Method burp/agentic/Zpu.Zb:(Lorg/bouncycastle/crypto/params/Ed25519PublicKeyParameters;[B[B)Z
+     101: ifeq          112
+     104: aload_0
+     105: aload         7
+     107: putfield      #96                 // Field ZB:Lorg/bouncycastle/crypto/params/Ed25519PublicKeyParameters;
+     110: iconst_1
+     111: ireturn
+     112: aload_3
+     113: ifnull        61
+     116: aload_0
+     117: aconst_null
+     118: putfield      #96                 // Field ZB:Lorg/bouncycastle/crypto/params/Ed25519PublicKeyParameters;
+     121: iconst_0
+     122: ireturn
+
+  private static boolean Zf(org.bouncycastle.crypto.params.Ed25519PublicKeyParameters, java.util.List<org.bouncycastle.crypto.params.Ed25519PublicKeyParameters>);
+    Code:
+       0: aload_1
+       1: invokeinterface #94,  1           // InterfaceMethod java/util/List.stream:()Ljava/util/stream/Stream;
+       6: aload_0
+       7: invokedynamic #27,  0             // InvokeDynamic #0:test:(Lorg/bouncycastle/crypto/params/Ed25519PublicKeyParameters;)Ljava/util/function/Predicate;
+      12: invokeinterface #36,  2           // InterfaceMethod java/util/stream/Stream.anyMatch:(Ljava/util/function/Predicate;)Z
+      17: ireturn
+
+  private static boolean lambda$isPinned$0(org.bouncycastle.crypto.params.Ed25519PublicKeyParameters, org.bouncycastle.crypto.params.Ed25519PublicKeyParameters);
+    Code:
+       0: aload_1
+       1: invokevirtual #70                 // Method org/bouncycastle/crypto/params/Ed25519PublicKeyParameters.getEncoded:()[B
+       4: aload_0
+       5: invokevirtual #70                 // Method org/bouncycastle/crypto/params/Ed25519PublicKeyParameters.getEncoded:()[B
+       8: invokestatic  #28                 // Method java/util/Arrays.equals:([B[B)Z
+      11: ireturn
+}

@@ -1,0 +1,2 @@
+Summary for E:/tools/BurpSuite V2026.7.2/burpsuite_pro.jar
+Decompiled with CFR 0.152

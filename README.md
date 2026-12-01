@@ -1,12 +1,12 @@
 # AT Lab — Burp Suite AT 本地伪引擎实验室
 
-> **一句话：把 Burp Suite 的 AT（AI 工具层）整套云端伪造到本地，无正版账号的 Burp 也能用全部 54 个 AT 工具，由 Claude Code 当大脑通过 MCP 直接驱动。**
+> **一句话：把 Burp Suite 的 AT（AI 工具层）整套云端伪造到本地，无正版账号的 Burp 也能用全部 101 个 AT 工具，由 Claude Code 当大脑通过 MCP 直接驱动。**
 >
-> Local fake cloud for Burp Suite's Agentic Toolkit: no PortSwigger account needed — Claude Code drives all 54 AT tools (scan / crawl / audit / fuzz / custom scripts / …) over MCP.
+> Local fake cloud for Burp Suite's Agentic Toolkit: no PortSwigger account needed — Claude Code drives all 101 AT tools (scan / crawl / audit / fuzz / custom scripts / …) over MCP.
 
 ## 这是什么
 
-Burp AT 的官方架构是：本地 Burp 进程内跑一个 MCP server（暴露 54 个工具），真正的"大脑"是云端引擎 `ai.portswigger.net`（MCP client，OAuth 登录 + Ed25519 网关签名 + SSE 通道）。
+Burp AT 的官方架构是：本地 Burp 进程内跑一个 MCP server（暴露 101 个工具），真正的"大脑"是云端引擎 `ai.portswigger.net`（MCP client，OAuth 登录 + Ed25519 网关签名 + SSE 通道）。
 
 本项目在本地把整套云端伪造出来，让 Burp 把我们的本地进程当成官方云端：
 
@@ -15,7 +15,7 @@ Burp AT 的官方架构是：本地 Burp 进程内跑一个 MCP server（暴露 
 - **SSE 引擎通道** —— connection.accepted / AG-UI 会话事件 / MCP 信封，Burp 引擎按真实协议交互
 - **9090 MCP 桥** —— Claude Code 通过标准 MCP/SSE 直连，tools/call 透传到 Burp 进程内真实执行
 
-效果：在 Claude Code 会话里直接 `crawl` / `audit_requests` / `send_request` / `fuzz_request` / `run_custom_script` / Collaborator …… 54 个工具全部可用。
+效果：在 Claude Code 会话里直接 `crawl` / `audit_requests` / `send_request` / `fuzz_request` / `run_custom_script` / Collaborator …… 101 个工具全部可用。
 
 ## 架构（全链路已打通）
 
@@ -26,12 +26,12 @@ Claude Code (MCP client, sse 9090)
 fake_cloud.py BridgeHandler (127.0.0.1:9090)      ← .mcp.json 配 burp-at
    │  engine_push(tools/call + _meta.hakawai.mcp_nonce)
    ▼
-fake_cloud.py :443 (TLS 多SAN + Ed25519 握手签名)  ← ai.portswigger.net (hosts→本机)
+fake_cloud.py :443 (TLS 多SAN + Ed25519 握手签名)  ← ai.portswigger.net (jvm_hosts→本机 CGNAT)
    │  SSE 信封 {type:mcp.message, mcp_session_id, message:<嵌套JSON>}
    ▼
 Burp JVM (classpath shadow: patch/ 前置)
-   Zr2 替换类 → 返回我们的 Ed25519 公钥 (certs/gateway_ed25519.pem)
-   Zrf/Zch 认证握手 → 通过 → McpAsyncServer 54 工具真实执行
+   Zhs 替换类 → 返回我们的 Ed25519 公钥 (certs/gateway_ed25519.pem)
+   Zvi/Zip 认证握手 → 通过 → McpAsyncServer 101 工具真实执行
    │  响应 POST /api/v1/mcp (envelope → bridge 回传 Claude Code)
    ▼
 nonce 自动刷新环:
@@ -44,15 +44,29 @@ nonce 自动刷新环:
 ## 环境要求
 
 - 平台三选一：**Windows x64 / Linux x64（Debian 系，Kali 在内） / macOS**（Apple Silicon 主流，Intel 同套免费搭车——本工程不区分架构）；日常命令对应 `.bat` / `sh *.sh`
-- Burp Suite Professional **V2026.7.2**（自带 `jre/`，三平台原生包都有；主 jar 名按平台包自动解析——Windows 装 `burpsuite_pro.jar`，Linux/macOS 官方包 `burpsuite.jar`）。**仅此版本**：2026.11.1 已实测不兼容（混淆名全图重排，shadow 类失配，见"已知边界"）
-- Python 3.8+，`pip3 install -r requirements.txt`（cryptography、websocket-client）
+- Burp Suite Professional **V2026.11.1**（自带 `jre/`，三平台原生包都有；本目录即 11.1 移植版——7.2 版协议知识全档在 PRINCIPLES.md，类名随版本变，重对法见其 §10/§11）
+- Python 3.8+（cryptography、websocket-client——`setup` 首步自动检查，缺了自动 pip 补装，无需手动）
 - Linux 注意：443 是特权端口——云以 sudo 起 root（`atlab.py start` 时密码提示落当前终端，一次）；macOS（10.14+）/Windows 无此限制
+- 需要一个本机 CGNAT 地址（100.64/10，如 Tailscale）或设 `ATLAB_AI_ADDR`——11.1 引擎闸门拒回环，伪云必须监听非回环的本机地址（见下节）。**Linux 没有 CGNAT 地址时（如没装 Tailscale 的虚拟机）无需人工**：`atlab.py start` 起云的同一 sudo 里自动在 `lo` 上补一个本机 /32 CGNAT 地址（`100.64.0.1`，只在本机路由，不出网卡），`cgnat_addrs()` 的接口扫描自动发现并让云与 jvm_hosts 用上它
 
-## 首次配置（克隆后跑一次）
+## 11.1 引擎接线机制（本目录对应 V2026.11.1）
 
-1. **放置**：把本文件夹放进 Burp 安装目录内（与 `burpsuite_pro.jar` 同级），**文件夹名任意**（克隆成什么名都行）。所有脚本按自身位置定位（`%~dp0`），换机器、换路径、换文件夹名都不用改任何东西。
-2. **管理员运行 `setup_env.bat`**（自动 UAC 提权，幂等可重跑）：
-   - hosts 写三条：`ai.portswigger.net` / `login.portswigger.com` / `login.portswigger.net` → `::1`
+11.1 引擎出站新增网络闸门（拒回环/anylocal/linklocal 目标），接线从 7.2 的"系统 hosts 指回环"升级为**双轨**：
+
+- **浏览器轨（系统 hosts）**：面板 WebView / OAuth 流量按系统 hosts 解析到 `127.0.0.1`/`::1` → 伪云回环 443。系统 hosts 只由 `setup_env` 写入，日常不动。
+- **引擎轨（jvm_hosts + CGNAT）**：`atlab.py burp` 每次启动生成 `jvm_hosts` 并注入 `-Djdk.net.hosts.file=`，把三个 portswigger 域名指向本机 CGNAT 地址——非回环过闸门，且不可局域网路由。伪云以同一判别自动探测并同监听该地址（`ATLAB_EXTRA_BINDS="ip1,ip2"` 可追加）。
+- **懒 TLS 握手**：443 监听 `do_handshake_on_connect=False`——默认值时握手跑在 accept() 里，一条哑客户端（本机代理连接池）即焊死整个监听器。
+- **开机自愈**：11.1 冷启动任务引擎 born-paused——伪云在首个可用 nonce 到手时自动下发 `resume_task_execution_engine`（云侧即 MCP client，幂等 no-op 无害），crawl/audit/fuzz/bulk 不再需要手动解冻。
+- **Linux 无 CGNAT 自动补**：`atlab.py start` 起云的同一 sudo 里，探测不到 CGNAT 地址时先在 `lo` 上补 `100.64.0.1/32`（grep 守卫幂等，已存在则跳过）再 nohup 起云——一次密码两步特权。`cgnat_addrs()` 第三来源（Linux）= `ip -o -4 addr` 接口扫描：主机名解析和路由探测都看不见只存在于接口上的地址（虚拟机无 Tailscale 时那是唯一的 CGNAT 地址）。Windows 路径不经过任何这些分支。
+- **无状态 MCP（2026-07-28）**：initialize 链已死，直发 `tools/list` 即引导；云侧每个 json-rpc 请求的 `params._meta` 必带两个协议键（缺 → `-32602`）。
+- **注意**：`jdk.net.hosts.file` 是全 JVM 替换式解析器，**无 DNS 回落**、无通配符——引擎出站访问任何真实域名都要逐主机补 jvm_hosts 条目（Burp 每次启动由 atlab.py 重生成，手工追加会被洗掉）。
+
+## 首次配置（克隆后跑一次，一键）
+
+1. **放置**：把本文件夹放进 Burp 安装目录内（与 `burpsuite_pro.jar` 同级），**文件夹名任意**（克隆成什么名都行）。所有脚本按自身位置定位（`%~dp0`），换机器、换路径、换文件夹名都不用改任何东西。放错位置 `setup` 会立刻报 FAIL 并停在原地（不会闪退、不会做一半）。
+2. **双击 `setup_env.bat`**（自动 UAC 提权，幂等可重跑；Linux/macOS 对应 `sh setup_env.sh`——自提权 sudo，密码提示落当前终端，一次）。一条命令做完：
+   - python 依赖自动检查（缺则 pip 自动补装——Windows 一次；Linux 用户级先试、PPC 668（Debian 系）再 `--break-system-packages`，root 上下文装系统级——Linux 云以 root 跑 443，root 看不到 `~/.local`，用户级装完 root 云照样会 import 失败，所以上下文分开装）
+   - hosts 每域两条（`127.0.0.1` + `::1`）：`ai.portswigger.net` / `login.portswigger.com` / `login.portswigger.net` —— 这条只管浏览器轨（面板/OAuth WebView）；引擎轨另走 jvm_hosts（见「11.1 引擎接线机制」）
    - CA（`certs/ca.pem`）装入 Windows 用户根库 + 机器根库 + **Burp 自带 JRE 的 cacerts**（JVM 层兜底，管所有 Burp 出站 TLS）
    - Linux/macOS 对应：`sudo sh setup_env.sh`——hosts 双栈（127.0.0.1+::1）；CA 进系统库（Debian 系 `update-ca-certificates`、macOS `security add-trusted-cert`，RHEL 系见脚本内提示）+ 同一条 keytool 进 Burp 自带 JRE 的 cacerts
 3. **系统代理注意**：clash / v2ray 等开着系统代理时，WebView 流量会走代理绕过 hosts —— 加 proxy bypass：`*.portswigger.net`、`*.portswigger.com`、`*.internal`（或临时关代理）。
@@ -75,7 +89,7 @@ nonce 自动刷新环:
 
 本目录自带 `.mcp.json`（`burp-at` → `http://127.0.0.1:9090/sse`）：
 
-- 在本目录下启动 `claude` → 直接可用（54 工具）
+- 在本目录下启动 `claude` → 直接可用（101 工具）
 - 要在其他工作目录用 → 把 `.mcp.json` 复制过去：**该目录下所有新开的会话都会自动连上**（Linux/macOS：`command` 改 `python3`、路径用正斜杠）
 - 注意两点：会话启动那一刻桥必须在跑（桥刚重启过 → `/mcp` 重连即可）；工具调用需要 AT 面板开着（nonce 心跳源）
 
@@ -108,7 +122,7 @@ AT 面板 = 驱动页仪表盘（每 45s 自刷新）。页面文件在 `web/`�
 
 ## 手动分步（替代一键）
 
-1. `launch_burp_atlab.bat` — 单独启动 Burp（classpath: patch/ 最前 → Zr2 公钥替换）。
+1. `launch_burp_atlab.bat` — 单独启动 Burp（classpath: patch/ 最前 → Zhs 公钥替换）。
    需要个人附加 JVM 参数（如你自己的加载器）→ 写进同目录 `launch_extra.bat`（已被 .gitignore 排除），启动器存在即自动调用
 2. `python fake_cloud.py` — 伪云+桥
 3. `python auto_bind.py` — 自动绑定守护（可省略，手动 `analysis/tools/cdp.py` binding 也行）
@@ -142,7 +156,8 @@ AT 面板 = 驱动页仪表盘（每 45s 自刷新）。页面文件在 `web/`�
 （仓库根，文件夹名任意）/
 ├── PRINCIPLES.md          ← 原理档案(协议逆向+引擎内部+故障机理, 讲"为什么成立")
 ├── atlab.py               ← 控制核心(唯一逻辑实现: start/stop/status/restart/setup/burp
-│                             六子命令; 平台差异全部内部消化——隐藏脱管/sudo+nohup/os.pathsep)
+│                             六子命令; 平台差异全部内部消化——隐藏脱管/sudo+nohup/os.pathsep;
+│                             伪云从中导入 cgnat_addrs/trim_log = 单一实现, 监听地址与 jvm_hosts 永不漂移)
 ├── start_atlab.bat        ← 一键启动(云+守护+Burp)——atlab.py start 的薄壳, 下同
 ├── stop_lab.bat           ← 停全链(云+守护; Burp退出时由 atlab.py burp 退出钩子自动调用, 不留后台孤儿)
 ├── setup_env.bat          ← 首次配置(hosts+CA, 自动提权, 幂等)
@@ -159,9 +174,10 @@ AT 面板 = 驱动页仪表盘（每 45s 自刷新）。页面文件在 `web/`�
 ├── auto_bind.py           ← 自愈守护(引擎死→重绑, 驱动页死→拉活, 9091 单实例锁)
 ├── web/                   ← 面板驱动页(driver.html + driver.css + probe.js + theme.js, 磁盘直读, 改文件即部署)
 ├── lab_project.burp       ← 实验项目(运行数据, 不入库)
+├── jvm_hosts              ← (运行态生成)引擎域解析覆盖, 每次 Burp 启动重写, 不入库
 ├── certs/                 ← CA + TLS 服务器证书(多SAN) + 引擎 Ed25519 私钥(本地实验预生成)
-├── lib/slf4j-simple.jar   ← Burp 启动日志依赖
-├── patch/burp/agentic/    ← Zr2 公钥替换 shadow 类(.java+.class)
+├── lib/slf4j-simple.jar   ← Burp 启动日志依赖(burpsuite_pro.jar 无自带 slf4j 绑定, 此即唯一绑定)
+├── patch/burp/agentic/    ← Zhs 公钥替换 shadow 类(.java+.class)
 ├── analysis/              ← tools/(逆向工具箱: rt单入口+rt_mcp(MCP入口)+jarfind cfr; 调试: Dump* ZZ a(II)池解码 cdp bridge_test parallel_test)
 │                             evidence/(javap证据 + 54工具schema捕获 atlab_tools.json)
 │                             docs/(官方文档, 纯文本)
@@ -176,8 +192,7 @@ Burp 重启 → 正常关窗退出时组件已随退出钩子自动全停（toke
 
 ## 已知边界
 
-- **版本硬锁 2026.7.2**：patch shadow 对准的是该版本 `burp.agentic.Zr2` 的类形状（`implements Zsd`、`Zl() → List<Ed25519PublicKeyParameters>`）。2026.11.1 已实测：同名字重排成无关 Record 类（agentic 包 822→1445 个类）——**切勿把本目录放进其他版本的 Burp 安装目录跑 `start_atlab`**（shadow 会顶替错误的类，对应子系统当场 NoSuchMethodError）。要支持新版本 = 完整逆向移植：按 Ed25519 公钥/握手常量锚点重定位公钥类 → 重写重编译 shadow → 重验握手链、SSE 线协议、工具 schema
-- **Linux/macOS 侧验证等级**：控制核心 `atlab.py` 三平台同码（仅 Windows/Linux/macOS 小分派点），Windows 全链实弹已覆盖绝大多数逻辑；`*.sh` 薄壳语法级。**真机首跑待做**——待验清单：Burp 安装目录内 `jre/` 布局（`jre/bin/java` 可执行）、AT 面板 DevToolsActivePort 的临时目录 glob、macOS `security add-trusted-cert` 幂等重跑、Linux root 云 sudo 全链（起云密码提示落终端 + nohup 脱离、无终端退出钩子走 `sudo -n fuser` 告警路径）
+- **Linux/macOS 侧验证等级**：控制核心 `atlab.py` 三平台同码（仅 Windows/Linux/macOS 小分派点）。**Linux x64 真机首跑已全链实弹完成（2026-12-01，Kali 2026.3 x86_64，VMware）**：py_compile/sh 语法净；setup root 全程绿（hosts 6 条 + 系统库/JRE cacerts 双入库）；`start` 起链（无 Tailscale 虚拟机上 lo 自动补 CGNAT → 云四路监听含 100.64.0.1:443 → jvm_hosts 三域指向）；Burp 带 patch classpath 落 GUI；AT 面板开 + 登录后 `engine_alive=true stage=ready`、开机自愈下发且引擎 11ms 回 `changed:true`、nonce/probe/daemon 心跳全活、`analysis/tools/bridge_test.py` 经 VM 桥 101 工具 + `encode_decode` 真调用通过。真机确认的 Linux 行为：jre 布局同 Windows 期望；`DevToolsActivePort` 落 `/tmp/burp*.tmp/`（auto_bind glob 直接可用）；起云 sudo 密码提示落调用方终端——无 tty 的 ssh 里用 `ssh -tt`，且密码须在 sudo 关回显之后送入（提前送会被 termios 冲掉，延迟 ~5s 喂即可）；Burp 关窗退出钩子的 `sudo -n fuser` 在无 tty 时杀不动 root 云（告警路径，云留下无害——下次 `start` 报 already running，`sudo fuser -k 9090/tcp` 可手动清）。**macOS 仍为读证级**（同码分派点，未真机）；ensure_deps 的真装分支（pip 实装）在测试机上因依赖已存在而未实弹（检查分支已实弹）
 - token 持久化：正常关窗退出（WM_CLOSE）会存盘，重启免登录；强杀/崩溃则需重新登录（假 OAuth 一键秒过）
 - 面板 UI 本身仍是驱动页（协议层全通，UI 渲染层未复刻——对 MCP 驱动无影响）
 - 每次引擎重连换新 mcp_session_id（自动 initialize + nonce 10s 内跟上）
@@ -188,6 +203,9 @@ Burp 重启 → 正常关窗退出时组件已随退出钩子自动全停（toke
   ③ 引擎请求队列 `Zw3j` 暂停孤儿态（`ZX=false` 零工人，入队件永不执行）→ 反射 `Zx()` 按队列长度补开工人；
   ④ 断线重连后出生任务全冻 = ② 再次卡 true（重连不自动复位）——**复发处置（终版）**：run_custom_script 全堆 BFS 找 `burp.Zl0k`（`Zd90` 实现类）实例，逐个反射调 `ZV(false)` → 新生任务立即复活；已冻旧任务不抢救（状态机卡发射前，无 API 可回拉），重启清。
   反汇编证据：`analysis/evidence/javap/`（24 份：队列族 Zw3j/Ztz6/Zm0e/Zudm/Zb4p + 发射链族 Zvqi/Zvba/Zwbn/Zuuk/Zvjf/Zvpq/Zvp5/Znp 等）
+  11.1 对应：冷启动 born-paused 已由开机自愈接管（见「11.1 引擎接线机制」）
+- **browser 家族 5 工具（11.1 实测）**：`browser_start` 内嵌浏览器会话 spawn 稳定 IOException（内嵌浏览器本体活着——驱动页心跳即它发出；根因未逆向）；inspect/interact/script/capture 连带受阻；navigate/allow_origin/close 状态守卫优雅降级
+- **Collaborator 交互不可达（11.1 实测）**：create/poll/inspect 三件协议级通过，但 jvm_hosts 无 DNS 回落——引擎解析不到 oastify 轮询域名（hosts 无通配符，逐 payload 子域补条目也不够：轮询主机名未知），交互永不达
 - **update_script**：多行脚本以字面 `\n`（反斜杠+n）到达引擎，需单行 workaround 或经 run_custom_script 的 `source` 正常传多行
 - **edit_scan_config**：patch 时会丢 `description` 字段（重建时未回填）
 - **脚本沙箱**：`api.scanner()`、`api.burpSuite().version()` 等被引擎侧拦截（burp.Zu0c 抛错），为 PortSwigger 有意限制

@@ -1,0 +1,3 @@
+public interface burp.agentic.Zig {
+  public abstract java.util.List<org.bouncycastle.crypto.params.Ed25519PublicKeyParameters> Zj();
+}
