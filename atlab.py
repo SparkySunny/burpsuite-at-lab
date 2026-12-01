@@ -97,7 +97,7 @@ def trim_log(path, cap=32 * 1024 * 1024, keep=2 * 1024 * 1024):
             f.seek(size - keep)
             tail = f.read()
         with open(path, 'wb') as f:
-            f.write(('[trimmed at startup, kept last %dMB]\n' % (keep // 1048576)).encode() + tail)
+            f.write(('[log trimmed, kept last %dMB]\n' % (keep // 1048576)).encode() + tail)
     except OSError:
         pass
 

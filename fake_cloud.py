@@ -225,13 +225,19 @@ TOOL_HINTS = (
      '(no DNS fallback). Prefer an IP-literal URL.'),
     ('This session already owns a browser session. Close it before starting another.',
      'One browser session per MCP session: call browser_close, then browser_start again.'),
-    ("' was not delivered",
+    (("resource '", "' was not delivered"),
      "run_skill_script: the map key in _meta['code_execution.files'] must exactly "
      'equal arguments.resource.'),
     ("requires its script bytes inline in the call's _meta",
      "run_skill_script: deliver bytes as _meta['code_execution.files'] = "
      "{resource: {'encoding': 'BASE64', 'content': '<base64>'}} (flat dotted key, not nested)."),
 )
+
+
+def _sig_hit(sig, text):
+    """签名命中: str=单子串; tuple=全部子串(收紧带变长占位的文案, 压误伤面)。"""
+    parts = sig if isinstance(sig, tuple) else (sig,)
+    return all(p in text for p in parts)
 
 
 def add_tool_hint(result):
@@ -245,7 +251,7 @@ def add_tool_hint(result):
         text = item.get('text')
         if not isinstance(text, str):
             continue
-        hints = [h for sig, h in TOOL_HINTS if sig in text]
+        hints = [h for sig, h in TOOL_HINTS if _sig_hit(sig, text)]
         if not hints:
             continue
         add = '\n\n' + '\n'.join('[atlab hint] ' + h for h in hints)
@@ -871,3 +877,7 @@ if __name__ == '__main__':
             log('WARN: extra bind %s failed: %s' % (_ip, _e))
     while True:
         time.sleep(60)
+        # 长命云周期封顶: Linux root 云跨 Burp 退出存活, 只在启动时封顶一次的话,
+        # 日志无界生长(Kali 实弹: 17.5h 云 34.9MB 破 32MB 上限仍无人剪)。
+        # O_APPEND 语义下修剪安全(三遍轮定案); root 拒绝则跳过(trim_log 自带)。
+        trim_log(LOG)

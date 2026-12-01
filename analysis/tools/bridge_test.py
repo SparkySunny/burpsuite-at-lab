@@ -1,5 +1,7 @@
-"""桥端到端测试: 连 9090 → initialize → tools/list → tools/call(encode_decode)
-用法: python bridge_test.py
+"""桥端到端测试: 连 9090 → initialize → tools/list → tools/call
+用法: python bridge_test.py [tool_name tool_args_json]
+不带参数跑内置电池(encode_decode, ALWAYS_ALLOW 纯本地); 带参数则调用指定工具并
+打印完整结果(验证/排障用, 工具参数是 JSON 字符串)。
 """
 import json
 import sys
@@ -91,12 +93,16 @@ def main():
         print('tools/list TIMEOUT')
         sys.exit(1)
 
-    # 4) tools/call encode_decode (ALWAYS_ALLOW 纯本地)
+    # 4) tools/call: 无参=内置电池 encode_decode(ALWAYS_ALLOW 纯本地); 有参=指定工具
+    if len(sys.argv) >= 3:
+        name, args = sys.argv[1], json.loads(sys.argv[2])
+    else:
+        name, args = 'encode_decode', {'data': 'aGVsbG8gYXQgbGFi',
+                                       'encoding': 'base64', 'operation': 'decode'}
     post(post_url, {'jsonrpc': '2.0', 'id': 3, 'method': 'tools/call',
-                    'params': {'name': 'encode_decode',
-                               'arguments': {'data': 'aGVsbG8gYXQgbGFi', 'encoding': 'base64', 'operation': 'decode'}}})
-    r = wait_result(3, timeout=60)
-    print('tools/call encode_decode:', json.dumps(r, ensure_ascii=False) if r else 'TIMEOUT')
+                    'params': {'name': name, 'arguments': args}})
+    r = wait_result(3, timeout=120)
+    print('tools/call %s:' % name, json.dumps(r, ensure_ascii=False) if r else 'TIMEOUT')
 
 
 if __name__ == '__main__':
