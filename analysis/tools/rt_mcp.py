@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """re-toolbox MCP server（stdio，零依赖纯标准库）。
 
-Claude Code 每会话按需拉起、会话结束即死——无常驻、无端口、零守护。
+宿主 MCP 客户端每会话按需拉起、会话结束即死——无常驻、无端口、零守护。
 工具实现 = subprocess 包同目录 rt.py（单一事实源）；
 initialize 的 instructions 把"逆向一律先走工具箱"的规则注入每个会话。
 """
@@ -110,7 +110,7 @@ def call_rt(name, args):
 
 
 def main():
-    # Claude Code 对 stdio MCP 用 UTF-8 收发；Windows 默认 cp936 会把中文入参/出参搞坏
+    # stdio MCP 收发一律按 UTF-8；Windows 默认 cp936 会把中文入参/出参搞坏
     sys.stdin.reconfigure(encoding='utf-8')
     sys.stdout.reconfigure(encoding='utf-8')
     for line in sys.stdin:

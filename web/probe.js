@@ -54,7 +54,7 @@
         act = '跑本夹 restart_bridge.bat / .sh';
       } else if (st.bridge_clients === 0) {
         cls = 'warn'; icon = '▲'; text = '桥无客户端';
-        act = 'Claude Code 里重连 MCP';
+        act = '在 MCP 客户端里重连，Claude Code 是 /mcp';
       } else {
         cls = 'good'; icon = '●'; text = '全链正常';
       }

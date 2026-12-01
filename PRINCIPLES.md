@@ -14,7 +14,7 @@
 2. **自建 CA**：装入系统用户库 + 机器库 + Burp 自带 JRE 的 cacerts（JVM 层兜底，管引擎全部出站 TLS）；
 3. **classpath shadow**：`patch/` 前置一个同名 `burp.agentic.Zr2`（implements Zsd），返回我们的 Ed25519 公钥 → 网关验签必过（classpath 顺序优先，零 jar 字节改动）。
 
-Claude Code 从 9090 桥接入：桥把 `tools/call` 包装成引擎信封下发、回传结果——效果上 Claude Code 就是那颗云端大脑。
+任何 MCP 客户端从 9090 桥接入：桥把 `tools/call` 包装成引擎信封下发、回传结果——效果上客户端就是那颗云端大脑。
 
 ## 2 登录：假 OAuth/OIDC
 

@@ -375,7 +375,7 @@ def cmd_status():
     if not v:
         bc = _num(st.get('bridge_clients'))
         if bc is not None and bc < 1:
-            v.append('chain OK, but no MCP client connected: run /mcp in Claude Code')
+            v.append('chain OK, but no MCP client connected: reconnect your MCP client (Claude Code: /mcp)')
         else:
             v.append('ALL GREEN')
     for line in v:

@@ -1,11 +1,11 @@
-"""AT Lab 伪云 + Claude Code 桥(单进程, 三个角色):
+"""AT Lab 伪云 + MCP 桥(单进程, 三个角色):
 
   伪云 443 (TLS 多SAN证书, hosts 指回本机):
     - login.portswigger.com  OAuth PKCE 一键放行(302) + OIDC 发现文档 + RS256 id_token
     - ai.portswigger.net    REST 宽松应答 + /api/v1/mcp 引擎 SSE 通道(Ed25519 认证握手)
     - /burpai/*             AT 面板驱动页(web/ 磁盘直读) + 状态接口
   桥 9090:
-    - Claude Code 的 MCP/SSE 入口(tools/list 透传引擎全量工具, tools/call 下发引擎回传结果)
+    - 标准 MCP/SSE 服务端, 任何 MCP 客户端可连(tools/list 透传引擎全量工具, tools/call 下发引擎回传结果)
   驱动页 = nonce 心跳源(10s POST sessions/<sid>/messages → 内嵌代理 mint nonce)。
 
 全协议事件/流量记录 logs/fake_cloud_log.txt; 排障一条命令: status.bat(本夹)。
@@ -619,10 +619,10 @@ class ServerV6(Server):
     address_family = socket.AF_INET6
 
 
-# ---------------- Claude Code 桥(MCP/SSE, 9090) ----------------
+# ---------------- MCP 桥(SSE, 9090) ----------------
 
 class BridgeHandler(http.server.BaseHTTPRequestHandler):
-    """9090 桥: Claude Code 的 MCP 入口(SSE 下行 + /messages 上行)"""
+    """9090 桥: 标准 MCP/SSE 服务端, 任意 MCP 客户端入口(SSE 下行 + /messages 上行)"""
     protocol_version = 'HTTP/1.1'
 
     def log_message(self, *a):
@@ -736,7 +736,7 @@ class BridgeHandler(http.server.BaseHTTPRequestHandler):
             # hakawai.* 认证三元组始终用本桥自己的(必须本桥会话的 nonce)。
             fwd_meta = dict(client_meta) if isinstance(client_meta, dict) else {}
             for k, v in MCP_META.items():
-                fwd_meta.setdefault(k, v)   # 11.1 无状态协议键(Claude Code 客户端 _meta 不带, 缺则 -32602)
+                fwd_meta.setdefault(k, v)   # 11.1 无状态协议键(MCP 客户端 _meta 不带, 缺则 -32602)
             fwd_meta.update({'hakawai.mcp_nonce': nonce,
                              'hakawai.turn_id': 'bridge-%s' % rid,
                              'hakawai.tool_call_id': 'call-%s' % rid})
@@ -801,7 +801,7 @@ if __name__ == '__main__':
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx.load_cert_chain(os.path.join(HERE, 'certs', 'server.pem'),
                         os.path.join(HERE, 'certs', 'server.key'))
-    _start(BRIDGE_PORT, BridgeServer, BridgeHandler, 'Claude Code 桥: http://127.0.0.1:9090/sse')
+    _start(BRIDGE_PORT, BridgeServer, BridgeHandler, 'MCP 桥 (SSE): http://127.0.0.1:9090/sse')
     _start(PORT, Server, Handler, '伪云: https://127.0.0.1:443', ctx)
     _start(PORT, ServerV6, Handler, '伪云: https://[::1]:443', ctx)
     # 11.1 引擎网络闸门拒绝回环目标(Z_ua/Zuvc: loopback/anylocal/linklocal,严版另封 site-local+ULA),

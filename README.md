@@ -1,8 +1,8 @@
 # AT Lab — Burp Suite AT 本地伪引擎实验室
 
-> **一句话：把 Burp Suite 的 AT（AI 工具层）整套云端伪造到本地，无正版账号的 Burp 也能用全部 101 个 AT 工具，由 Claude Code 当大脑通过 MCP 直接驱动。**
+> **一句话：把 Burp Suite 的 AT（AI 工具层）整套云端伪造到本地，无正版账号的 Burp 也能用全部 101 个 AT 工具——桥是标准 MCP/SSE 服务端，任何 MCP 客户端都能当大脑直接驱动。**
 >
-> Local fake cloud for Burp Suite's Agentic Toolkit: no PortSwigger account needed — Claude Code drives all 101 AT tools (scan / crawl / audit / fuzz / custom scripts / …) over MCP.
+> Local fake cloud for Burp Suite's Agentic Toolkit: no PortSwigger account needed — any MCP client drives all 101 AT tools (scan / crawl / audit / fuzz / custom scripts / …) over standard MCP/SSE.
 
 ## 这是什么
 
@@ -13,9 +13,9 @@ Burp AT 的官方架构是：本地 Burp 进程内跑一个 MCP server（暴露 
 - **443 TLS 多域证书** + 假 OAuth/OIDC IdP —— AT 面板登录一键秒过
 - **Ed25519 网关认证握手** —— 协议逆向 + classpath shadow 替换验签公钥（零 jar 字节改动）
 - **SSE 引擎通道** —— connection.accepted / AG-UI 会话事件 / MCP 信封，Burp 引擎按真实协议交互
-- **9090 MCP 桥** —— Claude Code 通过标准 MCP/SSE 直连，tools/call 透传到 Burp 进程内真实执行
+- **9090 MCP 桥** —— 标准 MCP/SSE 服务端，任何 MCP 客户端都能连，tools/call 透传到 Burp 进程内真实执行
 
-效果：在 Claude Code 会话里直接 `crawl` / `audit_requests` / `send_request` / `fuzz_request` / `run_custom_script` / Collaborator …… 101 个工具全部可用。
+效果：在任意 MCP 客户端会话里直接 `crawl` / `audit_requests` / `send_request` / `fuzz_request` / `run_custom_script` / Collaborator …… 101 个工具全部可用。
 
 ## 快速开始
 
@@ -29,14 +29,14 @@ Burp AT 的官方架构是：本地 Burp 进程内跑一个 MCP server（暴露 
    - Windows：双击 `start_atlab.bat`
    - Linux/macOS：`sh start_atlab.sh`——Linux 会再要一次 sudo 密码，443 是特权端口
 4. **Burp 里**：登录 AT（假 OAuth 一键秒过）→ 打开 AT 面板，横幅变「全链正常」即可。面板别关——它是 nonce 心跳源，关了工具调用断流。
-5. **接 Claude Code**：在本目录启动 `claude`，101 个工具直接可用。
+5. **接 MCP 客户端**：桥是标准 MCP/SSE 服务端。Claude Code 在本目录启动 `claude` 即得 101 个工具；其他客户端在各自 MCP 设置里登记 `http://127.0.0.1:9090/sse`，工具面完全相同。
 
 坏了别逐个猜：`status.bat` / `sh status.sh`（或 `curl http://127.0.0.1:9090/status`）一条命令看清哪一环死了（见「排障」）。开着系统代理（clash/v2ray 等）的先看「首次配置」第 3 步加 bypass。
 
 ## 架构
 
 ```
-Claude Code (MCP client, sse 9090)
+任意 MCP 客户端 (sse 9090)
    │  tools/list / tools/call
    ▼
 fake_cloud.py BridgeHandler (127.0.0.1:9090)      ← .mcp.json 配 burp-at
@@ -48,7 +48,7 @@ fake_cloud.py :443 (TLS 多SAN + Ed25519 握手签名)  ← ai.portswigger.net (
 Burp JVM (classpath shadow: patch/ 前置)
    Zhs 替换类 → 返回我们的 Ed25519 公钥 (certs/gateway_ed25519.pem)
    Zvi/Zip 认证握手 → 通过 → McpAsyncServer 101 工具真实执行
-   │  响应 POST /api/v1/mcp (envelope → bridge 回传 Claude Code)
+   │  响应 POST /api/v1/mcp (envelope → bridge 回传 MCP 客户端)
    ▼
 nonce 自动刷新环:
    AT 面板 WebView (burpai.internal 驱动页 /burpai/ + probe.js)
@@ -107,13 +107,14 @@ nonce 自动刷新环:
 
 然后在 Burp 里：登录 AT（假 OAuth 一键秒过）→ 打开 AT 面板。面板页自动接引擎线——页面直调宿主 binding，几秒内接通；守护每 10s 轮询兜底。
 
-## Claude Code 接入
+## MCP 客户端接入
 
-本目录自带 `.mcp.json`（`burp-at` → `http://127.0.0.1:9090/sse`）：
+桥是标准 MCP/SSE 服务端，任何支持 MCP 的客户端都能接：Claude Code、Cursor、Cline、VS Code MCP 等，工具面完全相同。
 
-- 在本目录下启动 `claude`，101 个工具直接可用
+- **Claude Code**：本目录自带 `.mcp.json`（`burp-at` → `http://127.0.0.1:9090/sse`），在本目录下启动 `claude`，101 个工具直接可用
+- **其他客户端**：在各自的 MCP 设置里登记同一条 SSE 端点 `http://127.0.0.1:9090/sse` 即可
 - 要在其他工作目录用：把 `.mcp.json` 原样复制过去，该目录下所有新开的会话自动连上——配置是 SSE URL，与平台无关
-- 注意两点：会话启动那一刻桥必须在跑，桥刚重启过就 `/mcp` 重连；工具调用需要 AT 面板开着（nonce 心跳源）
+- 注意两点：会话启动那一刻桥必须在跑，桥刚重启过就重连，Claude Code 里是 `/mcp`；工具调用需要 AT 面板开着（nonce 心跳源）
 
 ## 面板页状态含义
 
@@ -134,7 +135,7 @@ AT 面板就是驱动页仪表盘，每 45s 自刷新。页面文件在 `web/`�
 | `probe_age` | 驱动页心跳年龄 | >30s = AT 面板/驱动页不在 → 打开 AT 面板 |
 | `daemon_age` | 守护心跳年龄 | >30s = 守护死 → `restart_bridge.bat` |
 | `nonce_age` | nonce 铸造年龄 | >60s = 工具认证会失败 → 重开 AT 面板 |
-| `bridge_clients` | MCP 客户端在线数 | 0 = Claude Code 没连 → `/mcp` 重连 |
+| `bridge_clients` | MCP 客户端在线数 | 0 = 没有客户端在连 → 客户端里重连，Claude Code 是 `/mcp` |
 
 **重启守则（对 AI 同样生效）**：
 
@@ -189,7 +190,7 @@ AT 面板就是驱动页仪表盘，每 45s 自刷新。页面文件在 `web/`�
 ├── launch_burp_atlab.bat  ← 单独启动 Burp(patch classpath; launch_extra 的 sourcing 是唯一留在壳层的事)
 ├── launch_extra.bat/.sh   ← (可选,本地不入库)个人附加 JVM 参数(JAVA_EXTRA), 存在即被启动器调用
 ├── *.sh                   ← Linux/macOS 同名薄壳(setup_env/start_atlab/stop_lab/restart_bridge/status/launch_burp_atlab)
-├── .mcp.json              ← Claude Code 项目级 MCP 配置(burp-at SSE, 复制到任意工作目录即全目录会话自动连)
+├── .mcp.json              ← 项目级 MCP 配置(Claude Code 格式, burp-at 指向 9090 SSE; 其他客户端在各自配置里登记同一端点)
 ├── .gitignore             ← 运行态不入库(logs/ lab_project.burp)
 ├── .gitattributes         ← 行尾纪律(.bat=CRLF; .sh/.py=LF, Windows 上编辑 Linux 上跑不炸)
 ├── requirements.txt       ← Python 依赖(cryptography + websocket-client)
