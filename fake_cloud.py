@@ -389,9 +389,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
         elif p == '/burpai/driver.css':
             # CSP: 面板上下文 style-src 'self' 禁内联 <style>, 样式表外链同源
             self._serve_web('driver.css', 'text/css; charset=utf-8')
-        elif u.path.startswith('/burpai/sse'):
-            log('   APP-SSE 打开:', self.path)
-            self._sse()
         else:
             self._serve_web('driver.html', 'text/html; charset=utf-8')
 

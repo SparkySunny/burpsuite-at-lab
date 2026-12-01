@@ -152,7 +152,7 @@ Claude Code 从 9090 桥接入：桥把 `tools/call` 包装成引擎信封下发
 
 2026-12-01 全解，8 个工具实弹全通。
 
-**层 1：会话租约授权，即 browser_start 的门。** 浏览器族工具前置要求远程会话租约。`Zwq.authorize()` 先 `POST /api/v1/sessions/<sid>/claim?resource_lease=true`；回 200 空 body 会炸成 `Browser session operation failed: IOException`。响应必须是合法租约 JSON：`status` 为 `claimed`；回显 `burpai_session_id` 与 `mcp_connection_id`；带 `resource_lease.lifetime_id` 与 `valid_for_ms`，后者介于 0 与 15000。re-auth 携带 `resource_lifetime_id` 时必须回同 id，伪云用 `uuid5` 以同 sid 加 conn 确定性生成。伪云实现在 `_ai_rest` 的 `/claim` 分支，且该分支必须排在 `/api/v1/mcp` 前缀分支之前，否则空 body 的 claim 会掉进上行解析噪声。
+**层 1：会话租约授权，即 browser_start 的门。** 浏览器族工具前置要求远程会话租约。`Zwq.authorize()` 先 `POST /api/v1/mcp/sessions/<sid>/claim?resource_lease=true`；回 200 空 body 会炸成 `Browser session operation failed: IOException`。响应必须是合法租约 JSON：`status` 为 `claimed`；回显 `burpai_session_id` 与 `mcp_connection_id`；带 `resource_lease.lifetime_id` 与 `valid_for_ms`，后者介于 0 与 15000。re-auth 携带 `resource_lifetime_id` 时必须回同 id，伪云用 `uuid5` 以同 sid 加 conn 确定性生成。伪云实现在 `_ai_rest` 的 `/claim` 分支，且该分支必须排在 `/api/v1/mcp` 前缀分支之前，否则空 body 的 claim 会掉进上行解析噪声。
 
 **层 2：纯拦截型浏览器与 jvm_hosts DNS 盲区，即 capture 与 inspect refusal 的根因。** AT 浏览器 chromium 以 `--proxy-server=http://intercepted-network-only.invalid:9`、`--host-resolver-rules="MAP * ~NOTFOUND"`、`--headless=new` 启动。页面加载全靠 Burp JVM 服务端代抓，chromium 自己不解析任何域名。而整个 JVM 的域名解析只走 jvm_hosts 替换式解析器，无 DNS 回落，见 §11.2；jvm_hosts 里只有伪云三域。jvm_hosts 外的域名于是全链条失败：JVM 抛 `UnknownHostException`，导航永不提交，标签页停在初始页；初始页 URL 非豁免，当前页 URL 校验抛 IAE。这不是 bug，是 11.1 移植的已知边界：要让浏览器真看某站，先往 jvm_hosts 补该域，下次启动重生成会洗掉；IP 字面量 URL 天然可用。
 
