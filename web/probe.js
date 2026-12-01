@@ -26,7 +26,7 @@
     let cls = '', icon = '○', text = '未检测', act = '';
     if (fetchFailed) {
       cls = 'bad'; icon = '✕'; text = '状态取不到';
-      act = '桥 9090 不通？跑本夹 status.bat';
+      act = '桥 9090 不通？跑本夹 status.bat / status.sh';
     } else if (st.got) {
       const nonceOk = typeof st.nonce_age === 'number' && st.nonce_age < 25;
       const daemonOk = typeof st.daemon_age === 'number' && st.daemon_age < 25;
@@ -36,7 +36,7 @@
           act = '自动连接中 — 勿关闭本页（守护自动重绑，约 10 秒）';
         } else if (!daemonOk) {
           cls = 'bad'; icon = '✕'; text = '引擎未连接';
-          act = '守护未运行 — 跑本夹 restart_bridge.bat';
+          act = '守护未运行 — 跑本夹 restart_bridge.bat / .sh';
         } else {
           cls = 'bad'; icon = '✕'; text = '引擎未连接';
           act = '守护自动重连中，请稍候；1 分钟未恢复再重开 AT 面板';
@@ -47,11 +47,11 @@
           act = 'nonce 自动跟上 — 勿关闭本页';
         } else {
           cls = 'bad'; icon = '✕'; text = 'nonce 断流';
-          act = st.nonce_age == null ? '驱动页未采到 nonce' : '重开 AT 面板；仍断 → 本夹 restart_bridge.bat';
+          act = st.nonce_age == null ? '驱动页未采到 nonce' : '重开 AT 面板；仍断 → 本夹 restart_bridge.bat / .sh';
         }
       } else if (!daemonOk) {
         cls = 'warn'; icon = '▲'; text = '守护未运行';
-        act = '跑本夹 restart_bridge.bat';
+        act = '跑本夹 restart_bridge.bat / .sh';
       } else if (st.bridge_clients === 0) {
         cls = 'warn'; icon = '▲'; text = '桥无客户端';
         act = 'Claude Code 里重连 MCP';

@@ -147,8 +147,8 @@ AT 面板就是驱动页仪表盘，每 45s 自刷新。页面文件在 `web/`�
 一键的每一步都可以单独手动跑：
 
 1. `launch_burp_atlab.bat`（Linux/macOS `sh launch_burp_atlab.sh`）— 单独启动 Burp，classpath 上 patch/ 最前，Zhs 公钥替换生效。需要个人附加 JVM 参数（如你自己的加载器）→ Windows 写同目录 `launch_extra.bat`、Linux/macOS 写 `launch_extra.sh`；都不入库，存在即被启动器调用，内容设 `JAVA_EXTRA`。
-2. `python fake_cloud.py` — 伪云+桥
-3. `python auto_bind.py` — 自动绑定守护；可省略，手动 `analysis/tools/cdp.py` binding 也行
+2. 伪云+桥：Windows `python fake_cloud.py`；Linux/macOS `sudo python3 fake_cloud.py`（443 特权端口）。Linux 机器没有 CGNAT 地址时先补 `sudo ip addr add 100.64.0.1/32 dev lo`——手动路径没有 `start` 的自动补地址，不补则引擎闸门拒连
+3. 自动绑定守护：Windows `python auto_bind.py`；Linux/macOS `python3 auto_bind.py`；可省略，手动 `analysis/tools/cdp.py` binding 也行
 
 ## 关键协议知识
 

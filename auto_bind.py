@@ -1,10 +1,12 @@
 """AT Lab 自动绑定守护: 引擎线死了 → 自动重新触发 engagement binding。
 
-启动: start_atlab.bat(或手动 python auto_bind.py)
+启动: start_atlab.bat / start_atlab.sh(或手动 python auto_bind.py)
 原理: 每 10s 查桥 /status ——
   - 引擎 SSE 不在 → CDP 在 AT 面板驱动页调 __burpHostEngagementBinding(新 UUID) 触发重连;
   - nonce 断流(驱动页死了) → 把死页导航回驱动页(不重新 binding, 避免换 engagement);
-  - 9091 端口 = 单实例锁(被占即已有守护在跑)。
+  - 9091 端口 = 单实例锁(被占即已有守护在跑)。锁端口带 listen: 端口是守护的身份,
+    atlab.py stop 按端口击杀(命令行字符串匹配会误杀 tail/编辑器等旁观进程,
+    且 bind-only 不 listen 的 TCP socket 在 netstat 里根本不可见)。
 """
 import glob
 import json
@@ -135,6 +137,9 @@ def main():
     lock = socket.socket()   # 9091 单实例锁: 端口被占 = 已有守护在跑
     try:
         lock.bind(('127.0.0.1', 9091))
+        # listen 让锁端口对 netstat/fuser 可见(端口 = 守护身份, atlab.py stop
+        # 按端口击杀); bind-only 的 TCP socket 在 netstat 里不可见
+        lock.listen(1)
     except OSError:
         log('已有守护实例在运行,退出')
         return
@@ -164,4 +169,8 @@ def main():
 
 
 if __name__ == '__main__':
+    # 协议日志启动封顶: 单一实现从 atlab.py 导入(与 fake_cloud 同一配方,
+    # 守护 10s 一行的故障风暴同样能写满磁盘)
+    from atlab import trim_log
+    trim_log(LOG)
     main()

@@ -183,11 +183,14 @@ def main_jar():
 
 
 def burp_pids():
-    """PIDs of running Burp JVMs (empty list = Burp not running)."""
+    """PIDs of running Burp JVMs (empty list = Burp not running). Both platforms
+    match the main jar name only (burpsuite_pro.jar / burpsuite.jar): a loose
+    'burp' substring also matches unrelated java tools (loaders, keygens,
+    anything with 'burp' in an arg) and makes start skip the Burp launch."""
     if WIN:
         out = run_out(['powershell', '-NoProfile', '-Command',
                        "(Get-CimInstance Win32_Process -Filter \"name='java.exe'\" | "
-                       "Where-Object {$_.CommandLine -match 'burp'}).ProcessId"])
+                       "Where-Object {$_.CommandLine -match 'burpsuite(_pro)?[.]jar'}).ProcessId"])
     else:
         # ERE matches both package names (burpsuite_pro.jar / burpsuite.jar).
         out = run_out(['pgrep', '-f', 'burpsuite(_pro)?[.]jar'])
@@ -227,17 +230,44 @@ def kill_cloud():
 
 
 def kill_daemon():
+    """Kill the daemon by its lock port 9091: the single-instance lock IS the
+    daemon's identity (the same port-identity convention as kill_cloud's 9090),
+    and it only holds the port while listening (auto_bind's lock calls listen).
+    A cmdline string match kills bystanders instead: a tail/grep/editor with
+    auto_bind in its argv is not the daemon (phase-1 contrast, tmp/ audit)."""
     try:
         if WIN:
-            subprocess.run(
-                ['powershell', '-NoProfile', '-Command',
-                 "Get-CimInstance Win32_Process -Filter \"name='python.exe'\" | "
-                 "Where-Object {$_.CommandLine -match 'auto_bind'} | "
-                 "ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
-        else:
-            subprocess.call(['pkill', '-f', 'auto_bind.py'],
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            out = run_out(['netstat', '-ano'])
+            pids = set()
+            for line in out.splitlines():
+                t = line.split()
+                if len(t) >= 5 and t[3] == 'LISTENING' and t[1].endswith(':9091'):
+                    pids.add(t[4])
+            for pid in pids:
+                subprocess.call(['taskkill', '/F', '/PID', pid],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        elif LINUX:
+            # Probe first: fuser exit 1 = nothing on the port = silently done
+            # (a kill ladder on an empty port would fall through to sudo noise).
+            if subprocess.call(['fuser', '9091/tcp'],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) != 0:
+                return
+            # Plain kill first (the canonical daemon runs as this user); a
+            # sudo-started daemon needs the sudo -n ladder like kill_cloud.
+            if subprocess.call(['fuser', '-k', '9091/tcp'],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) != 0:
+                if subprocess.call(['sudo', '-n', 'fuser', '-k', '9091/tcp'],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) != 0:
+                    if sys.stdin.isatty():
+                        subprocess.call(['sudo', 'fuser', '-k', '9091/tcp'])
+                    else:
+                        say('stop', 'WARN: daemon not killed (no sudo ticket without a tty).')
+                        say('stop', 'manual fix: sudo fuser -k 9091/tcp')
+        else:  # macOS
+            out = run_out(['lsof', '-t', '-iTCP:9091', '-sTCP:LISTEN'])
+            for pid in out.split():
+                subprocess.call(['kill', pid],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except Exception:
         say('stop', 'WARN: daemon kill step failed (see logs).')
 
@@ -421,6 +451,8 @@ def trust_jre_ca():
     # "-keystore <cacerts path>" and demand the "-cacerts" convenience
     # option; older keytools (Burp 2026.7.2) do not know "-cacerts" and need
     # the explicit path. Try -cacerts first, fall back for old keytools.
+    # Returns False on failure: engine TLS to the fake cloud rides on the JRE
+    # cacerts, so a failed import must stop setup, not print "done" after it.
     kt = os.path.join(INSTALL, 'jre', 'bin', 'keytool.exe' if WIN else 'keytool')
     cacerts = os.path.join(INSTALL, 'jre', 'lib', 'security', 'cacerts')
     if not os.path.isfile(kt):
@@ -435,8 +467,18 @@ def trust_jre_ca():
         rc = subprocess.call([kt, '-importcert', '-noprompt', '-alias', 'atlab-ca',
                                '-file', ca] + mode + ['-storepass', 'changeit'])
         if rc == 0:
-            return
+            return True
     say('setup', 'FAIL: could not import the CA into the bundled JRE cacerts (both keytool modes failed).')
+    return False
+
+
+def _pause_win():
+    # Keep a double-clicked console open so FAIL text stays readable; a piped
+    # stdin (EOF) just falls through.
+    try:
+        input('\n[setup] press Enter to close ...')
+    except EOFError:
+        pass
 
 
 def _is_admin_win():
@@ -476,10 +518,12 @@ def ensure_deps():
     the USER pass installs at user level (daemon + user-run components), the
     ELEVATED re-run installs at system level -- the Linux cloud runs as root
     (443), and root does not see ~/.local user site-packages, so a user-level
-    install alone would crash the root cloud on import."""
+    install alone would crash the root cloud on import.
+    Returns False on failure: the cloud imports cryptography at startup, so a
+    missing dep must stop setup, not let it print "done" and crash later."""
     if _dep_check():
         say('setup', 'python deps: cryptography + websocket-client present.')
-        return
+        return True
     req = os.path.join(LAB, 'requirements.txt')
     if WIN:
         tries = [[sys.executable, '-m', 'pip', 'install', '-r', req]]
@@ -502,27 +546,29 @@ def ensure_deps():
             break
         if rc == 0 and _dep_check():
             say('setup', 'python deps: installed.')
-            return
+            return True
     say('setup', 'FAIL: python deps not installed. Manual, then re-run setup:')
     say('setup', '  %s -m pip install -r requirements.txt' % sys.executable)
     if not WIN:
         say('setup', '  or: sudo apt install python3-cryptography python3-websocket')
+    return False
 
 
 def cmd_setup():
     # One-click order: fail fast on a misplaced folder, then the deps at their
-    # own context level, only then the privileged hosts/CA work.
+    # own context level, only then the privileged hosts/CA work. Every FAIL
+    # below stops setup -- a "done." after a failed step is a false success.
     jar = main_jar()
     if not jar:
         say('setup', 'FAIL: main jar not found in %s (burpsuite_pro.jar / burpsuite.jar)' % INSTALL)
         say('setup', 'this folder must sit inside the Burp Suite install dir (next to the main jar).')
         if WIN:
-            try:
-                input('\n[setup] press Enter to close ...')
-            except EOFError:
-                pass
+            _pause_win()
         sys.exit(1)
-    ensure_deps()
+    if not ensure_deps():
+        if WIN:
+            _pause_win()
+        sys.exit(1)
     if WIN:
         if not _is_admin_win():
             say('setup', 'admin rights needed, requesting UAC ...')
@@ -536,14 +582,14 @@ def cmd_setup():
     say('setup', 'CA: system trust store ...')
     trust_system_ca()
     say('setup', 'CA: Burp bundled JRE cacerts ...')
-    trust_jre_ca()
+    if not trust_jre_ca():
+        if WIN:
+            _pause_win()
+        sys.exit(1)
     say('setup', 'done. System proxy note: with clash etc., bypass *.portswigger.net *.portswigger.com *.internal.')
     say('setup', 'daily start: atlab.py start (start_atlab.bat / start_atlab.sh)')
     if WIN:
-        try:
-            input('\n[setup] press Enter to close ...')
-        except EOFError:
-            pass
+        _pause_win()
 
 
 def cgnat_addrs():
