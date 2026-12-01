@@ -17,6 +17,22 @@ Burp AT 的官方架构是：本地 Burp 进程内跑一个 MCP server（暴露 
 
 效果：在 Claude Code 会话里直接 `crawl` / `audit_requests` / `send_request` / `fuzz_request` / `run_custom_script` / Collaborator …… 101 个工具全部可用。
 
+## 快速开始（新用户从这里开始）
+
+前置：已装 Burp Suite Professional 2026.11.1；Python 3.8+ 在 PATH（Linux/macOS 系统自带；Windows 需自行安装）。
+
+1. **放进 Burp 目录**：把整个文件夹放进 Burp 安装目录（与主 jar 同级；文件夹名随意。放错位置 `setup` 会报 FAIL 停在原地）。
+2. **装环境（只跑一次）**——自动装 python 依赖、写 hosts、装 CA 证书：
+   - Windows：双击 `setup_env.bat`（UAC 确认一次）
+   - Linux/macOS：`sh setup_env.sh`（sudo 输一次密码）
+3. **启动**：
+   - Windows：双击 `start_atlab.bat`
+   - Linux/macOS：`sh start_atlab.sh`（Linux 输一次 sudo 密码——443 是特权端口）
+4. **Burp 里**：登录 AT（假 OAuth 一键秒过）→ 打开 AT 面板，横幅变「全链正常」即可（面板保持打开——nonce 心跳源，关了工具调用断流）。
+5. **接 Claude Code**：在本目录启动 `claude`，101 个工具直接可用。
+
+坏了别逐个猜：`status.bat` / `sh status.sh`（或 `curl http://127.0.0.1:9090/status`）一条命令看清哪一环死了（见「排障」）。开着系统代理（clash/v2ray 等）的先看「首次配置」第 3 步加 bypass。
+
 ## 架构（全链路已打通）
 
 ```
@@ -43,7 +59,11 @@ nonce 自动刷新环:
 
 ## 环境要求
 
-- 平台三选一：**Windows x64 / Linux x64（Debian 系，Kali 在内） / macOS**（Apple Silicon 主流，Intel 同套免费搭车——本工程不区分架构）；日常命令对应 `.bat` / `sh *.sh`
+- 三平台同一套代码（`atlab.py` 内 WIN/LINUX/DARWIN 三处小分派，其余全通用；纯 Python + Java 字节码，无任何架构相关代码，Apple Silicon / Intel 不分叉）：
+  - **Windows x64**：全链实弹验证
+  - **Linux x64**：Debian 系实弹验证（Kali 2026.3 真机全链过）；RHEL 系缺 `update-ca-certificates` 时 setup 直接打印对应手动命令；其他发行版未测
+  - **macOS**（Apple Silicon / Intel 同一套）：未真机验证
+- 日常命令一一对应：Windows 双击 `xxx.bat`，Linux/macOS 跑 `sh xxx.sh`
 - Burp Suite Professional **V2026.11.1**（自带 `jre/`，三平台原生包都有；主 jar 名按平台包自动解析——Windows 装 `burpsuite_pro.jar`，Linux/macOS 官方包为 `burpsuite.jar`；本目录即 11.1 移植版——7.2 版协议知识全档在 PRINCIPLES.md，类名随版本变，重对法见其 §10/§11）
 - Python 3.8+（cryptography、websocket-client——`setup` 首步自动检查，缺了自动 pip 补装，无需手动）
 - Linux 注意：443 是特权端口——云以 sudo 起 root（`atlab.py start` 时密码提示落当前终端，一次）；macOS（10.14+）/Windows 无此限制
