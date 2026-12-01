@@ -76,7 +76,7 @@ nonce 自动刷新环:
 - **浏览器轨（系统 hosts）**：面板 WebView / OAuth 流量按系统 hosts 解析到 `127.0.0.1`/`::1` → 伪云回环 443。系统 hosts 只由 `setup_env` 写入，日常不动。
 - **引擎轨（jvm_hosts + CGNAT）**：`atlab.py burp` 每次启动生成 `jvm_hosts` 并注入 `-Djdk.net.hosts.file=`，把三个 portswigger 域名指向本机 CGNAT 地址——非回环过闸门，且不可局域网路由。伪云以同一判别自动探测并同监听该地址（`ATLAB_EXTRA_BINDS="ip1,ip2"` 可追加）。
 - **懒 TLS 握手**：443 监听 `do_handshake_on_connect=False`——默认值时握手跑在 accept() 里，一条哑客户端（本机代理连接池）即焊死整个监听器。
-- **开机自愈**：11.1 冷启动任务引擎 born-paused——伪云在首个可用 nonce 到手时自动下发 `resume_task_execution_engine`。云侧本来就是 MCP client，此调用幂等无害。crawl/audit/fuzz/bulk 不再需要手动解冻。
+- **开机自愈**：11.1 冷启动任务引擎 born-paused——伪云在首个可用 nonce 到手时自动下发 `resume_task_execution_engine`。云侧本来就是 MCP client，此调用幂等无害。crawl/audit/fuzz/bulk 不再需要手动解冻。自愈按引擎线武装：每条引擎线接管时重新武装一次，该线首个 nonce 到手即下发。只按云进程武装一次是 Kali 实弹过的 0% 复发根因——Linux 上 root 云跨 Burp 退出存活，武装额度被 reconnect 消耗干净后，Burp 每次重开都 born-paused 无人救。代价：人为全局暂停引擎后若引擎线重连（如云重启），自愈会把暂停翻回运行。
 - **Linux 无 CGNAT 自动补**：`atlab.py start` 起云的同一 sudo 里，探测不到 CGNAT 地址时先在 `lo` 上补 `100.64.0.1/32` 再 nohup 起云——一次密码两步特权。补地址带 grep 守卫，幂等，已存在则跳过。`cgnat_addrs()` 在 Linux 多一个来源：`ip -o -4 addr` 接口扫描。主机名解析和路由探测都看不见只挂在接口上的地址，虚拟机无 Tailscale 时那是唯一的 CGNAT 地址。Windows 不走这些分支。
 - **无状态 MCP（2026-07-28）**：initialize 链已死，直发 `tools/list` 即引导；云侧每个 json-rpc 请求的 `params._meta` 必带两个协议键（缺 → `-32602`）。
 - **注意**：`jdk.net.hosts.file` 是全 JVM 替换式解析器，**无 DNS 回落**、无通配符。引擎出站访问任何真实域名，都要逐主机补 jvm_hosts 条目；jvm_hosts 由 atlab.py 在每次 Burp 启动时重生成，手工追加会被洗掉。
@@ -231,6 +231,7 @@ Burp 重启：正常关窗退出时组件已随退出钩子自动全停，token 
   11.1 对应：冷启动 born-paused 已由开机自愈接管（见「11.1 引擎接线机制」）
 - **browser 家族（11.1 实测，2026-12-01 全解）**：两层机制全解，8 工具实弹全通。层 1 是会话租约授权——浏览器工具前置要求远程租约，伪云 `/claim` 分支按协议回租约 JSON，browser_start 正常开会话。层 2 是 jvm_hosts DNS 盲区——AT 浏览器是纯拦截型，页面加载全靠 Burp JVM 服务端代抓，而 JVM 域名解析只走 jvm_hosts 且无 DNS 回落；jvm_hosts 外的域名导航永不提交，标签页停在非豁免初始页，会话绑定操作按当前页 URL 校验抛 refusal。让浏览器真看某站，先往 jvm_hosts 补该域，下次启动重生成会洗掉；IP 字面量 URL 天然可用。browser_close 只关标签，chromium 进程树退出非确定性：残留树只杀 user-data-dir 含 `\burp\browser\data\` 的，`burp*.tmp` 树是仪表盘本体，永不杀。机理全档见 PRINCIPLES.md §11.3。
 - **Collaborator 交互不可达（11.1 实测）**：create/poll/inspect 三件协议级通过，但 jvm_hosts 无 DNS 回落，引擎解析不到 oastify 轮询域名。hosts 无通配符，逐 payload 子域补条目也不够——轮询主机名未知。交互永不达。
+- **AT 生成 Intruder 攻击的配置面板校验假报错**：agent 经 fuzz_request 创建的攻击任务，在 Dashboard 打开任务详情时，攻击配置面板可能列出 `Number of retries must be between 0 and 20.` 与 `Pause before retry must be between 0 and 600000.`——这是显示层校验，不拦执行：AT 侧创建的攻击在配置模型里未回填这两项，执行时引擎用自身默认值。实弹证明：同一任务在引擎 resume 后 75 请求 0 失败跑完 finished。任务 0% 完成时的真凶排查顺序：先看 `list_scan_tasks` 的 `engine=` 字段（paused = 全局引擎暂停，见开机自愈），配置面板报错不是运行阻断。
 - **update_script**：多行脚本以字面 `\n`（反斜杠+n）到达引擎，需单行 workaround 或经 run_custom_script 的 `source` 正常传多行
 - **edit_scan_config**：patch 时会丢 `description` 字段（重建时未回填）
 - **脚本沙箱**：`api.scanner()`、`api.burpSuite().version()` 等被引擎侧拦截（burp.Zu0c 抛错），为 PortSwigger 有意限制

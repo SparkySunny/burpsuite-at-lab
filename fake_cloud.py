@@ -149,7 +149,7 @@ ENGINE = {
     'nonces': {},         # sid -> {'nonce','ts'}(驱动页心跳采集)
     'tool_calls': [],     # 最近 50 次工具调用环形表(面板 recent/running 视图)
     'tool_calls_total': 0,  # 累计计次(独立计数器; 环形表裁剪不影响总数)
-    'boot_resume_pending': True,  # 11.1 开机任务引擎 born-paused: 首个可用 nonce 到手即自动 resume
+    'boot_resume_pending': True,  # 任务引擎 born-paused 兜底: 每条引擎线接管时重新武装, 该线首个 nonce 到手即 resume
 }
 
 BRIDGE_PORT = 9090
@@ -283,6 +283,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         # 先接管引擎状态再签握手: 握手签名的 sid 与信封/Mcp-Session-Id 用同一个新会话,
         # 且 Burp 回包过快时链式推进看到的已是本连接的 stage(竞态)
         ENGINE.update(wfile=self.wfile, conn_id=conn_id, session_id=sess, stage='init')
+        # 开机自愈按引擎线重新武装: 11.1 每次冷启动 Burp 的任务引擎都 born-paused,
+        # 只在云进程启动时武装一次的话 —— Linux root 云跨 Burp 退出存活, 之后的每次
+        # Burp 重开都 born-paused 无人救(Kali 实弹: 二次起链后 fuzz 任务 0% 复发)。
+        # 每条引擎线接管时重新武装, 该线首个 nonce 到手即 resume; 引擎在跑 = 幂等 no-op。
+        ENGINE['boot_resume_pending'] = True
         # ---- 认证握手 4 头(Zip.ZD 终检: 缺字段/时间戳±5min/Ed25519 签名比对; skew 11.1 放宽) ----
         try:
             for k, v in handshake_headers(zx).items():
