@@ -357,7 +357,7 @@ def cmd_status():
     print('probe_age     = %s   (driver page heartbeat; >30s = AT panel/page gone)' % st.get('probe_age'))
     print('daemon_age    = %s   (auto_bind daemon heartbeat; >30s = daemon dead)' % st.get('daemon_age'))
     print('nonce_age     = %s   (nonce mint age; >60s = tool auth will fail)' % st.get('nonce_age'))
-    print('bridge_clients= %s   (0 = no MCP client; reconnect with /mcp)' % st.get('bridge_clients'))
+    print('bridge_clients= %s   (0 = no MCP client; reconnect your MCP client)' % st.get('bridge_clients'))
     print()
     print('==== verdict ====')
     v = []
