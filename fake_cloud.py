@@ -231,6 +231,10 @@ TOOL_HINTS = (
     ("requires its script bytes inline in the call's _meta",
      "run_skill_script: deliver bytes as _meta['code_execution.files'] = "
      "{resource: {'encoding': 'BASE64', 'content': '<base64>'}} (flat dotted key, not nested)."),
+    (("URL is not in scope: ", "Scripts may only send requests that are in Burp's suite scope."),
+     'Script-sent requests are gated by Burp suite scope: add each scheme://host:port/ '
+     'prefix with add_to_scope first (scope entries are per-port; inspect_scope lists '
+     'the current ones), then re-run the script.'),
 )
 
 
